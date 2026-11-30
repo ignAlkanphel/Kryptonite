@@ -1,6 +1,5 @@
 package net.alkanphel.kryptonite.power.logic.action.block;
 
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockAction;
@@ -16,18 +15,18 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.value.holder.BooleanValueHolder;
 
 public class BreakBlockAction extends BlockAction {
 
     public static final MapCodec<BreakBlockAction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Codec.BOOL.optionalFieldOf("drop_loot", true).forGetter(a -> a.dropLoot),
-            Codec.BOOL.optionalFieldOf("particles", true).forGetter(a -> a.particles)
+            BooleanValueHolder.CODEC.optionalFieldOf("drop_loot", BooleanValueHolder.TRUE).forGetter(a -> a.dropLoot),
+            BooleanValueHolder.CODEC.optionalFieldOf("particles", BooleanValueHolder.TRUE).forGetter(a -> a.particles)
     ).apply(instance, BreakBlockAction::new));
 
-    private final boolean dropLoot;
-    private final boolean particles;
+    private final BooleanValueHolder dropLoot, particles;
 
-    public BreakBlockAction(boolean dropLoot, boolean particles) {
+    public BreakBlockAction(BooleanValueHolder dropLoot, BooleanValueHolder particles) {
         this.dropLoot = dropLoot;
         this.particles = particles;
     }
@@ -41,11 +40,11 @@ public class BreakBlockAction extends BlockAction {
         BlockState state = level.getBlockState(pos);
         if (state.isAir()) return false;
 
-        if (this.particles) {
-            return level.destroyBlock(pos, this.dropLoot);
+        if (this.particles.get(null)) {
+            return level.destroyBlock(pos, this.dropLoot.get(null));
         }
 
-        if (this.dropLoot) {
+        if (this.dropLoot.get(null)) {
             BlockEntity blockEntity = state.hasBlockEntity() ? level.getBlockEntity(pos) : null;
             Block.dropResources(state, level, pos, blockEntity);
         }
@@ -75,9 +74,9 @@ public class BreakBlockAction extends BlockAction {
         public void addDocumentation(CodecDocumentationBuilder<BlockAction, BreakBlockAction> builder, HolderLookup.Provider provider) {
             builder.setName("Break")
                     .setDescription("Breaks the block at the action position.")
-                    .addOptional("drop_loot", TYPE_BOOLEAN, "If the block drops its loot.", true)
-                    .addOptional("particles", TYPE_BOOLEAN, "If the break particles & sound emit.", true)
-                    .addExampleObject(new BreakBlockAction(true, true));
+                    .addOptional("drop_loot", TYPE_BOOLEAN_VALUE, "If the block drops its loot.", true)
+                    .addOptional("particles", TYPE_BOOLEAN_VALUE, "If the break particles & sound emit.", true)
+                    .addExampleObject(new BreakBlockAction(BooleanValueHolder.TRUE, BooleanValueHolder.TRUE));
         }
     }
 

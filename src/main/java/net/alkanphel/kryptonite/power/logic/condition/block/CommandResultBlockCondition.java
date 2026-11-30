@@ -1,6 +1,5 @@
 package net.alkanphel.kryptonite.power.logic.condition.block;
 
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.logic.BlockLogicEnvironment;
@@ -23,22 +22,25 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.value.StaticValue;
+import net.threetag.palladium.logic.value.Value;
+import net.threetag.palladium.logic.value.holder.StringValueHolder;
 import net.threetag.palladium.util.NumberComparator;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
-public record CommandResultBlockCondition(String command, NumberComparator comparator, int compareTo) implements BlockCondition {
+public record CommandResultBlockCondition(StringValueHolder command, NumberComparator comparator, Value compareTo) implements BlockCondition {
 
     public static final MapCodec<CommandResultBlockCondition> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Codec.STRING.fieldOf("command").forGetter(CommandResultBlockCondition::command),
+            StringValueHolder.CODEC.fieldOf("command").forGetter(CommandResultBlockCondition::command),
             NumberComparator.CODEC.fieldOf("comparator").forGetter(CommandResultBlockCondition::comparator),
-            Codec.INT.fieldOf("compare_to").forGetter(CommandResultBlockCondition::compareTo)
+            Value.NUMBER_CODEC.fieldOf("compare_to").forGetter(CommandResultBlockCondition::compareTo)
     ).apply(instance, CommandResultBlockCondition::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, CommandResultBlockCondition> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.STRING_UTF8, CommandResultBlockCondition::command,
+            ByteBufCodecs.fromCodecWithRegistriesTrusted(StringValueHolder.CODEC), CommandResultBlockCondition::command,
             NumberComparator.STREAM_CODEC, CommandResultBlockCondition::comparator,
-            ByteBufCodecs.INT, CommandResultBlockCondition::compareTo,
+            ByteBufCodecs.fromCodecWithRegistriesTrusted(Value.NUMBER_CODEC), CommandResultBlockCondition::compareTo,
             CommandResultBlockCondition::new
     );
 
@@ -67,9 +69,9 @@ public record CommandResultBlockCondition(String command, NumberComparator compa
         );
 
         source = source.withCallback((success, returnValue) -> result.set(returnValue));
-        server.getCommands().performPrefixedCommand(source, command);
+        server.getCommands().performPrefixedCommand(source, command.get(null));
 
-        return comparator.compare(result.get(), compareTo);
+        return comparator.compare(result.get(), compareTo.getAsInt(null));
     }
 
     @Override
@@ -93,10 +95,10 @@ public record CommandResultBlockCondition(String command, NumberComparator compa
         public void addDocumentation(CodecDocumentationBuilder<BlockCondition, CommandResultBlockCondition> builder, HolderLookup.Provider provider) {
             builder.setName("Command Result")
                     .setDescription("Runs a command at the block's position and compares its result. Operates server-side.")
-                    .add("command", TYPE_STRING, "The command to run.")
+                    .add("command", TYPE_STRING_VALUE, "The command to run.")
                     .add("comparator", TYPE_NUMBER_COMPARATOR, "Comparison operator being used")
-                    .add("compare_to", TYPE_INT, "Value that is being compared against")
-                    .addExampleObject(new CommandResultBlockCondition("execute align xyz if entity @e[dy=0,dx=0,dz=0]", NumberComparator.GREATER_OR_EQUAL, 1));
+                    .add("compare_to", TYPE_INT_VALUE, "Value that is being compared against")
+                    .addExampleObject(new CommandResultBlockCondition(new StringValueHolder("execute align xyz if entity @e[dy=0,dx=0,dz=0]"), NumberComparator.GREATER_OR_EQUAL, new StaticValue(1)));
         }
     }
 

@@ -13,6 +13,7 @@ import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.logic.action.Action;
 import net.threetag.palladium.logic.action.ActionSerializer;
 import net.threetag.palladium.logic.context.DataContext;
+import net.threetag.palladium.logic.value.holder.BooleanValueHolder;
 
 import java.util.List;
 import java.util.Optional;
@@ -56,7 +57,7 @@ public class BlockActionAtAction extends Action {
             builder.setName("Block Action At")
                     .setDescription("Performs block actions at the entity's position.")
                     .add("block_actions", KryptoniteDocumented.TYPE_BLOCK_ACTION_LIST, "Block action(s) performed on the blocks.")
-                    .addExampleObject(new BlockActionAtAction(List.of(new BoneMealBlockAction(false))));
+                    .addExampleObject(new BlockActionAtAction(List.of(new BoneMealBlockAction(BooleanValueHolder.FALSE))));
         }
     }
 

@@ -17,8 +17,6 @@ import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.logic.action.Action;
 import net.threetag.palladium.logic.action.ActionSerializer;
 import net.threetag.palladium.logic.context.DataContext;
-import net.threetag.palladium.logic.value.StaticValue;
-import net.threetag.palladium.logic.value.Value;
 import net.threetag.palladium.logic.value.holder.BooleanValueHolder;
 
 public class PocketEnderChestAction extends Action {

@@ -11,17 +11,16 @@ import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.logic.condition.Condition;
 import net.threetag.palladium.logic.condition.ConditionSerializer;
 import net.threetag.palladium.logic.context.DataContext;
-import net.threetag.palladium.logic.value.StaticValue;
-import net.threetag.palladium.logic.value.Value;
+import net.threetag.palladium.logic.value.holder.StringValueHolder;
 
-public record UUIDCondition(Value uuid) implements Condition {
+public record UUIDCondition(StringValueHolder uuid) implements Condition {
 
     public static final MapCodec<UUIDCondition> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Value.CODEC.fieldOf("uuid").forGetter(UUIDCondition::uuid)
+            StringValueHolder.CODEC.fieldOf("uuid").forGetter(UUIDCondition::uuid)
     ).apply(instance, UUIDCondition::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, UUIDCondition> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.fromCodecWithRegistriesTrusted(Value.CODEC), UUIDCondition::uuid,
+            ByteBufCodecs.fromCodecWithRegistriesTrusted(StringValueHolder.CODEC), UUIDCondition::uuid,
             UUIDCondition::new
     );
 
@@ -30,7 +29,7 @@ public record UUIDCondition(Value uuid) implements Condition {
         var entity = context.getEntity();
         if (entity == null) return false;
 
-        return entity.getUUID().toString().equals(uuid.getAsString(context));
+        return entity.getUUID().toString().equals(uuid.get(context));
     }
 
     @Override
@@ -50,7 +49,7 @@ public record UUIDCondition(Value uuid) implements Condition {
             builder.setName("UUID")
                     .setDescription("Checks if the entity has the specified UUID.")
                     .add("uuid", TYPE_STRING_VALUE, "The uuid to check as a string value.")
-                    .addExampleObject(new UUIDCondition(new StaticValue("8667ba71-b85a-4004-af54-457a9734eed7")));
+                    .addExampleObject(new UUIDCondition(new StringValueHolder("8667ba71-b85a-4004-af54-457a9734eed7")));
         }
     }
 

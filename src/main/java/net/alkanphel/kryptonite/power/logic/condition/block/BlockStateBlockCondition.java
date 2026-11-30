@@ -79,7 +79,7 @@ public record BlockStateBlockCondition(String property, Optional<NumberComparato
                     .addExampleObject(new BlockStateBlockCondition(BlockStateProperties.LAYERS.getName(), Optional.of(NumberComparator.GREATER_OR_EQUAL), Optional.of(4), Optional.empty(), Optional.empty()))
                     .addExampleObject(new BlockStateBlockCondition(BlockStateProperties.LIT.getName(), Optional.empty(), Optional.empty(), Optional.of(true), Optional.empty()))
                     .addExampleObject(new BlockStateBlockCondition(BlockStateProperties.AXIS.getName(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.of("y")))
-                    .addExampleObject(new BlockStateBlockCondition(BlockStateProperties.WATERLOGGED.getName(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty()));
+                    .addExampleObject(new BlockStateBlockCondition(BlockStateProperties.WATERLOGGED.getName(), Optional.empty(), Optional.empty(), Optional.of(true), Optional.empty()));
         }
     }
 

@@ -14,30 +14,29 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.level.Level;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
-import net.threetag.palladium.logic.value.StaticValue;
-import net.threetag.palladium.logic.value.Value;
+import net.threetag.palladium.logic.value.holder.IntValueHolder;
 
-public record OffsetBlockCondition(BlockCondition blockCondition, Value x, Value y, Value z) implements BlockCondition {
+public record OffsetBlockCondition(BlockCondition blockCondition, IntValueHolder x, IntValueHolder y, IntValueHolder z) implements BlockCondition {
 
     public static final MapCodec<OffsetBlockCondition> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             BlockCondition.CODEC.fieldOf("block_conditions").forGetter(OffsetBlockCondition::blockCondition),
-            Value.NUMBER_CODEC.optionalFieldOf("x", new StaticValue(0)).forGetter(OffsetBlockCondition::x),
-            Value.NUMBER_CODEC.optionalFieldOf("y", new StaticValue(0)).forGetter(OffsetBlockCondition::y),
-            Value.NUMBER_CODEC.optionalFieldOf("z", new StaticValue(0)).forGetter(OffsetBlockCondition::z)
+            IntValueHolder.CODEC.optionalFieldOf("x", new IntValueHolder(0)).forGetter(OffsetBlockCondition::x),
+            IntValueHolder.CODEC.optionalFieldOf("y", new IntValueHolder(0)).forGetter(OffsetBlockCondition::y),
+            IntValueHolder.CODEC.optionalFieldOf("z", new IntValueHolder(0)).forGetter(OffsetBlockCondition::z)
     ).apply(instance, OffsetBlockCondition::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, OffsetBlockCondition> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.fromCodecWithRegistriesTrusted(BlockCondition.CODEC), OffsetBlockCondition::blockCondition,
-            ByteBufCodecs.fromCodecWithRegistriesTrusted(Value.NUMBER_CODEC), OffsetBlockCondition::x,
-            ByteBufCodecs.fromCodecWithRegistriesTrusted(Value.NUMBER_CODEC), OffsetBlockCondition::y,
-            ByteBufCodecs.fromCodecWithRegistriesTrusted(Value.NUMBER_CODEC), OffsetBlockCondition::z,
+            ByteBufCodecs.fromCodecWithRegistriesTrusted(IntValueHolder.CODEC), OffsetBlockCondition::x,
+            ByteBufCodecs.fromCodecWithRegistriesTrusted(IntValueHolder.CODEC), OffsetBlockCondition::y,
+            ByteBufCodecs.fromCodecWithRegistriesTrusted(IntValueHolder.CODEC), OffsetBlockCondition::z,
             OffsetBlockCondition::new
     );
 
     @Override
     public boolean test(BlockConditionContext context) {
         Level level = context.level();
-        BlockPos offsetBlockPos = context.pos().offset(x.getAsInt(null), y.getAsInt(null), z.getAsInt(null));
+        BlockPos offsetBlockPos = context.pos().offset(x.get(null), y.get(null), z.get(null));
 
         return level.hasChunkAt(offsetBlockPos) && blockCondition.test(level, offsetBlockPos);
     }
@@ -59,9 +58,9 @@ public record OffsetBlockCondition(BlockCondition blockCondition, Value x, Value
             builder.setName("Offset")
                     .setDescription("Checks block conditions at an offset position.")
                     .add("block_conditions", KryptoniteDocumented.TYPE_BLOCK_CONDITION_LIST, "Block condition(s) that must be met at the offset position.")
-                    .addOptional("x", TYPE_VALUE, "How much to offset the position on the X axis.", new StaticValue(0))
-                    .addOptional("y", TYPE_VALUE, "How much to offset the position on the Y axis.", new StaticValue(0))
-                    .addOptional("z", TYPE_VALUE, "How much to offset the position on the Z axis.", new StaticValue(0));
+                    .addOptional("x", TYPE_VALUE, "How much to offset the position on the X axis.", 0)
+                    .addOptional("y", TYPE_VALUE, "How much to offset the position on the Y axis.", 0)
+                    .addOptional("z", TYPE_VALUE, "How much to offset the position on the Z axis.", 0);
         }
     }
 

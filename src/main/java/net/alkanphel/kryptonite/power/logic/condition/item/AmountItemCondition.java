@@ -11,26 +11,25 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
-import net.threetag.palladium.logic.value.StaticValue;
-import net.threetag.palladium.logic.value.Value;
+import net.threetag.palladium.logic.value.holder.IntValueHolder;
 import net.threetag.palladium.util.NumberComparator;
 
-public record AmountItemCondition(NumberComparator comparator, Value compareTo) implements ItemCondition {
+public record AmountItemCondition(NumberComparator comparator, IntValueHolder compareTo) implements ItemCondition {
 
     public static final MapCodec<AmountItemCondition> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             NumberComparator.CODEC.fieldOf("comparator").forGetter(AmountItemCondition::comparator),
-            Value.NUMBER_CODEC.fieldOf("compare_to").forGetter(AmountItemCondition::compareTo)
+            IntValueHolder.CODEC.fieldOf("compare_to").forGetter(AmountItemCondition::compareTo)
     ).apply(instance, AmountItemCondition::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, AmountItemCondition> STREAM_CODEC = StreamCodec.composite(
             NumberComparator.STREAM_CODEC, AmountItemCondition::comparator,
-            ByteBufCodecs.fromCodecWithRegistriesTrusted(Value.NUMBER_CODEC), AmountItemCondition::compareTo,
+            ByteBufCodecs.fromCodecWithRegistriesTrusted(IntValueHolder.CODEC), AmountItemCondition::compareTo,
             AmountItemCondition::new
     );
 
     @Override
     public boolean test(ItemConditionContext context) {
-        return comparator.compare(context.stack().getCount(), compareTo.getAsInt(null));
+        return comparator.compare(context.stack().getCount(), compareTo.get(null));
     }
 
     @Override
@@ -51,7 +50,7 @@ public record AmountItemCondition(NumberComparator comparator, Value compareTo) 
                     .setDescription("Checks and compares the amount of items in the item stack.")
                     .add("comparator", TYPE_NUMBER_COMPARATOR, "Comparison operator being used")
                     .add("compare_to", TYPE_INT_VALUE, "Value that is being compared against")
-                    .addExampleObject(new AmountItemCondition(NumberComparator.GREATER_THAN, new StaticValue(1)));
+                    .addExampleObject(new AmountItemCondition(NumberComparator.GREATER_THAN, new IntValueHolder(1)));
         }
     }
 

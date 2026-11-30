@@ -15,21 +15,20 @@ import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.logic.condition.Condition;
 import net.threetag.palladium.logic.condition.ConditionSerializer;
 import net.threetag.palladium.logic.context.DataContext;
-import net.threetag.palladium.logic.value.StaticValue;
-import net.threetag.palladium.logic.value.Value;
 import net.threetag.palladium.logic.value.holder.BooleanValueHolder;
+import net.threetag.palladium.logic.value.holder.IntValueHolder;
 import net.threetag.palladium.util.PalladiumHolderSet;
 
 import java.util.Optional;
 
-public record HasEffectCondition(Optional<PalladiumHolderSet<MobEffect>> mobEffect, Optional<Value> minDuration, Optional<Value> maxDuration, Optional<Value> minAmplifier, Optional<Value> maxAmplifier, Optional<BooleanValueHolder> hiddenParticles, Optional<BooleanValueHolder> matchAll) implements Condition {
+public record HasEffectCondition(Optional<PalladiumHolderSet<MobEffect>> mobEffect, Optional<IntValueHolder> minDuration, Optional<IntValueHolder> maxDuration, Optional<IntValueHolder> minAmplifier, Optional<IntValueHolder> maxAmplifier, Optional<BooleanValueHolder> hiddenParticles, Optional<BooleanValueHolder> matchAll) implements Condition {
 
     public static final MapCodec<HasEffectCondition> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             PalladiumHolderSet.codec(Registries.MOB_EFFECT).optionalFieldOf("effects").forGetter(HasEffectCondition::mobEffect),
-            Value.NUMBER_CODEC.optionalFieldOf("min_duration").forGetter(HasEffectCondition::minDuration),
-            Value.NUMBER_CODEC.optionalFieldOf("max_duration").forGetter(HasEffectCondition::maxDuration),
-            Value.NUMBER_CODEC.optionalFieldOf("min_amplifier").forGetter(HasEffectCondition::minAmplifier),
-            Value.NUMBER_CODEC.optionalFieldOf("max_amplifier").forGetter(HasEffectCondition::maxAmplifier),
+            IntValueHolder.CODEC.optionalFieldOf("min_duration").forGetter(HasEffectCondition::minDuration),
+            IntValueHolder.CODEC.optionalFieldOf("max_duration").forGetter(HasEffectCondition::maxDuration),
+            IntValueHolder.CODEC.optionalFieldOf("min_amplifier").forGetter(HasEffectCondition::minAmplifier),
+            IntValueHolder.CODEC.optionalFieldOf("max_amplifier").forGetter(HasEffectCondition::maxAmplifier),
             BooleanValueHolder.CODEC.optionalFieldOf("hidden_particles").forGetter(HasEffectCondition::hiddenParticles),
             BooleanValueHolder.CODEC.optionalFieldOf("match_all").forGetter(HasEffectCondition::matchAll)
     ).apply(instance, HasEffectCondition::new));
@@ -71,12 +70,12 @@ public record HasEffectCondition(Optional<PalladiumHolderSet<MobEffect>> mobEffe
         boolean isInfinite = instance.isInfiniteDuration();
 
         boolean durationCheck =
-                minDuration.map(v -> v.getAsInt(context) == -1 ? isInfinite : duration >= v.getAsInt(context)).orElse(true)
-                && maxDuration.map(v -> duration <= v.getAsInt(context)).orElse(true);
+                minDuration.map(v -> v.get(context) == -1 ? isInfinite : duration >= v.get(context)).orElse(true)
+                && maxDuration.map(v -> duration <= v.get(context)).orElse(true);
 
         boolean amplifierCheck =
-                minAmplifier.map(v -> amplifier >= v.getAsInt(context)).orElse(true)
-                && maxAmplifier.map(v -> amplifier <= v.getAsInt(context)).orElse(true);
+                minAmplifier.map(v -> amplifier >= v.get(context)).orElse(true)
+                && maxAmplifier.map(v -> amplifier <= v.get(context)).orElse(true);
 
         boolean particlesCheck = hiddenParticles
                 .map(v -> instance.isVisible() == v.get(context))
@@ -110,7 +109,7 @@ public record HasEffectCondition(Optional<PalladiumHolderSet<MobEffect>> mobEffe
                     .addOptional("match_all", TYPE_BOOLEAN_VALUE, "If true, the \"effect\" field will act as an AND instead of an OR.")
                     .addExampleObject(new HasEffectCondition(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty()))
                     .addExampleObject(new HasEffectCondition(Optional.of(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.MOB_EFFECT, Identifier.withDefaultNamespace("slowness")))))), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty()))
-                    .addExampleObject(new HasEffectCondition(Optional.of(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.MOB_EFFECT, Identifier.withDefaultNamespace("slowness"))), provider.holderOrThrow(ResourceKey.create(Registries.MOB_EFFECT, Identifier.withDefaultNamespace("mining_fatigue")))))), Optional.of(new StaticValue(30)), Optional.empty(), Optional.of(new StaticValue(1)), Optional.of(new StaticValue(3)), Optional.of(BooleanValueHolder.TRUE), Optional.empty()));
+                    .addExampleObject(new HasEffectCondition(Optional.of(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.MOB_EFFECT, Identifier.withDefaultNamespace("slowness"))), provider.holderOrThrow(ResourceKey.create(Registries.MOB_EFFECT, Identifier.withDefaultNamespace("mining_fatigue")))))), Optional.of(new IntValueHolder(30)), Optional.empty(), Optional.of(new IntValueHolder(1)), Optional.of(new IntValueHolder(3)), Optional.of(BooleanValueHolder.TRUE), Optional.empty()));
         }
     }
 

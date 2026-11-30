@@ -14,16 +14,17 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.state.BlockState;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.value.holder.BooleanValueHolder;
 
 import java.util.Optional;
 
 public class BoneMealBlockAction extends BlockAction {
 
-    public static final MapCodec<BoneMealBlockAction> CODEC = MapCodec.unit(new BoneMealBlockAction(true));
+    public static final MapCodec<BoneMealBlockAction> CODEC = MapCodec.unit(new BoneMealBlockAction(BooleanValueHolder.TRUE));
 
-    private final boolean showEffects;
+    private final BooleanValueHolder showEffects;
 
-    public BoneMealBlockAction(boolean showEffects) {
+    public BoneMealBlockAction(BooleanValueHolder showEffects) {
         this.showEffects = showEffects;
     }
 
@@ -56,7 +57,7 @@ public class BoneMealBlockAction extends BlockAction {
     }
 
     private void boneMealEvent(ServerLevel level, BlockPos pos) {
-        if (showEffects && !level.isClientSide()) {
+        if (showEffects.get(null) && !level.isClientSide()) {
             level.levelEvent(LevelEvent.PARTICLES_AND_SOUND_PLANT_GROWTH, pos, 0);
         }
     }
@@ -77,8 +78,8 @@ public class BoneMealBlockAction extends BlockAction {
         public void addDocumentation(CodecDocumentationBuilder<BlockAction, BoneMealBlockAction> builder, HolderLookup.Provider provider) {
             builder.setName("Bone Meal")
                     .setDescription("Applies item \"minecraft:bone_meal\" to the block.")
-                    .addOptional("show_effects", TYPE_BOOLEAN, "If true, its visual effects will show.", true)
-                    .addExampleObject(new BoneMealBlockAction(true));
+                    .addOptional("show_effects", TYPE_BOOLEAN_VALUE, "If true, its visual effects will show.", true)
+                    .addExampleObject(new BoneMealBlockAction(BooleanValueHolder.TRUE));
         }
     }
 

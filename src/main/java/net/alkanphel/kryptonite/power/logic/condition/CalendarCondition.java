@@ -9,12 +9,10 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
-import net.threetag.palladium.documentation.SettingType;
 import net.threetag.palladium.logic.condition.Condition;
 import net.threetag.palladium.logic.condition.ConditionSerializer;
 import net.threetag.palladium.logic.context.DataContext;
-import net.threetag.palladium.logic.value.StaticValue;
-import net.threetag.palladium.logic.value.Value;
+import net.threetag.palladium.logic.value.holder.IntValueHolder;
 import org.jetbrains.annotations.Nullable;
 
 import java.time.LocalDateTime;
@@ -23,38 +21,38 @@ import java.time.Month;
 import java.time.Year;
 import java.util.Optional;
 
-public record CalendarCondition(@Nullable Value year, @Nullable Value month, @Nullable Value day, @Nullable Value hour, @Nullable Value minute, @Nullable Value second) implements Condition {
+public record CalendarCondition(@Nullable IntValueHolder year, @Nullable IntValueHolder month, @Nullable IntValueHolder day, @Nullable IntValueHolder hour, @Nullable IntValueHolder minute, @Nullable IntValueHolder second) implements Condition {
 
     public static final MapCodec<CalendarCondition> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Value.NUMBER_CODEC.optionalFieldOf("year").forGetter(c -> Optional.ofNullable(c.year())),
-            Value.NUMBER_CODEC.optionalFieldOf("month").forGetter(c -> Optional.ofNullable(c.month())),
-            Value.NUMBER_CODEC.optionalFieldOf("day").forGetter(c -> Optional.ofNullable(c.day())),
-            Value.NUMBER_CODEC.optionalFieldOf("hour").forGetter(c -> Optional.ofNullable(c.hour())),
-            Value.NUMBER_CODEC.optionalFieldOf("minute").forGetter(c -> Optional.ofNullable(c.minute())),
-            Value.NUMBER_CODEC.optionalFieldOf("second").forGetter(c -> Optional.ofNullable(c.second()))
+            IntValueHolder.CODEC.optionalFieldOf("year").forGetter(c -> Optional.ofNullable(c.year())),
+            IntValueHolder.CODEC.optionalFieldOf("month").forGetter(c -> Optional.ofNullable(c.month())),
+            IntValueHolder.CODEC.optionalFieldOf("day").forGetter(c -> Optional.ofNullable(c.day())),
+            IntValueHolder.CODEC.optionalFieldOf("hour").forGetter(c -> Optional.ofNullable(c.hour())),
+            IntValueHolder.CODEC.optionalFieldOf("minute").forGetter(c -> Optional.ofNullable(c.minute())),
+            IntValueHolder.CODEC.optionalFieldOf("second").forGetter(c -> Optional.ofNullable(c.second()))
     ).apply(instance, (year, month, day, hour, minute, second) -> new CalendarCondition(
             year.orElse(null), month.orElse(null), day.orElse(null), hour.orElse(null), minute.orElse(null), second.orElse(null)
     )));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, CalendarCondition> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.optional(ByteBufCodecs.fromCodecWithRegistriesTrusted(Value.NUMBER_CODEC)), c -> Optional.ofNullable(c.year()),
-            ByteBufCodecs.optional(ByteBufCodecs.fromCodecWithRegistriesTrusted(Value.NUMBER_CODEC)), c -> Optional.ofNullable(c.month()),
-            ByteBufCodecs.optional(ByteBufCodecs.fromCodecWithRegistriesTrusted(Value.NUMBER_CODEC)), c -> Optional.ofNullable(c.day()),
-            ByteBufCodecs.optional(ByteBufCodecs.fromCodecWithRegistriesTrusted(Value.NUMBER_CODEC)), c -> Optional.ofNullable(c.hour()),
-            ByteBufCodecs.optional(ByteBufCodecs.fromCodecWithRegistriesTrusted(Value.NUMBER_CODEC)), c -> Optional.ofNullable(c.minute()),
-            ByteBufCodecs.optional(ByteBufCodecs.fromCodecWithRegistriesTrusted(Value.NUMBER_CODEC)), c -> Optional.ofNullable(c.second()),
+            ByteBufCodecs.optional(ByteBufCodecs.fromCodecWithRegistriesTrusted(IntValueHolder.CODEC)), c -> Optional.ofNullable(c.year()),
+            ByteBufCodecs.optional(ByteBufCodecs.fromCodecWithRegistriesTrusted(IntValueHolder.CODEC)), c -> Optional.ofNullable(c.month()),
+            ByteBufCodecs.optional(ByteBufCodecs.fromCodecWithRegistriesTrusted(IntValueHolder.CODEC)), c -> Optional.ofNullable(c.day()),
+            ByteBufCodecs.optional(ByteBufCodecs.fromCodecWithRegistriesTrusted(IntValueHolder.CODEC)), c -> Optional.ofNullable(c.hour()),
+            ByteBufCodecs.optional(ByteBufCodecs.fromCodecWithRegistriesTrusted(IntValueHolder.CODEC)), c -> Optional.ofNullable(c.minute()),
+            ByteBufCodecs.optional(ByteBufCodecs.fromCodecWithRegistriesTrusted(IntValueHolder.CODEC)), c -> Optional.ofNullable(c.second()),
             (year, month, day, hour, minute, second) -> new CalendarCondition(year.orElse(null), month.orElse(null), day.orElse(null), hour.orElse(null), minute.orElse(null), second.orElse(null))
     );
 
     @Override
     public boolean test(DataContext context) {
         var now = LocalDateTime.now();
-        if (year != null && Math.clamp(year.getAsInt(context), 1, Year.MAX_VALUE) != now.getYear()) return false;
-        if (month != null && Math.clamp(month.getAsInt(context), 1, 12) != now.getMonthValue()) return false;
-        if (day != null && Math.clamp(day.getAsInt(context), 1, 31) != now.getDayOfMonth()) return false;
-        if (hour != null && Math.clamp(hour.getAsInt(context), 0, 23) != now.getHour()) return false;
-        if (minute != null && Math.clamp(minute.getAsInt(context), 0, 59) != now.getMinute()) return false;
-        if (second != null && Math.clamp(second.getAsInt(context), 0, 59) != now.getSecond()) return false;
+        if (year != null && Math.clamp(year.get(context), 1, Year.MAX_VALUE) != now.getYear()) return false;
+        if (month != null && Math.clamp(month.get(context), 1, 12) != now.getMonthValue()) return false;
+        if (day != null && Math.clamp(day.get(context), 1, 31) != now.getDayOfMonth()) return false;
+        if (hour != null && Math.clamp(hour.get(context), 0, 23) != now.getHour()) return false;
+        if (minute != null && Math.clamp(minute.get(context), 0, 59) != now.getMinute()) return false;
+        if (second != null && Math.clamp(second.get(context), 0, 59) != now.getSecond()) return false;
         return true;
     }
 
@@ -80,7 +78,7 @@ public record CalendarCondition(@Nullable Value year, @Nullable Value month, @Nu
                     .addOptional("hour", KryptoniteSettingType.intValueRange(0, LocalTime.MAX.getHour()), "The hour to match.")
                     .addOptional("minute", KryptoniteSettingType.intValueRange(0, LocalTime.MAX.getMinute()), "The minute to match.")
                     .addOptional("second", KryptoniteSettingType.intValueRange(0, LocalTime.MAX.getSecond()), "The second to match.")
-                    .addExampleObject(new CalendarCondition(null, new StaticValue(7), new StaticValue(8), null, null, null));
+                    .addExampleObject(new CalendarCondition(null, new IntValueHolder(7), new IntValueHolder(8), null, null, null));
         }
     }
 
