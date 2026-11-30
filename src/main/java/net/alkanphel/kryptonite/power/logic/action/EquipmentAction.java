@@ -15,7 +15,7 @@ import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.logic.action.Action;
 import net.threetag.palladium.logic.action.ActionSerializer;
 import net.threetag.palladium.logic.context.DataContext;
-import net.threetag.palladium.logic.value.StaticValue;
+import net.threetag.palladium.logic.value.holder.IntValueHolder;
 
 import java.util.List;
 
@@ -67,7 +67,7 @@ public class EquipmentAction extends Action {
                     .setDescription("Performs item actions on an item stack in the specified equipment slot.")
                     .add("equipment_slot", KryptoniteDocumented.TYPE_EQUIPMENT_SLOT_GROUP, "The equipment slot to perform the item actions on.")
                     .add("item_actions", KryptoniteDocumented.TYPE_ITEM_ACTION_LIST, "Item action(s) performed on the item stack in the specified equipment slot.")
-                    .addExampleObject(new EquipmentAction(EquipmentSlotGroup.MAINHAND, List.of(new ConsumeItemAction(new StaticValue(1)))));
+                    .addExampleObject(new EquipmentAction(EquipmentSlotGroup.MAINHAND, List.of(new ConsumeItemAction(new IntValueHolder(1)))));
         }
     }
 
