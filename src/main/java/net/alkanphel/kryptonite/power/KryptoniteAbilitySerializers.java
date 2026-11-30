@@ -81,5 +81,6 @@ public class KryptoniteAbilitySerializers {
     public static final DeferredHolder<AbilitySerializer<?>, ShakingAbility.Serializer> SHAKING = ABILITIES_SERIALIZERS.register("shaking", ShakingAbility.Serializer::new);
     public static final DeferredHolder<AbilitySerializer<?>, ShoulderSurfingAbility.Serializer> SHOULDER_SURFING = ABILITIES_SERIALIZERS.register("shoulder_surfing", ShoulderSurfingAbility.Serializer::new);
     public static final DeferredHolder<AbilitySerializer<?>, StepDownAbility.Serializer> STEP_DOWN = ABILITIES_SERIALIZERS.register("step_down", StepDownAbility.Serializer::new);
+    public static final DeferredHolder<AbilitySerializer<?>, UmbrellaAbility.Serializer> UMBRELLA = ABILITIES_SERIALIZERS.register("umbrella", UmbrellaAbility.Serializer::new);
 
 }

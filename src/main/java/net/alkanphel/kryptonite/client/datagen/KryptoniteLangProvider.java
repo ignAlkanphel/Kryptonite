@@ -107,6 +107,7 @@ public abstract class KryptoniteLangProvider extends LanguageProvider {
             this.addAbility(KryptoniteAbilitySerializers.SHAKING, "Shaking");
             this.addAbility(KryptoniteAbilitySerializers.SHOULDER_SURFING, "Shoulder Surfing");
             this.addAbility(KryptoniteAbilitySerializers.STEP_DOWN, "Step Down");
+            this.addAbility(KryptoniteAbilitySerializers.UMBRELLA, "Umbrella");
 
             // Datapack
         }

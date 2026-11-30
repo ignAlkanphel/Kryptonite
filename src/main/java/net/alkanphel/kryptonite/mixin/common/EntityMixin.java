@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.threetag.palladium.power.ability.AbilityInstance;
 import net.threetag.palladium.power.ability.AbilityUtil;
@@ -73,6 +74,23 @@ public abstract class EntityMixin {
         if (!((Object) this instanceof LivingEntity living)) return original;
 
         return original && !PreventParticlesAbility.prevents(living, PreventParticlesAbility.EventParticle.SPRINTING);
+    }
+
+    // Umbrella ability
+    @Inject(method = "isInRain", at = @At("HEAD"), cancellable = true)
+    private void kryptonite$umbrellaModifyIsInRain(CallbackInfoReturnable<Boolean> cir) {
+        Entity self = (Entity) (Object) this;
+        if (!(self instanceof Player player) || !UmbrellaAbility.shouldModifyIsInRain(player)) return;
+
+        cir.setReturnValue(false);
+    }
+
+    @Inject(method = "isInWaterOrRain", at = @At("HEAD"), cancellable = true)
+    private void kryptonite$umbrellaModifyIsInWaterOrRain(CallbackInfoReturnable<Boolean> cir) {
+        Entity self = (Entity) (Object) this;
+        if (!(self instanceof Player player) || !UmbrellaAbility.shouldModifyIsInWaterOrRain(player)) return;
+
+        cir.setReturnValue(player.isInWater());
     }
 
 }

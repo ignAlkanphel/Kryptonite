@@ -2,6 +2,7 @@ package net.alkanphel.kryptonite.power;
 
 import net.alkanphel.kryptonite.Kryptonite;
 import net.alkanphel.kryptonite.power.ability.ModifyKnockbackAbility;
+import net.alkanphel.kryptonite.power.ability.UmbrellaAbility;
 import net.alkanphel.kryptonite.util.player.LastLocation;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
@@ -21,6 +22,12 @@ public class KryptoniteAttachments {
 
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Kryptonite.MOD_ID);
 
+    public static final class Addon {
+        private Addon() {}
+        public static final Identifier KEEP_INVENTORY = Kryptonite.id("keep_inventory");
+        public static final Identifier IMMEDIATE_RESPAWN = Kryptonite.id("immediate_respawn");
+    }
+
     public record PendingKnockbackModifier(LivingEntity attacker, AbilityInstance<ModifyKnockbackAbility> instance) {}
     public static final Supplier<AttachmentType<List<PendingKnockbackModifier>>> PENDING_KNOCKBACK_MODIFIER = ATTACHMENT_TYPES.register("pending_knockback_modifier", () -> AttachmentType.builder((Supplier<List<PendingKnockbackModifier>>) ArrayList::new).build());
 
@@ -29,10 +36,8 @@ public class KryptoniteAttachments {
             .sync(ByteBufCodecs.optional(LastLocation.STREAM_CODEC))
             .build());
 
-    public static final class Addon {
-        private Addon() {}
-        public static final Identifier KEEP_INVENTORY = Kryptonite.id("keep_inventory");
-        public static final Identifier IMMEDIATE_RESPAWN = Kryptonite.id("immediate_respawn");
-    }
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Optional<UmbrellaAbility.Data>>> UMBRELLA = ATTACHMENT_TYPES.register("umbrella", () -> AttachmentType.builder(Optional::<UmbrellaAbility.Data>empty)
+            .sync(ByteBufCodecs.optional(UmbrellaAbility.Data.STREAM_CODEC))
+            .build());
 
 }

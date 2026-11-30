@@ -28,6 +28,7 @@
     "common.UseOnContextAccessor"
   ],
   "client": [
+    "client.LevelMixin",
     "client.BlockMixin",
     "client.CameraMixin",
     "client.EntityMixin",
@@ -35,6 +36,7 @@
     "client.EntityRendererMixin",
     "client.FoodDataMixin",
     "client.GameRendererMixin",
+    "client.ParticleEngineMixin",
     "client.KeyMappingAccessor",
     "client.LivingEntityRendererMixin",
     "client.LivingEntityRenderStateMixin",
