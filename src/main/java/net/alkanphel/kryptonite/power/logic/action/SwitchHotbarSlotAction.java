@@ -13,18 +13,17 @@ import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.logic.action.Action;
 import net.threetag.palladium.logic.action.ActionSerializer;
 import net.threetag.palladium.logic.context.DataContext;
-import net.threetag.palladium.logic.value.StaticValue;
-import net.threetag.palladium.logic.value.Value;
+import net.threetag.palladium.logic.value.holder.IntValueHolder;
 
 public class SwitchHotbarSlotAction extends Action {
 
     public static final MapCodec<SwitchHotbarSlotAction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Value.CODEC.fieldOf("slot").forGetter(ab -> ab.slot)
+            IntValueHolder.CODEC.fieldOf("slot").forGetter(ab -> ab.slot)
     ).apply(instance, SwitchHotbarSlotAction::new));
 
-    public final Value slot;
+    public final IntValueHolder slot;
 
-    public SwitchHotbarSlotAction(Value slot) {
+    public SwitchHotbarSlotAction(IntValueHolder slot) {
         this.slot = slot;
     }
 
@@ -32,7 +31,7 @@ public class SwitchHotbarSlotAction extends Action {
     protected boolean execute(DataContext context) {
         if (!(context.getEntity() instanceof Player player)) return false;
 
-        int slot = Math.clamp(this.slot.getAsInt(context), 0, Inventory.SELECTION_SIZE - 1);
+        int slot = Math.clamp(this.slot.get(context), 0, Inventory.SELECTION_SIZE - 1);
         player.getInventory().setSelectedSlot(slot);
 
         if (player instanceof ServerPlayer serverPlayer) {
@@ -60,7 +59,7 @@ public class SwitchHotbarSlotAction extends Action {
             builder.setName("Switch Hotbar Slot")
                     .setDescription("Switches the player's selected hotbar slot.")
                     .add("slot", KryptoniteSettingType.intValueRange(0, 8), "The hotbar slot to force a switch to.")
-                    .addExampleObject(new SwitchHotbarSlotAction(new StaticValue(0)));
+                    .addExampleObject(new SwitchHotbarSlotAction(new IntValueHolder(0)));
         }
     }
 

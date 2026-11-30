@@ -79,8 +79,8 @@ public class PreventMobAggroAbility extends Ability {
         public void addDocumentation(CodecDocumentationBuilder<Ability, PreventMobAggroAbility> builder, HolderLookup.Provider provider) {
             builder.setDescription("Prevents mobs from targeting the entity with this ability. For this ability, the \"source\" is the the entity with this ability & the \"target\" is the mob.\"")
                     .addOptional("mob_conditions", TYPE_CONDITION_LIST, "Condition(s) the mobs must meet to be affected.")
-                    .addOptional("mob_aggro_on_attack", TYPE_BOOLEAN, "If true, mobs that are attacked will be able to fight back.", true)
-                    .addOptional("mob_aggro_reset", TYPE_BOOLEAN, "If true, mobs will have their aggro reset.", false)
+                    .addOptional("mob_aggro_on_attack", TYPE_BOOLEAN_VALUE, "If true, mobs that are attacked will be able to fight back.", true)
+                    .addOptional("mob_aggro_reset", TYPE_BOOLEAN_VALUE, "If true, mobs will have their aggro reset.", false)
                     .addExampleObject(new PreventMobAggroAbility(TrueCondition.INSTANCE, BooleanValueHolder.TRUE, BooleanValueHolder.FALSE, AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()))
                     .addExampleObject(new PreventMobAggroAbility((new EntityTypeCondition(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.withDefaultNamespace("bee"))))))), BooleanValueHolder.FALSE, BooleanValueHolder.TRUE, AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()));
         }

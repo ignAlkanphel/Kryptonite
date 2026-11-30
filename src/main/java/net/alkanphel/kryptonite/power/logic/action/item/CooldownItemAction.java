@@ -12,18 +12,17 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
-import net.threetag.palladium.logic.value.StaticValue;
-import net.threetag.palladium.logic.value.Value;
+import net.threetag.palladium.logic.value.holder.IntValueHolder;
 
 public class CooldownItemAction extends ItemAction {
 
     public static final MapCodec<CooldownItemAction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Value.NUMBER_CODEC.optionalFieldOf("ticks", new StaticValue(20)).forGetter(a -> a.ticks)
+            IntValueHolder.CODEC.optionalFieldOf("ticks", new IntValueHolder(20)).forGetter(a -> a.ticks)
     ).apply(instance, CooldownItemAction::new));
 
-    private final Value ticks;
+    private final IntValueHolder ticks;
 
-    public CooldownItemAction(Value ticks) {
+    public CooldownItemAction(IntValueHolder ticks) {
         this.ticks = ticks;
     }
 
@@ -36,7 +35,7 @@ public class CooldownItemAction extends ItemAction {
         if (context.level().isClientSide() || stack.isEmpty()) return false;
 
         if (((EntityLinkedItemStack) (Object) stack).kryptonite$getEntity() instanceof Player player) {
-            player.getCooldowns().addCooldown(stack, Math.max(0, this.ticks.getAsInt(null)));
+            player.getCooldowns().addCooldown(stack, Math.max(0, this.ticks.get(null)));
             return true;
         }
 
@@ -60,7 +59,7 @@ public class CooldownItemAction extends ItemAction {
             builder.setName("Cooldown")
                     .setDescription("Puts the held item stack on cooldown for the player.")
                     .addOptional("ticks", KryptoniteSettingType.intValueRange(0, Integer.MAX_VALUE), "Duration of the cooldown.", 20)
-                    .addExampleObject(new CooldownItemAction(new StaticValue(20)));
+                    .addExampleObject(new CooldownItemAction(new IntValueHolder(20)));
         }
     }
 

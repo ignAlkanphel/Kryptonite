@@ -58,9 +58,9 @@ public record OffsetBlockCondition(BlockCondition blockCondition, IntValueHolder
             builder.setName("Offset")
                     .setDescription("Checks block conditions at an offset position.")
                     .add("block_conditions", KryptoniteDocumented.TYPE_BLOCK_CONDITION_LIST, "Block condition(s) that must be met at the offset position.")
-                    .addOptional("x", TYPE_VALUE, "How much to offset the position on the X axis.", 0)
-                    .addOptional("y", TYPE_VALUE, "How much to offset the position on the Y axis.", 0)
-                    .addOptional("z", TYPE_VALUE, "How much to offset the position on the Z axis.", 0);
+                    .addOptional("x", TYPE_INT_VALUE, "How much to offset the position on the X axis.", 0)
+                    .addOptional("y", TYPE_INT_VALUE, "How much to offset the position on the Y axis.", 0)
+                    .addOptional("z", TYPE_INT_VALUE, "How much to offset the position on the Z axis.", 0);
         }
     }
 

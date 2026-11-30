@@ -10,8 +10,7 @@ import net.alkanphel.kryptonite.power.logic.context.BlockActionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
-import net.threetag.palladium.logic.value.StaticValue;
-import net.threetag.palladium.logic.value.Value;
+import net.threetag.palladium.logic.value.holder.IntValueHolder;
 
 import java.util.List;
 
@@ -19,15 +18,15 @@ public class OffsetBlockAction extends BlockAction {
 
     public static final MapCodec<OffsetBlockAction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             BlockAction.LIST_CODEC.fieldOf("block_actions").forGetter(a -> a.blockActions),
-            Value.NUMBER_CODEC.optionalFieldOf("x", new StaticValue(0)).forGetter(a -> a.x),
-            Value.NUMBER_CODEC.optionalFieldOf("y", new StaticValue(0)).forGetter(a -> a.y),
-            Value.NUMBER_CODEC.optionalFieldOf("z", new StaticValue(0)).forGetter(a -> a.z)
+            IntValueHolder.CODEC.optionalFieldOf("x", new IntValueHolder(0)).forGetter(a -> a.x),
+            IntValueHolder.CODEC.optionalFieldOf("y", new IntValueHolder(0)).forGetter(a -> a.y),
+            IntValueHolder.CODEC.optionalFieldOf("z", new IntValueHolder(0)).forGetter(a -> a.z)
     ).apply(instance, OffsetBlockAction::new));
 
     private final List<BlockAction> blockActions;
-    private final Value x, y, z;
+    private final IntValueHolder x, y, z;
 
-    public OffsetBlockAction(List<BlockAction> blockActions, Value x, Value y, Value z) {
+    public OffsetBlockAction(List<BlockAction> blockActions, IntValueHolder x, IntValueHolder y, IntValueHolder z) {
         this.blockActions = blockActions;
         this.x = x;
         this.y = y;
@@ -36,7 +35,7 @@ public class OffsetBlockAction extends BlockAction {
 
     @Override
     public boolean execute(BlockActionContext context) {
-        BlockPos offsetPos = context.pos().offset(x.getAsInt(null), y.getAsInt(null), z.getAsInt(null));
+        BlockPos offsetPos = context.pos().offset(x.get(null), y.get(null), z.get(null));
         BlockAction.runList(blockActions, context.level(), offsetPos, context.direction());
         return true;
     }
@@ -58,10 +57,10 @@ public class OffsetBlockAction extends BlockAction {
             builder.setName("Offset")
                     .setDescription("Performs block actions with an offset position relative to the original block.")
                     .add("block_actions", KryptoniteDocumented.TYPE_BLOCK_ACTION_LIST, "Block action(s) performed at the offset position.")
-                    .addOptional("x", TYPE_VALUE, "How much to offset the position on the X axis.", 0)
-                    .addOptional("y", TYPE_VALUE, "How much to offset the position on the Y axis.", 0)
-                    .addOptional("z", TYPE_VALUE, "How much to offset the position on the Z axis.", 0)
-                    .addExampleObject(new OffsetBlockAction(List.of(), new StaticValue(0), new StaticValue(1), new StaticValue(0)));
+                    .addOptional("x", TYPE_INT_VALUE, "How much to offset the position on the X axis.", 0)
+                    .addOptional("y", TYPE_INT_VALUE, "How much to offset the position on the Y axis.", 0)
+                    .addOptional("z", TYPE_INT_VALUE, "How much to offset the position on the Z axis.", 0)
+                    .addExampleObject(new OffsetBlockAction(List.of(), new IntValueHolder(0), new IntValueHolder(1), new IntValueHolder(0)));
         }
     }
 

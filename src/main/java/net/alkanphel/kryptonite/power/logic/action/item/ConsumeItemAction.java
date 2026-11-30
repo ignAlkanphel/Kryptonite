@@ -9,18 +9,17 @@ import net.alkanphel.kryptonite.power.logic.action.item.internal.ItemActionSeria
 import net.alkanphel.kryptonite.power.logic.context.ItemActionContext;
 import net.minecraft.core.HolderLookup;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
-import net.threetag.palladium.logic.value.StaticValue;
-import net.threetag.palladium.logic.value.Value;
+import net.threetag.palladium.logic.value.holder.IntValueHolder;
 
 public class ConsumeItemAction extends ItemAction {
 
     public static final MapCodec<ConsumeItemAction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Value.NUMBER_CODEC.optionalFieldOf("amount", new StaticValue(1)).forGetter(a -> a.amount)
+            IntValueHolder.CODEC.optionalFieldOf("amount", new IntValueHolder(1)).forGetter(a -> a.amount)
     ).apply(instance, ConsumeItemAction::new));
 
-    private final Value amount;
+    private final IntValueHolder amount;
 
-    public ConsumeItemAction(Value amount) {
+    public ConsumeItemAction(IntValueHolder amount) {
         this.amount = amount;
     }
 
@@ -29,7 +28,7 @@ public class ConsumeItemAction extends ItemAction {
         var slot = context.slotAccess();
         if (slot == null || slot.get().isEmpty()) return false;
 
-        slot.get().shrink(Math.max(0, amount.getAsInt(null)));
+        slot.get().shrink(Math.max(0, amount.get(null)));
         return true;
     }
 
@@ -50,7 +49,7 @@ public class ConsumeItemAction extends ItemAction {
             builder.setName("Consume")
                     .setDescription("Removes items from the item stack.")
                     .addOptional("amount", KryptoniteSettingType.intValueRange(0, Integer.MAX_VALUE), "Amount of items to remove.", 1)
-                    .addExampleObject(new ConsumeItemAction(new StaticValue(7)));
+                    .addExampleObject(new ConsumeItemAction(new IntValueHolder(7)));
 
         }
     }
