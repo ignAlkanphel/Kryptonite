@@ -7,6 +7,7 @@ import net.alkanphel.kryptonite.power.compat.curios.KryptoniteCuriosCompatImpl;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockActionSerializers;
 import net.alkanphel.kryptonite.power.logic.action.item.internal.ItemActionSerializers;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockConditionSerializers;
+import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionConditionSerializers;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemConditionSerializers;
 import net.alkanphel.kryptonite.proxy.KryptoniteProxy;
 import net.alkanphel.kryptonite.power.KryptoniteAttachments;
@@ -36,6 +37,7 @@ public class Kryptonite {
         ItemActionSerializers.ITEM_ACTION_SERIALIZERS.register(modEventBus);
         BlockConditionSerializers.BLOCK_CONDITION_SERIALIZERS.register(modEventBus);
         ItemConditionSerializers.ITEM_CONDITION_SERIALIZERS.register(modEventBus);
+        DimensionConditionSerializers.DIMENSION_CONDITION_SERIALIZERS.register(modEventBus);
 
         KryptoniteNetwork.init();
 
