@@ -24,6 +24,7 @@ public interface KryptoniteDocumented<T, R extends T> {
     SettingType TYPE_BLOCK_ACTION_LIST = SettingType.listOrPrimitive("Block Action");
     SettingType TYPE_ITEM_ACTION_LIST = SettingType.listOrPrimitive("Item Action");
     SettingType TYPE_DIMENSION_CONDITION_LIST = SettingType.listOrPrimitive("Dimension Condition");
+    SettingType TYPE_DAMAGE_CONDITION_LIST = SettingType.listOrPrimitive("Damage Condition");
 
     SettingType TYPE_VALUE_MODIFIER = SettingType.simple("Value Modifier");
     SettingType TYPE_RGB_VALUE = SettingType.simple("(Dynamic) RGB Value");

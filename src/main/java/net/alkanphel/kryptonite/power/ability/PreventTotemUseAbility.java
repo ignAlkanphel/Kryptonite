@@ -5,7 +5,8 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.KryptoniteAbilitySerializers;
 import net.alkanphel.kryptonite.power.KryptoniteDocumented;
-import net.alkanphel.kryptonite.power.logic.filter.DamageFilter;
+import net.alkanphel.kryptonite.power.logic.condition.damage.DamageEntityDamageCondition;
+import net.alkanphel.kryptonite.power.logic.condition.damage.internal.DamageCondition;
 import net.alkanphel.kryptonite.util.KryptoniteCodecs;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
@@ -32,24 +33,24 @@ public class PreventTotemUseAbility extends Ability {
 
     public static final MapCodec<PreventTotemUseAbility> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Action.LIST_CODEC.optionalFieldOf("actions", List.of()).forGetter(a -> a.action),
-            DamageFilter.CODEC.optionalFieldOf("damage_filters", DamageFilter.EMPTY).forGetter(a -> a.damageFilter),
+            DamageCondition.LIST_CODEC.optionalFieldOf("damage_conditions", List.of()).forGetter(a -> a.damageCondition),
             Codec.list(KryptoniteCodecs.HAND_CODEC).xmap(EnumSet::copyOf, List::copyOf).optionalFieldOf("hands", EnumSet.allOf(InteractionHand.class)).forGetter(a -> a.hands),
             propertiesCodec(), stateCodec(), energyBarUsagesCodec()
     ).apply(instance, PreventTotemUseAbility::new));
 
     public final List<Action> action;
-    public final DamageFilter damageFilter;
+    public final List<DamageCondition> damageCondition;
     public final EnumSet<InteractionHand> hands;
 
-    public PreventTotemUseAbility(List<Action> action, DamageFilter damageFilter, EnumSet<InteractionHand> hands, AbilityProperties properties, AbilityStateManager state, List<EnergyBarUsage> energyBarUsages) {
+    public PreventTotemUseAbility(List<Action> action, List<DamageCondition> damageCondition, EnumSet<InteractionHand> hands, AbilityProperties properties, AbilityStateManager state, List<EnergyBarUsage> energyBarUsages) {
         super(properties, state, energyBarUsages);
         this.action = action;
-        this.damageFilter = damageFilter;
+        this.damageCondition = damageCondition;
         this.hands = hands;
     }
 
     public boolean doesApply(DamageSource source, float amount, InteractionHand hand) {
-        return hands.contains(hand) && damageFilter.test(source, amount);
+        return hands.contains(hand) && DamageCondition.checkConditions(damageCondition, source, amount);
     }
 
     public void runActions(LivingEntity entity) {
@@ -87,10 +88,10 @@ public class PreventTotemUseAbility extends Ability {
         public void addDocumentation(CodecDocumentationBuilder<Ability, PreventTotemUseAbility> builder, HolderLookup.Provider provider) {
             builder.setDescription("Prevents the entity that has this ability from using a Totem of Undying.")
                     .addOptional("actions", TYPE_ACTION_LIST, "Action(s) performed when the totem is prevented.")
-                    .addOptional("damage_filters", DamageFilter.documentation(provider), "Damage filter(s) the damage source must pass for the totem to be prevented.")
+                    .addOptional("damage_conditions", KryptoniteDocumented.TYPE_DAMAGE_CONDITION_LIST, "Damage condition(s) the damage must meet for the totem to be prevented.")
                     .addOptional("hands", KryptoniteDocumented.TYPE_INTERACTION_HAND, "Hand(s) the totem must be in.", EnumSet.allOf(InteractionHand.class))
-                    .addExampleObject(new PreventTotemUseAbility(List.of(new RunCommandAction(new ParsedCommands("say Prevented the use of a totem!"))), DamageFilter.EMPTY, EnumSet.allOf(InteractionHand.class), AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()))
-                    .addExampleObject(new PreventTotemUseAbility(List.of(new RunCommandAction(new ParsedCommands("say Prevented totem use because you died via by Iron Golem!"))), DamageFilter.ofAttacker(new EntityTypeCondition(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.withDefaultNamespace("iron_golem"))))))), EnumSet.allOf(InteractionHand.class), AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()));
+                    .addExampleObject(new PreventTotemUseAbility(List.of(new RunCommandAction(new ParsedCommands("say Prevented the use of a totem!"))), List.of(), EnumSet.allOf(InteractionHand.class), AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()))
+                    .addExampleObject(new PreventTotemUseAbility(List.of(new RunCommandAction(new ParsedCommands("say Prevented totem use because you died via an Iron Golem!"))), List.of(new DamageEntityDamageCondition(DamageEntityDamageCondition.EntitySource.DIRECT, new EntityTypeCondition(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.withDefaultNamespace("iron_golem")))))))), EnumSet.allOf(InteractionHand.class), AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()));
         }
     }
 
