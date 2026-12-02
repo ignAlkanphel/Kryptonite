@@ -22,33 +22,32 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 import java.util.Locale;
 
-// TODO Rename the "entity_" fields
 public class PreventCriticalHitAbility extends Ability {
 
     public static final MapCodec<PreventCriticalHitAbility> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             ApplyTo.CODEC.fieldOf("apply_to").forGetter(a -> a.applyTo),
-            Action.LIST_CODEC.optionalFieldOf("entity_actions", List.of()).forGetter(a -> a.entityActions),
-            Condition.CODEC.optionalFieldOf("entity_conditions", TrueCondition.INSTANCE).forGetter(a -> a.entityConditions),
+            Action.LIST_CODEC.optionalFieldOf("source_actions", List.of()).forGetter(a -> a.sourceAction),
+            Condition.CODEC.optionalFieldOf("target_conditions", TrueCondition.INSTANCE).forGetter(a -> a.targetCondition),
             propertiesCodec(), stateCodec(), energyBarUsagesCodec()
     ).apply(instance, PreventCriticalHitAbility::new));
 
     public final ApplyTo applyTo;
-    public final List<Action> entityActions;
-    public final Condition entityConditions;
+    public final List<Action> sourceAction;
+    public final Condition targetCondition;
 
-    public PreventCriticalHitAbility(ApplyTo applyTo, List<Action> entityActions, Condition entityConditions, AbilityProperties properties, AbilityStateManager conditions, List<EnergyBarUsage> energyBarUsages) {
+    public PreventCriticalHitAbility(ApplyTo applyTo, List<Action> sourceAction, Condition targetCondition, AbilityProperties properties, AbilityStateManager conditions, List<EnergyBarUsage> energyBarUsages) {
         super(properties, conditions, energyBarUsages);
         this.applyTo = applyTo;
-        this.entityActions = entityActions;
-        this.entityConditions = entityConditions;
+        this.sourceAction = sourceAction;
+        this.targetCondition = targetCondition;
     }
 
     public boolean doesApply(Player source, Entity target, AbilityInstance<?> abilityInstance) {
-        return entityConditions.test(DataContext.forAffected(target, source, abilityInstance));
+        return targetCondition.test(DataContext.forAffected(target, source, abilityInstance));
     }
 
     public void runActions(Player source, Entity target, AbilityInstance<?> abilityInstance) {
-        Action.runList(entityActions, DataContext.forAffected(source, target, abilityInstance));
+        Action.runList(sourceAction, DataContext.forAffected(source, target, abilityInstance));
     }
 
     public static boolean shouldPreventCrit(Player attacker, Entity target) {
@@ -93,8 +92,8 @@ public class PreventCriticalHitAbility extends Ability {
         public void addDocumentation(CodecDocumentationBuilder<Ability, PreventCriticalHitAbility> builder, HolderLookup.Provider provider) {
             builder.setDescription("Prevents critical hits from being dealt. For this ability, the \"source\" is the attacking player & the \"target\" is the entity being hit.")
                     .add("apply_to", SettingType.enumList(ApplyTo.values()), "Whether to prevent critical hits when attacking (\"self\") or when being attacked (\"other\").")
-                    .addOptional("entity_actions", TYPE_ACTION_LIST, "Action(s) performed on the source when a critical hit is prevented.")
-                    .addOptional("entity_conditions", TYPE_CONDITION_LIST, "Condition(s) the target must meet to prevent critical hits.")
+                    .addOptional("source_actions", TYPE_ACTION_LIST, "Action(s) performed on the source when a critical hit is prevented.")
+                    .addOptional("target_conditions", TYPE_CONDITION_LIST, "Condition(s) the target must meet to prevent critical hits.")
                     .addExampleObject(new PreventCriticalHitAbility(ApplyTo.SELF, List.of(), TrueCondition.INSTANCE, AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()));
         }
     }
