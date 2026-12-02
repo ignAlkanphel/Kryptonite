@@ -26,7 +26,6 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 import java.util.Locale;
 
-// TODO Clean the fields up
 public class ModifyKnockbackAbility extends Ability {
 
     public static final MapCodec<ModifyKnockbackAbility> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -35,27 +34,25 @@ public class ModifyKnockbackAbility extends Ability {
             KryptoniteModifiers.VALUE_MODIFIERS_CODEC.optionalFieldOf("ratio_x_modifiers", List.of()).forGetter(a -> a.ratioXModifiers),
             KryptoniteModifiers.VALUE_MODIFIERS_CODEC.optionalFieldOf("ratio_z_modifiers", List.of()).forGetter(a -> a.ratioZModifiers),
             Action.LIST_CODEC.optionalFieldOf("target_actions", List.of()).forGetter(a -> a.targetAction),
-            Action.LIST_CODEC.optionalFieldOf("entity_actions", List.of()).forGetter(a -> a.entityAction),
-            Condition.CODEC.optionalFieldOf("entity_conditions", TrueCondition.INSTANCE).forGetter(a -> a.entityCondition),
+            Condition.CODEC.optionalFieldOf("target_conditions", TrueCondition.INSTANCE).forGetter(a -> a.targetCondition),
             DamageCondition.LIST_CODEC.optionalFieldOf("damage_conditions", List.of()).forGetter(a -> a.damageCondition),
             propertiesCodec(), stateCodec(), energyBarUsagesCodec()
     ).apply(instance, ModifyKnockbackAbility::new));
 
     public final ApplyTo applyTo;
     public final List<KryptoniteModifiers.ValueModifier> strengthModifiers, ratioXModifiers, ratioZModifiers;
-    public final List<Action> targetAction, entityAction;
-    public final Condition entityCondition;
+    public final List<Action> targetAction;
+    public final Condition targetCondition;
     public final List<DamageCondition> damageCondition;
 
-    public ModifyKnockbackAbility(ApplyTo applyTo, List<KryptoniteModifiers.ValueModifier> strengthModifiers, List<KryptoniteModifiers.ValueModifier> ratioXModifiers, List<KryptoniteModifiers.ValueModifier> ratioZModifiers, List<Action> targetAction, List<Action> entityAction, Condition entityCondition, List<DamageCondition> damageCondition, AbilityProperties properties, AbilityStateManager state, List<EnergyBarUsage> energyBarUsages) {
+    public ModifyKnockbackAbility(ApplyTo applyTo, List<KryptoniteModifiers.ValueModifier> strengthModifiers, List<KryptoniteModifiers.ValueModifier> ratioXModifiers, List<KryptoniteModifiers.ValueModifier> ratioZModifiers, List<Action> targetAction, Condition targetCondition, List<DamageCondition> damageCondition, AbilityProperties properties, AbilityStateManager state, List<EnergyBarUsage> energyBarUsages) {
         super(properties, state, energyBarUsages);
         this.applyTo = applyTo;
         this.strengthModifiers = strengthModifiers;
         this.ratioXModifiers = ratioXModifiers;
         this.ratioZModifiers = ratioZModifiers;
         this.targetAction = targetAction;
-        this.entityAction = entityAction;
-        this.entityCondition = entityCondition;
+        this.targetCondition = targetCondition;
         this.damageCondition = damageCondition;
     }
 
@@ -63,10 +60,14 @@ public class ModifyKnockbackAbility extends Ability {
         return applyTo == ApplyTo.SELF;
     }
 
-    public boolean doesApplyToTarget(LivingEntity attacker, LivingEntity target, DamageSource source, float amount, AbilityInstance<?> instance) {
+    public boolean doesApplyToTarget(LivingEntity source, LivingEntity target, DamageSource damageSource, float amount, AbilityInstance<?> instance) {
         if (this.applyTo != ApplyTo.OTHER) return false;
-        if (!damageCondition.isEmpty() && !DamageCondition.checkConditions(damageCondition, source, amount)) return false;
-        return entityCondition.test(DataContext.forAffected(target, attacker, instance));
+        if (!damageCondition.isEmpty() && !DamageCondition.checkConditions(damageCondition, damageSource, amount)) return false;
+        return targetCondition.test(DataContext.forAffected(target, source, instance));
+    }
+
+    public void runTargetActions(Entity source, LivingEntity target, AbilityInstance<?> instance) {
+        if (!targetAction.isEmpty()) Action.runList(targetAction, DataContext.forAffected(target, source, instance));
     }
 
     public float applyStrength(float value, LivingEntity owner, AbilityInstance<?> instance) {
@@ -79,14 +80,6 @@ public class ModifyKnockbackAbility extends Ability {
 
     public double applyRatioZ(double value, LivingEntity owner, AbilityInstance<?> instance) {
         return KryptoniteModifiers.applyModifiers((float) value, ratioZModifiers, DataContext.forAbility(owner, instance));
-    }
-
-    public void runTargetActions(Entity source, LivingEntity target, AbilityInstance<?> instance) {
-        if (!targetAction.isEmpty()) Action.runList(targetAction, DataContext.forAffected(target, source, instance));
-    }
-
-    public void runEntityActions(Entity source, LivingEntity target, AbilityInstance<?> instance) {
-        if (!entityAction.isEmpty()) Action.runList(entityAction, DataContext.forAffected(target, source, instance));
     }
 
     @Override
@@ -109,11 +102,10 @@ public class ModifyKnockbackAbility extends Ability {
                     .addOptional("ratio_x_modifiers", KryptoniteDocumented.TYPE_VALUE_MODIFIER, "Modifier(s) applied to knockback X ratio.")
                     .addOptional("ratio_z_modifiers", KryptoniteDocumented.TYPE_VALUE_MODIFIER, "Modifier(s) applied to knockback Z ratio.")
                     .addOptional("target_actions", TYPE_ACTION_LIST, "Action(s) performed on the target when it receives knockback.")
-                    .addOptional("entity_actions", TYPE_ACTION_LIST, "Action(s) performed on the target when it receives knockback from the source. Only used with \"other\".")
-                    .addOptional("entity_conditions", TYPE_CONDITION_LIST, "Condition(s) that must be met by the source and target for the modifiers and actions to apply. Only used with \"other\".")
+                    .addOptional("target_conditions", TYPE_CONDITION_LIST, "Condition(s) the target must meet for the modifiers and actions to apply. Only used with \"other\".")
                     .addOptional("damage_conditions", KryptoniteDocumented.TYPE_DAMAGE_CONDITION_LIST, "Damage condition(s) the incoming damage must meet for the modifiers and actions to apply. Only used with \"other\".")
-                    .addExampleObject(new ModifyKnockbackAbility(ApplyTo.OTHER, List.of(new KryptoniteModifiers.ValueModifier(new StaticValue(-1), KryptoniteModifiers.Operation.ADD_BASE_EARLY)), List.of(new KryptoniteModifiers.ValueModifier(new StaticValue(0), KryptoniteModifiers.Operation.ADD_BASE_EARLY)), List.of(new KryptoniteModifiers.ValueModifier(new StaticValue(0), KryptoniteModifiers.Operation.ADD_BASE_EARLY)), List.of(), List.of(), TrueCondition.INSTANCE, List.of(), AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()))
-                    .addExampleObject(new ModifyKnockbackAbility(ApplyTo.OTHER, List.of(new KryptoniteModifiers.ValueModifier(new StaticValue(0.75), KryptoniteModifiers.Operation.ADD_BASE_EARLY)), List.of(new KryptoniteModifiers.ValueModifier(new StaticValue(0), KryptoniteModifiers.Operation.ADD_BASE_EARLY)), List.of(new KryptoniteModifiers.ValueModifier(new StaticValue(0), KryptoniteModifiers.Operation.ADD_BASE_EARLY)), List.of(), List.of(), TrueCondition.INSTANCE, List.of(), AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()));
+                    .addExampleObject(new ModifyKnockbackAbility(ApplyTo.OTHER, List.of(new KryptoniteModifiers.ValueModifier(new StaticValue(-1), KryptoniteModifiers.Operation.ADD_BASE_EARLY)), List.of(new KryptoniteModifiers.ValueModifier(new StaticValue(0), KryptoniteModifiers.Operation.ADD_BASE_EARLY)), List.of(new KryptoniteModifiers.ValueModifier(new StaticValue(0), KryptoniteModifiers.Operation.ADD_BASE_EARLY)), List.of(), TrueCondition.INSTANCE, List.of(), AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()))
+                    .addExampleObject(new ModifyKnockbackAbility(ApplyTo.OTHER, List.of(new KryptoniteModifiers.ValueModifier(new StaticValue(0.75), KryptoniteModifiers.Operation.ADD_BASE_EARLY)), List.of(new KryptoniteModifiers.ValueModifier(new StaticValue(0), KryptoniteModifiers.Operation.ADD_BASE_EARLY)), List.of(new KryptoniteModifiers.ValueModifier(new StaticValue(0), KryptoniteModifiers.Operation.ADD_BASE_EARLY)), List.of(), TrueCondition.INSTANCE, List.of(), AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()));
         }
     }
 

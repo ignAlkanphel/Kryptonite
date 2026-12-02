@@ -118,7 +118,6 @@ public class KryptoniteAbilityEventHandler {
         // OTHER
         for (KryptoniteAttachments.PendingKnockbackModifier mod : pending) {
             mod.instance().getAbility().runTargetActions(mod.attacker(), entity, mod.instance());
-            mod.instance().getAbility().runEntityActions(mod.attacker(), entity, mod.instance());
         }
     }
 
