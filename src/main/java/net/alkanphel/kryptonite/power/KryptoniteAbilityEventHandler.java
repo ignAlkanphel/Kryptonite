@@ -6,6 +6,7 @@ import net.alkanphel.kryptonite.util.apoli.BlockUsagePhase;
 import net.alkanphel.kryptonite.util.apoli.SavedBlockPosition;
 import net.alkanphel.kryptonite.util.apoli.ability.Prioritized;
 import net.alkanphel.kryptonite.util.apoli.ability.PriorityPhase;
+import net.alkanphel.kryptonite.util.apoli.StackClickPhase;
 import net.alkanphel.kryptonite.util.apoli.access.ArmorOverrideHolder;
 import net.alkanphel.kryptonite.util.apoli.access.BlockBreakDirectionHolder;
 import net.minecraft.core.BlockPos;
@@ -25,6 +26,8 @@ import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -35,6 +38,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.ItemStackedOnOtherEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.VanillaGameEvent;
 import net.neoforged.neoforge.event.entity.*;
@@ -59,6 +63,28 @@ public class KryptoniteAbilityEventHandler {
     @SubscribeEvent // Modify Entity Type Tag ability
     public static void onDatapackSync(OnDatapackSyncEvent event) {
         event.getRelevantPlayers().forEach(ModifyEntityTypeTagAbility::sendTagCache);
+    }
+
+    @SubscribeEvent // Item On Item ability
+    public static void onItemStackedOnOther(ItemStackedOnOtherEvent e) {
+        Player player = e.getPlayer();
+        Slot slot = e.getSlot();
+
+        ClickAction clickAction = e.getClickAction();
+
+        SlotAccess slotSlotAccess = SlotAccess.of(slot::getItem, slot::set);
+        SlotAccess cursorSlotAccess = e.getCarriedSlotAccess();
+
+        boolean handled = ItemOnItemAbility.runActions(player, PriorityPhase.BEFORE, StackClickPhase.CURSOR, clickAction, slot, slotSlotAccess, cursorSlotAccess)
+                || cursorSlotAccess.get().overrideStackedOnOther(slot, clickAction, player)
+                || ItemOnItemAbility.runActions(player, PriorityPhase.AFTER, StackClickPhase.CURSOR, clickAction, slot, slotSlotAccess, cursorSlotAccess)
+                || ItemOnItemAbility.runActions(player, PriorityPhase.BEFORE, StackClickPhase.SLOT, clickAction, slot, slotSlotAccess, cursorSlotAccess)
+                || slotSlotAccess.get().overrideOtherStackedOnMe(cursorSlotAccess.get(), slot, clickAction, player, cursorSlotAccess)
+                || ItemOnItemAbility.runActions(player, PriorityPhase.AFTER, StackClickPhase.SLOT, clickAction, slot, slotSlotAccess, cursorSlotAccess);
+
+        if (handled) {
+            e.setCanceled(true);
+        }
     }
 
     @SubscribeEvent // Modify Knockback ability (capture)
