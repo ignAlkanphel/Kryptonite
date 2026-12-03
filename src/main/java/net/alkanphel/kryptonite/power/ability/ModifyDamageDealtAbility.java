@@ -21,52 +21,41 @@ import net.threetag.palladium.power.energybar.EnergyBarUsage;
 
 import java.util.List;
 
-// TODO Clean the fields up
 public class ModifyDamageDealtAbility extends Ability {
 
     public static final MapCodec<ModifyDamageDealtAbility> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             KryptoniteModifiers.VALUE_MODIFIERS_CODEC.optionalFieldOf("modifiers", List.of()).forGetter(a -> a.modifiers),
-            Action.LIST_CODEC.optionalFieldOf("self_actions", List.of()).forGetter(a -> a.selfAction),
             Action.LIST_CODEC.optionalFieldOf("target_actions", List.of()).forGetter(a -> a.targetAction),
-            Action.LIST_CODEC.optionalFieldOf("entity_actions", List.of()).forGetter(a -> a.entityAction),
             Condition.CODEC.optionalFieldOf("target_conditions", TrueCondition.INSTANCE).forGetter(a -> a.targetCondition),
-            Condition.CODEC.optionalFieldOf("entity_conditions", TrueCondition.INSTANCE).forGetter(a -> a.entityCondition),
             DamageCondition.LIST_CODEC.optionalFieldOf("damage_conditions", List.of()).forGetter(a -> a.damageCondition),
             propertiesCodec(), stateCodec(), energyBarUsagesCodec()
     ).apply(instance, ModifyDamageDealtAbility::new));
 
     public final List<KryptoniteModifiers.ValueModifier> modifiers;
-    public final List<Action> selfAction, targetAction, entityAction;
-    public final Condition targetCondition, entityCondition;
+    public final List<Action> targetAction;
+    public final Condition targetCondition;
     public final List<DamageCondition> damageCondition;
 
-    public ModifyDamageDealtAbility(List<KryptoniteModifiers.ValueModifier> modifiers, List<Action> selfAction, List<Action> targetAction, List<Action> entityAction, Condition targetCondition, Condition entityCondition, List<DamageCondition> damageCondition, AbilityProperties properties, AbilityStateManager state, List<EnergyBarUsage> energyBarUsages) {
+    public ModifyDamageDealtAbility(List<KryptoniteModifiers.ValueModifier> modifiers, List<Action> targetAction, Condition targetCondition, List<DamageCondition> damageCondition, AbilityProperties properties, AbilityStateManager state, List<EnergyBarUsage> energyBarUsages) {
         super(properties, state, energyBarUsages);
         this.modifiers = modifiers;
-        this.selfAction = selfAction;
         this.targetAction = targetAction;
-        this.entityAction = entityAction;
         this.targetCondition = targetCondition;
-        this.entityCondition = entityCondition;
         this.damageCondition = damageCondition;
     }
 
-    public boolean doesApply(DamageSource source, float damageAmount, Entity attacker, Entity target, AbilityInstance<?> instance) {
-        return DamageCondition.checkConditions(damageCondition, source, damageAmount)
-                && targetCondition.test(DataContext.forAffected(target, attacker, instance))
-                && entityCondition.test(DataContext.forAffected(target, attacker, instance));
+    public boolean doesApply(DamageSource damageSource, float damageAmount, Entity source, Entity target, AbilityInstance<?> instance) {
+        return DamageCondition.checkConditions(damageCondition, damageSource, damageAmount)
+                && targetCondition.test(DataContext.forAffected(target, source, instance));
     }
 
-    public void runActions(Entity attacker, Entity target, AbilityInstance<?> instance) {
-        if (!selfAction.isEmpty()) Action.runList(selfAction, DataContext.forAffected(attacker, target, instance));
-        if (!targetAction.isEmpty()) Action.runList(targetAction, DataContext.forAffected(target, attacker, instance));
-        if (!entityAction.isEmpty()) Action.runList(entityAction, DataContext.forAffected(target, attacker, instance));
+    public void runActions(Entity source, Entity target, AbilityInstance<?> instance) {
+        if (!targetAction.isEmpty()) Action.runList(targetAction, DataContext.forAffected(target, source, instance));
     }
 
-    public float applyModifiers(float damage, AbilityInstance<?> instance, LivingEntity entity) {
+    public float applyModifiers(float damage, AbilityInstance<?> instance, LivingEntity source) {
         if (modifiers.isEmpty()) return damage;
-
-        return Math.max(0F, KryptoniteModifiers.applyModifiers(damage, modifiers, DataContext.forAbility(entity, instance)));
+        return Math.max(0F, KryptoniteModifiers.applyModifiers(damage, modifiers, DataContext.forAbility(source, instance)));
     }
 
     @Override
@@ -84,14 +73,11 @@ public class ModifyDamageDealtAbility extends Ability {
         @Override
         public void addDocumentation(CodecDocumentationBuilder<Ability, ModifyDamageDealtAbility> builder, HolderLookup.Provider provider) {
             builder.setDescription("Modifies the amount of damage the entity that has this ability deals. For this ability, the \"source\" is the entity that dealt the damage & the \"target\" is the entity that was hit.")
-                    .add("modifiers", KryptoniteDocumented.TYPE_VALUE_MODIFIER, "Modifier(s) applied to the damage dealt by the \"source\" entity.")
-                    .addOptional("self_actions", TYPE_ACTION_LIST, "Action(s) performed on the source.")
-                    .addOptional("target_actions", TYPE_ACTION_LIST, "Action(s) performed on the target.")
-                    .addOptional("entity_actions", TYPE_ACTION_LIST, "Action(s) performed on the target, with the source available in the context.")
+                    .add("modifiers", KryptoniteDocumented.TYPE_VALUE_MODIFIER, "Modifier(s) applied to the damage dealt by the source.")
+                    .addOptional("target_actions", TYPE_ACTION_LIST, "Action(s) performed on the target when the damage is modified.")
                     .addOptional("target_conditions", TYPE_CONDITION_LIST, "Condition(s) the target must meet for the modifiers and actions to apply.")
-                    .addOptional("entity_conditions", TYPE_CONDITION_LIST, "Condition(s) evaluated with the source and target available in the context.")
-                    .addOptional("damage_conditions", KryptoniteDocumented.TYPE_DAMAGE_CONDITION_LIST, "Damage condition(s) the dealt damage must meet for the modifiers and actions to apply.")
-                    .addExampleObject(new ModifyDamageDealtAbility(List.of(new KryptoniteModifiers.ValueModifier(new StaticValue(4.0), KryptoniteModifiers.Operation.ADD_BASE_EARLY)), List.of(), List.of(), List.of(), TrueCondition.INSTANCE, TrueCondition.INSTANCE, List.of(), AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()));
+                    .addOptional("damage_conditions", KryptoniteDocumented.TYPE_DAMAGE_CONDITION_LIST, "Damage condition(s) the damage dealt must meet for the modifiers and actions to apply.")
+                    .addExampleObject(new ModifyDamageDealtAbility(List.of(new KryptoniteModifiers.ValueModifier(new StaticValue(4.0), KryptoniteModifiers.Operation.ADD_BASE_EARLY)), List.of(), TrueCondition.INSTANCE, List.of(), AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()));
         }
     }
 

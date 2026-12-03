@@ -125,13 +125,13 @@ public class KryptoniteAbilityEventHandler {
 
     @SubscribeEvent(priority = EventPriority.HIGH) // Modify Damage Dealt ability
     public static void onLivingIncomingDamageDealt(LivingIncomingDamageEvent e) {
-        DamageSource source = e.getSource();
-        if (!(source.getEntity() instanceof LivingEntity attacker)) return;
+        DamageSource damageSource = e.getSource();
+        if (!(damageSource.getEntity() instanceof LivingEntity attacker)) return;
 
         LivingEntity target = e.getEntity();
         float damage = e.getAmount();
 
-        var instances = AbilityUtil.getEnabledInstances(attacker, KryptoniteAbilitySerializers.MODIFY_DAMAGE_DEALT.get()).stream().filter(instance -> instance.getAbility().doesApply(source, damage, attacker, target, instance)).toList();
+        var instances = AbilityUtil.getEnabledInstances(attacker, KryptoniteAbilitySerializers.MODIFY_DAMAGE_DEALT.get()).stream().filter(instance -> instance.getAbility().doesApply(damageSource, damage, attacker, target, instance)).toList();
         if (instances.isEmpty()) return;
 
         float newDamage = damage;
