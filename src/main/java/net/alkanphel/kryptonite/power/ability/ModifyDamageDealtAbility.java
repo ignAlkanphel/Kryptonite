@@ -21,6 +21,7 @@ import net.threetag.palladium.power.energybar.EnergyBarUsage;
 
 import java.util.List;
 
+// TODO Clean the fields up
 public class ModifyDamageDealtAbility extends Ability {
 
     public static final MapCodec<ModifyDamageDealtAbility> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(

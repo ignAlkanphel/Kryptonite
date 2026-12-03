@@ -1,14 +1,17 @@
 package net.alkanphel.kryptonite.mixin.common;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.alkanphel.kryptonite.network.p2c.S2CSyncAttacker;
 import net.alkanphel.kryptonite.power.KryptoniteAbilitySerializers;
 import net.alkanphel.kryptonite.power.ability.*;
 import net.alkanphel.kryptonite.util.apoli.InventoryUtil;
+import net.alkanphel.kryptonite.util.apoli.access.ArmorOverrideHolder;
 import net.alkanphel.kryptonite.util.apoli.access.EntityLinkedItemStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -22,6 +25,7 @@ import net.threetag.palladium.power.ability.AbilityUtil;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
@@ -32,7 +36,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.Optional;
 
 @Mixin(LivingEntity.class)
-public abstract class LivingEntityMixin extends Entity {
+public abstract class LivingEntityMixin extends Entity implements ArmorOverrideHolder {
 
     public LivingEntityMixin(EntityType<?> entityType, Level level) {
         super(entityType, level);
@@ -56,6 +60,49 @@ public abstract class LivingEntityMixin extends Entity {
 
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(this, packet);
     }
+
+    // -------------------------------------------------------------------------------------------------------------------------------
+
+    // Modify Damage Taken ability (armor part)
+
+    @Unique
+    private Optional<Boolean> kryptonite$shouldApplyArmor = Optional.empty();
+    @Unique
+    private Optional<Boolean> kryptonite$shouldDamageArmor = Optional.empty();
+
+    @Shadow
+    protected abstract void hurtArmor(DamageSource source, float amount);
+
+    @Override
+    public void kryptonite$setArmorOverrides(Optional<Boolean> shouldApplyArmor, Optional<Boolean> shouldDamageArmor) {
+        this.kryptonite$shouldApplyArmor = shouldApplyArmor;
+        this.kryptonite$shouldDamageArmor = shouldDamageArmor;
+    }
+
+    @ModifyExpressionValue(method = "getDamageAfterArmorAbsorb", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/damagesource/DamageSource;is(Lnet/minecraft/tags/TagKey;)Z"))
+    private boolean kryptonite$allowApplyingOrDamagingArmor(boolean original, DamageSource source, float amount) {
+        if (kryptonite$shouldApplyArmor.isEmpty() && (original && kryptonite$shouldDamageArmor.orElse(false))) {
+            this.hurtArmor(source, amount);
+        }
+
+        return kryptonite$shouldApplyArmor
+                .map(result -> !result)
+                .orElse(original);
+    }
+
+    @WrapWithCondition(method = "getDamageAfterArmorAbsorb", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;hurtArmor(Lnet/minecraft/world/damagesource/DamageSource;F)V"))
+    private boolean kryptonite$allowDamagingArmor(LivingEntity instance, DamageSource source, float amount) {
+        return kryptonite$shouldDamageArmor.orElse(true);
+    }
+
+    @ModifyExpressionValue(method = "getDamageAfterArmorAbsorb", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/damagesource/CombatRules;getDamageAfterAbsorb(Lnet/minecraft/world/entity/LivingEntity;FLnet/minecraft/world/damagesource/DamageSource;FF)F"))
+    private float kryptonite$allowApplyingArmor(float modified, DamageSource source, float original) {
+        return kryptonite$shouldApplyArmor.orElse(true)
+                ? modified
+                : original;
+    }
+
+    // -------------------------------------------------------------------------------------------------------------------------------
 
     // Modify Friction ability
     @Redirect(method = "travelInAir", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getFriction(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/Entity;)F"))

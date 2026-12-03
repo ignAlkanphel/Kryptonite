@@ -6,6 +6,7 @@ import net.alkanphel.kryptonite.util.apoli.BlockUsagePhase;
 import net.alkanphel.kryptonite.util.apoli.SavedBlockPosition;
 import net.alkanphel.kryptonite.util.apoli.ability.Prioritized;
 import net.alkanphel.kryptonite.util.apoli.ability.PriorityPhase;
+import net.alkanphel.kryptonite.util.apoli.access.ArmorOverrideHolder;
 import net.alkanphel.kryptonite.util.apoli.access.BlockBreakDirectionHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -50,6 +51,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Optional;
 
 @EventBusSubscriber(modid = Kryptonite.MOD_ID)
 public class KryptoniteAbilityEventHandler {
@@ -145,12 +147,15 @@ public class KryptoniteAbilityEventHandler {
     @SubscribeEvent
     public static void onLivingIncomingDamageTaken(LivingIncomingDamageEvent e) {
         LivingEntity target = e.getEntity();
-        DamageSource source = e.getSource();
-        float amount = e.getAmount();
+        DamageSource damageSource = e.getSource();
+        float damageAmount = e.getAmount();
+
+        // Modify Damage Taken ability (reset ArmorOverrides)
+        ((ArmorOverrideHolder) target).kryptonite$setArmorOverrides(Optional.empty(), Optional.empty());
 
         // Prevent Damage ability
         for (AbilityInstance<PreventDamageAbility> instance : AbilityUtil.getEnabledInstances(target, KryptoniteAbilitySerializers.PREVENT_DAMAGE.get())) {
-            if (PreventDamageAbility.isImmuneAgainst(instance, source, amount, target)) {
+            if (PreventDamageAbility.isImmuneAgainst(instance, damageSource, damageAmount, target)) {
                 e.setAmount(0);
                 e.setCanceled(true);
                 return; // return to prevent 'Modify Damage Taken'
@@ -158,33 +163,62 @@ public class KryptoniteAbilityEventHandler {
         }
 
         // Modify Damage Taken ability
-        var modifyDamageTakenInstances = AbilityUtil.getEnabledInstances(target, KryptoniteAbilitySerializers.MODIFY_DAMAGE_TAKEN.get()).stream().filter(instance -> instance.getAbility().doesApply(source, amount, target, instance)).toList();
+        var modifyDamageTakenInstances = AbilityUtil.getEnabledInstances(target, KryptoniteAbilitySerializers.MODIFY_DAMAGE_TAKEN.get()).stream().filter(instance -> instance.getAbility().doesApply(damageSource, damageAmount, target, instance)).toList();
         if (modifyDamageTakenInstances.isEmpty()) return;
 
-        float newDamage = amount;
-        Entity attacker = source.getEntity();
+        float newDamage = damageAmount;
+        Entity source = damageSource.getEntity();
 
         for (AbilityInstance<ModifyDamageTakenAbility> instance : modifyDamageTakenInstances) {
             newDamage = instance.getAbility().applyModifiers(newDamage, instance, target);
-            instance.getAbility().runActions(attacker, target, instance);
+            instance.getAbility().runActions(source, target, instance);
         }
 
         e.setAmount(newDamage);
+
+        // Modify Damage Taken ability (armor part)
+        long reduces = modifyDamageTakenInstances
+                .stream()
+                .filter(instance -> instance.getAbility().modifiesArmorReduction() && instance.getAbility().shouldArmorReduceDamage(target))
+                .count();
+        long doesNotReduce = modifyDamageTakenInstances
+                .stream()
+                .filter(instance -> instance.getAbility().modifiesArmorReduction() && !instance.getAbility().shouldArmorReduceDamage(target))
+                .count();
+        Optional<Boolean> shouldApplyArmor = reduces == doesNotReduce ? Optional.empty() : Optional.of(reduces > doesNotReduce);
+
+        long losesDurability = modifyDamageTakenInstances
+                .stream()
+                .filter(instance -> instance.getAbility().modifiesArmorDurability() && instance.getAbility().shouldArmorLoseDurability(target))
+                .count();
+        long keepsDurability = modifyDamageTakenInstances
+                .stream()
+                .filter(instance -> instance.getAbility().modifiesArmorDurability() && !instance.getAbility().shouldArmorLoseDurability(target))
+                .count();
+        Optional<Boolean> shouldDamageArmor = losesDurability == keepsDurability ? Optional.empty() : Optional.of(losesDurability > keepsDurability);
+
+        // Modify Damage Taken ability (set ArmorOverrides)
+        ((ArmorOverrideHolder) target).kryptonite$setArmorOverrides(shouldApplyArmor, shouldDamageArmor);
     }
 
     @SubscribeEvent // Modify Damage Taken ability (armor part)
     public static void onArmorHurt(ArmorHurtEvent e) {
         LivingEntity target = e.getEntity();
 
-        var instances = AbilityUtil.getEnabledInstances(target, KryptoniteAbilitySerializers.MODIFY_DAMAGE_TAKEN.get()).stream().filter(instance -> instance.getAbility().modifiesArmorDamaging()).toList();
+        var instances = AbilityUtil.getEnabledInstances(target, KryptoniteAbilitySerializers.MODIFY_DAMAGE_TAKEN.get()).stream().filter(instance -> instance.getAbility().modifiesArmorDurability()).toList();
         if (instances.isEmpty()) return;
 
-        long wantDamage = instances.stream().filter(instance -> instance.getAbility().shouldDamageArmor(target)).count();
-        long doNotWantDamage = instances.stream().filter(instance -> !instance.getAbility().shouldDamageArmor(target)).count();
+        long losesDurability = instances
+                .stream()
+                .filter(instance -> instance.getAbility().shouldArmorLoseDurability(target))
+                .count();
+        long keepsDurability = instances
+                .stream()
+                .filter(instance -> !instance.getAbility().shouldArmorLoseDurability(target))
+                .count();
+        if (losesDurability == keepsDurability) return;
 
-        if (wantDamage == doNotWantDamage) return;
-
-        if (doNotWantDamage > wantDamage) {
+        if (keepsDurability > losesDurability) {
             e.setCanceled(true);
         }
     }

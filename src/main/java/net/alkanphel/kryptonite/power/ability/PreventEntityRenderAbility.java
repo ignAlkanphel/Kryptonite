@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.client.render.OpacityRenderChanging;
 import net.alkanphel.kryptonite.power.KryptoniteAbilitySerializers;
+import net.alkanphel.kryptonite.power.logic.condition.DistanceFromEntityCondition;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
@@ -22,6 +23,7 @@ import net.threetag.palladium.logic.value.Value;
 import net.threetag.palladium.power.ability.*;
 import net.threetag.palladium.power.energybar.EnergyBarUsage;
 import net.threetag.palladium.util.Easing;
+import net.threetag.palladium.util.NumberComparator;
 import net.threetag.palladium.util.PalladiumHolderSet;
 
 import java.util.List;
@@ -98,8 +100,8 @@ public class PreventEntityRenderAbility extends Ability implements OpacityRender
                     .addOptional("target_opacity", TYPE_FLOAT_VALUE, "The opacity value that the entities will render with. A value of 0 will explicitly cause entities to no longer render rather than have their opacity change.", 0)
                     .addOptional("target_conditions", TYPE_CONDITION_LIST, "Condition(s) the target must meet to have its rendering modified. Use 'palladium:as_source' to check conditions against the viewer instead. Evaluates client-side.")
                     .addExampleObject(new PreventEntityRenderAbility(new StaticValue(0), TrueCondition.INSTANCE, AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()))
-                    .addExampleObject(new PreventEntityRenderAbility(new StaticValue(0), TrueCondition.INSTANCE, new AbilityProperties().animationTimer(new AnimationTimerSetting(0, 10, AnimationTimerSetting.Behaviour.FOLLOW, Easing.INEXPO)), AbilityStateManager.EMPTY, List.of()))
-                    .addExampleObject(new PreventEntityRenderAbility(new StaticValue(0), new EntityTypeCondition(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.withDefaultNamespace("creeper")))))), AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()));
+                    .addExampleObject(new PreventEntityRenderAbility(new StaticValue(0.25), new EntityTypeCondition(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.withDefaultNamespace("creeper")))))), AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()))
+                    .addExampleObject(new PreventEntityRenderAbility(new StaticValue(0), new DistanceFromEntityCondition(NumberComparator.GREATER_THAN, new StaticValue(7)), new AbilityProperties().animationTimer(new AnimationTimerSetting(0, 10, AnimationTimerSetting.Behaviour.FOLLOW, Easing.INEXPO)), AbilityStateManager.EMPTY, List.of()));
         }
     }
 
