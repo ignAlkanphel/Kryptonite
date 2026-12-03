@@ -12,8 +12,8 @@ public class ItemActionSerializers {
 
     public static final DeferredHolder<ItemActionSerializer<?>, ActionItemAction.Serializer> ACTION = ITEM_ACTION_SERIALIZERS.register("action", ActionItemAction.Serializer::new);
     public static final DeferredHolder<ItemActionSerializer<?>, ConsumeItemAction.Serializer> CONSUME = ITEM_ACTION_SERIALIZERS.register("consume", ConsumeItemAction.Serializer::new);
-    public static final DeferredHolder<ItemActionSerializer<?>, CooldownItemAction.Serializer> COOLDOWN = ITEM_ACTION_SERIALIZERS.register("cooldown", CooldownItemAction.Serializer::new);
     public static final DeferredHolder<ItemActionSerializer<?>, DamageItemAction.Serializer> DAMAGE = ITEM_ACTION_SERIALIZERS.register("damage", DamageItemAction.Serializer::new);
+    public static final DeferredHolder<ItemActionSerializer<?>, ModifyCooldownItemAction.Serializer> MODIFY_COOLDOWN = ITEM_ACTION_SERIALIZERS.register("modify_cooldown", ModifyCooldownItemAction.Serializer::new);
     public static final DeferredHolder<ItemActionSerializer<?>, ModifyItemAction.Serializer> MODIFY = ITEM_ACTION_SERIALIZERS.register("modify", ModifyItemAction.Serializer::new);
 
 }
