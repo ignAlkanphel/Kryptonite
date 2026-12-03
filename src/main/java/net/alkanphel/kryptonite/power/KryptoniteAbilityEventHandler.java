@@ -571,6 +571,7 @@ public class KryptoniteAbilityEventHandler {
         // Prevent Farmland Trample ability
         for (AbilityInstance<PreventFarmlandTrampleAbility> instance : AbilityUtil.getEnabledInstances(living, KryptoniteAbilitySerializers.PREVENT_FARMLAND_TRAMPLE.get())) {
             if (instance.getAbility().doesPrevent(level, e.getPos())) {
+                instance.getAbility().runActions(living);
                 e.setCanceled(true);
                 return; // stops actions running for 'Action On Farmland Trample'
             }
