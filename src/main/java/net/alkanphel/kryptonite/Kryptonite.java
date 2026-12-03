@@ -12,6 +12,7 @@ import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.Dimensi
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemConditionSerializers;
 import net.alkanphel.kryptonite.proxy.KryptoniteProxy;
 import net.alkanphel.kryptonite.power.KryptoniteAttachments;
+import net.alkanphel.kryptonite.util.apoli.loot.KryptoniteLootContextKeys;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -41,6 +42,7 @@ public class Kryptonite {
         DimensionConditionSerializers.DIMENSION_CONDITION_SERIALIZERS.register(modEventBus);
         DamageConditionSerializers.DAMAGE_CONDITION_SERIALIZERS.register(modEventBus);
 
+        KryptoniteLootContextKeys.init();
         KryptoniteNetwork.init();
 
         if (ModList.get().isLoaded("curios")) {

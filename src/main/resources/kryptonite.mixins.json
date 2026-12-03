@@ -17,6 +17,7 @@
     "common.ItemEntityMixin",
     "common.ItemStackMixin",
     "common.LivingEntityMixin",
+    "common.LootContextParamSetsAccessor",
     "common.MobMixin",
     "common.PlayerMixin",
     "common.PowerDampeningSourceMixin",
