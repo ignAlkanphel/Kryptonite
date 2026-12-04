@@ -1,9 +1,13 @@
 package net.alkanphel.kryptonite.util;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
+import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.documentation.Documented;
+import net.threetag.palladium.documentation.SettingType;
 import net.threetag.palladium.logic.context.DataContext;
 import net.threetag.palladium.logic.value.Value;
 import org.jetbrains.annotations.NotNull;
@@ -16,10 +20,20 @@ public class KryptoniteModifiers {
     public static final Codec<List<ValueModifier>> VALUE_MODIFIERS_CODEC = ExtraCodecs.compactListCodec(ValueModifier.CODEC);
 
     public record ValueModifier(Value amount, Operation operation) {
-        public static final Codec<ValueModifier> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+
+        public static final MapCodec<ValueModifier> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Value.NUMBER_CODEC.fieldOf("amount").forGetter(ValueModifier::amount),
                 Operation.CODEC.fieldOf("operation").forGetter(ValueModifier::operation)
         ).apply(instance, ValueModifier::new));
+
+        public static final Codec<ValueModifier> CODEC = MAP_CODEC.codec();
+
+        public static SettingType documentation() {
+            return new CodecDocumentationBuilder<>(MAP_CODEC, null)
+                    .add("amount", Documented.TYPE_VALUE, "The value used by the modifier.")
+                    .add("operation", SettingType.enumList(Operation.values()), "The operation used to modify the value.")
+                    .buildObject("Value Modifier");
+        }
     }
 
     public enum Operation implements StringRepresentable {

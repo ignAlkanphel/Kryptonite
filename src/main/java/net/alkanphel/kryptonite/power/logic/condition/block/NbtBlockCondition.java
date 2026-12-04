@@ -46,6 +46,12 @@ public record NbtBlockCondition(CompoundTag nbt) implements BlockCondition {
         return tag;
     }
 
+    public static CompoundTag addExampleNbtAlt() {
+        CompoundTag tag = new CompoundTag();
+        tag.put("Items", new ListTag());
+        return tag;
+    }
+
     public static class Serializer extends BlockConditionSerializer<NbtBlockCondition> {
 
         @Override

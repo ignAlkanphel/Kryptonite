@@ -22,7 +22,7 @@ public class ActionOnLoginAbility extends Ability {
     private static final Map<UUID, Integer> PENDING = new HashMap<>();
 
     public static final MapCodec<ActionOnLoginAbility> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Action.LIST_CODEC.optionalFieldOf("actions", List.of()).forGetter(a -> a.action),
+            Action.LIST_CODEC.fieldOf("actions").forGetter(a -> a.action),
             propertiesCodec(), stateCodec(), energyBarUsagesCodec()
     ).apply(instance, ActionOnLoginAbility::new));
 
@@ -65,7 +65,7 @@ public class ActionOnLoginAbility extends Ability {
         @Override
         public void addDocumentation(CodecDocumentationBuilder<Ability, ActionOnLoginAbility> builder, HolderLookup.Provider provider) {
             builder.setDescription("Performs actions when the player logs in.")
-                    .addOptional("actions", TYPE_ACTION_LIST, "Action(s) performed after logging in.")
+                    .add("actions", TYPE_ACTION_LIST, "Action(s) performed after logging in.")
                     .addExampleObject(new ActionOnLoginAbility(List.of(), AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()));
         }
     }

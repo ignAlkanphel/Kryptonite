@@ -20,7 +20,7 @@ import java.util.List;
 public class ModifyFrictionAbility extends Ability {
 
     public static final MapCodec<ModifyFrictionAbility> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            KryptoniteModifiers.VALUE_MODIFIERS_CODEC.optionalFieldOf("modifiers", List.of()).forGetter(a -> a.modifiers),
+            KryptoniteModifiers.VALUE_MODIFIERS_CODEC.fieldOf("modifiers").forGetter(a -> a.modifiers),
             BlockCondition.LIST_CODEC.optionalFieldOf("block_conditions", List.of()).forGetter(a -> a.blockCondition),
             propertiesCodec(), stateCodec(), energyBarUsagesCodec()
     ).apply(instance, ModifyFrictionAbility::new));
@@ -72,7 +72,7 @@ public class ModifyFrictionAbility extends Ability {
         @Override
         public void addDocumentation(CodecDocumentationBuilder<Ability, ModifyFrictionAbility> builder, HolderLookup.Provider provider) {
             builder.setDescription("Modifies the friction of blocks for the entity that has this ability.")
-                    .addOptional("modifiers", KryptoniteDocumented.TYPE_VALUE_MODIFIER, "Modifier(s) applied to the friction.")
+                    .add("modifiers", KryptoniteDocumented.TYPE_VALUE_MODIFIER, "Modifier(s) applied to the friction.")
                     .addOptional("block_conditions", KryptoniteDocumented.TYPE_BLOCK_CONDITION_LIST, "Block condition(s) the blocks must meet for the modifiers to apply.")
                     .addExampleObject(new ModifyFrictionAbility(List.of(new KryptoniteModifiers.ValueModifier(new StaticValue(0.75), KryptoniteModifiers.Operation.MULTIPLY_BASE_ADDITIVE)), List.of(), AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()));
         }

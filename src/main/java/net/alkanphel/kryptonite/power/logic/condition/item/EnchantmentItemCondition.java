@@ -23,6 +23,7 @@ import net.threetag.palladium.logic.value.StaticValue;
 import net.threetag.palladium.logic.value.Value;
 import net.threetag.palladium.util.NumberComparator;
 
+import java.util.List;
 import java.util.Optional;
 
 public record EnchantmentItemCondition(Optional<Holder<Enchantment>> enchantment, NumberComparator comparator, Value compareTo) implements ItemCondition {
@@ -74,9 +75,14 @@ public record EnchantmentItemCondition(Optional<Holder<Enchantment>> enchantment
 
         @Override
         public void addDocumentation(CodecDocumentationBuilder<ItemCondition, EnchantmentItemCondition> builder, HolderLookup.Provider provider) {
+            List<String> enchantments = provider.lookupOrThrow(Registries.ENCHANTMENT).listElementIds()
+                    .map(key -> key.identifier().toString())
+                    .sorted()
+                    .toList();
+
             builder.setName("Enchantment")
                     .setDescription("Checks and compares the enchantment level of the item.")
-                    .addOptional("enchantment", SettingType.simple("Enchantment"), "The enchantment to check. If omitted, checks any enchantment.")
+                    .addOptional("enchantment", SettingType.enumList(enchantments), "The enchantment to check. If omitted, checks any enchantment.")
                     .add("comparator", TYPE_NUMBER_COMPARATOR, "The comparison operator used to compare the enchantment level.")
                     .add("compare_to", KryptoniteSettingType.intValueRange(0, Integer.MAX_VALUE), "The enchantment level to compare against.")
                     .addExampleObject(new EnchantmentItemCondition(Optional.of(provider.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS)), NumberComparator.GREATER_OR_EQUAL, new StaticValue(5)));

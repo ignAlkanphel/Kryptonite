@@ -16,7 +16,7 @@ import java.util.List;
 public class ActionOnLogoutAbility extends Ability {
 
     public static final MapCodec<ActionOnLogoutAbility> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Action.LIST_CODEC.optionalFieldOf("actions", List.of()).forGetter(a -> a.action),
+            Action.LIST_CODEC.fieldOf("actions").forGetter(a -> a.action),
             propertiesCodec(), stateCodec(), energyBarUsagesCodec()
     ).apply(instance, ActionOnLogoutAbility::new));
 
@@ -48,7 +48,7 @@ public class ActionOnLogoutAbility extends Ability {
         @Override
         public void addDocumentation(CodecDocumentationBuilder<Ability, ActionOnLogoutAbility> builder, HolderLookup.Provider provider) {
             builder.setDescription("Performs actions when the player logs out.")
-                    .addOptional("actions", TYPE_ACTION_LIST, "Action(s) performed after logging out.")
+                    .add("actions", TYPE_ACTION_LIST, "Action(s) performed after logging out.")
                     .addExampleObject(new ActionOnLogoutAbility(List.of(), AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()));
         }
     }

@@ -10,6 +10,7 @@ import net.alkanphel.kryptonite.power.logic.context.BlockConditionContext;
 import net.alkanphel.kryptonite.util.apoli.MiscUtil;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Util;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Explosion;
@@ -73,7 +74,7 @@ public class ExplodeAction extends Action {
 
         if (!destructibleConditions.isEmpty()) {
             Predicate<BlockConditionContext> destructible = ctx -> BlockCondition.checkConditions(destructibleConditions, ctx);
-            behaviorCondition = MiscUtil.combineOr(destructible.negate(), behaviorCondition);
+            behaviorCondition = Util.anyOf(destructible.negate(), behaviorCondition);
         }
 
         DamageSource damageSource = Explosion.getDefaultDamageSource(level, entity);

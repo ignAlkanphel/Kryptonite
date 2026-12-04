@@ -6,10 +6,10 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
 
-public enum BlockUsagePhase implements StringRepresentable {
+public enum BlockUsePhase implements StringRepresentable {
     BLOCK, ITEM;
 
-    public static final Codec<BlockUsagePhase> CODEC = StringRepresentable.fromEnum(BlockUsagePhase::values);
+    public static final Codec<BlockUsePhase> CODEC = StringRepresentable.fromEnum(BlockUsePhase::values);
 
     @Override
     public @NotNull String getSerializedName() {

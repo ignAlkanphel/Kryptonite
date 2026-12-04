@@ -2,7 +2,7 @@ package net.alkanphel.kryptonite.power;
 
 import net.alkanphel.kryptonite.Kryptonite;
 import net.alkanphel.kryptonite.power.ability.*;
-import net.alkanphel.kryptonite.util.apoli.BlockUsagePhase;
+import net.alkanphel.kryptonite.util.apoli.BlockUsePhase;
 import net.alkanphel.kryptonite.util.apoli.SavedBlockPosition;
 import net.alkanphel.kryptonite.util.apoli.ability.Prioritized;
 import net.alkanphel.kryptonite.util.apoli.ability.PriorityPhase;
@@ -518,7 +518,7 @@ public class KryptoniteAbilityEventHandler {
         ItemStack stack = player.getItemInHand(hand);
         BlockHitResult hitResult = e.getHitVec();
 
-        BlockUsagePhase phase = (e.getUseBlock() == TriState.FALSE) ? BlockUsagePhase.ITEM : BlockUsagePhase.BLOCK;
+        BlockUsePhase phase = (e.getUseBlock() == TriState.FALSE) ? BlockUsePhase.ITEM : BlockUsePhase.BLOCK;
         List<PreventBlockUseAbility> abilities = Prioritized.collect(player, PreventBlockUseAbility.class, a -> a.doesPrevent(player, phase, hitResult, stack, hand));
         if (abilities.isEmpty()) return;
 
@@ -538,7 +538,7 @@ public class KryptoniteAbilityEventHandler {
         ItemStack heldStack = player.getItemInHand(hand);
         BlockHitResult hitResult = e.getHitVec();
         DataContext context = DataContext.forEntity(player);
-        BlockUsagePhase usePhase = (e.getUseBlock() != TriState.FALSE) ? BlockUsagePhase.BLOCK : BlockUsagePhase.ITEM;
+        BlockUsePhase usePhase = (e.getUseBlock() != TriState.FALSE) ? BlockUsePhase.BLOCK : BlockUsePhase.ITEM;
 
         // before phase
         List<ActionOnBlockUseAbility> beforeAbilities = Prioritized.collect(player, ActionOnBlockUseAbility.class, a -> a.shouldRun(context, usePhase, PriorityPhase.BEFORE, hand, heldStack, hitResult));

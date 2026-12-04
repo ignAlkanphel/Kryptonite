@@ -75,7 +75,7 @@ public class ModifyCooldownItemAction extends ItemAction {
         @Override
         public void addDocumentation(CodecDocumentationBuilder<ItemAction, ModifyCooldownItemAction> builder, HolderLookup.Provider provider) {
             builder.setName("Modify Cooldown")
-                    .setDescription("Modifies the cooldown duration of the item stack for the entity holding this item stack.")
+                    .setDescription("Modifies the cooldown duration of the item stack for the player holding this item stack.")
                     .add("modifiers", KryptoniteDocumented.TYPE_VALUE_MODIFIER, "Modifier(s) applied to the item stack's cooldown duration.")
                     .addExampleObject(new ModifyCooldownItemAction(List.of(new KryptoniteModifiers.ValueModifier(new StaticValue(0), KryptoniteModifiers.Operation.SET_TOTAL))))
                     .addExampleObject(new ModifyCooldownItemAction(List.of(new KryptoniteModifiers.ValueModifier(new StaticValue(60), KryptoniteModifiers.Operation.SET_TOTAL))))

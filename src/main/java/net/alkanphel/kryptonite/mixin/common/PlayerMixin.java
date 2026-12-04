@@ -86,7 +86,7 @@ public abstract class PlayerMixin extends LivingEntity {
 
         if (!preventEntityUseAbilities.isEmpty()) {
             preventEntityUseAbilities.forEach(ability -> ability.runActions(player, entity, hand));
-            return preventEntityUseAbilities.getFirst().getActionResult();
+            return preventEntityUseAbilities.getFirst().getInteractionResult();
         }
 
         // Action On Entity Use ability

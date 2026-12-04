@@ -12,6 +12,7 @@ import net.alkanphel.kryptonite.power.logic.context.BlockConditionContext;
 import net.alkanphel.kryptonite.util.apoli.MiscUtil;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.Level;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.gamerule.PalladiumGameRules;
@@ -62,7 +63,7 @@ public class ExplodeBlockAction extends BlockAction {
 
         if (!destructibleConditions.isEmpty()) {
             Predicate<BlockConditionContext> destructible = ctx -> BlockCondition.checkConditions(destructibleConditions, ctx);
-            behaviorCondition = MiscUtil.combineOr(destructible.negate(), behaviorCondition);
+            behaviorCondition = Util.anyOf(destructible.negate(), behaviorCondition);
         }
 
         MiscUtil.createExplosion(

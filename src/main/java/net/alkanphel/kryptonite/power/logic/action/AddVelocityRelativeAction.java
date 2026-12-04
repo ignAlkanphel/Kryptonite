@@ -17,8 +17,8 @@ import net.threetag.palladium.documentation.SettingType;
 import net.threetag.palladium.logic.action.Action;
 import net.threetag.palladium.logic.action.ActionSerializer;
 import net.threetag.palladium.logic.context.DataContext;
-import net.threetag.palladium.logic.value.StaticValue;
 import net.threetag.palladium.logic.value.holder.BooleanValueHolder;
+import net.threetag.palladium.logic.value.holder.FloatValueHolder;
 import org.apache.commons.lang3.function.TriConsumer;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
@@ -84,7 +84,7 @@ public class AddVelocityRelativeAction extends Action {
                     .addOptional("velocity", KryptoniteDocumented.TYPE_VECTOR3f_VALUE, "The amount of velocity to apply to the xyz axis.", Vec3.ZERO)
                     .addOptional("reference", SettingType.enumList(Reference.values()), "Determines whether to use the direction from the source entity to the target entity's position or the source entity's rotation.", Reference.POSITION)
                     .addOptional("set", TYPE_BOOLEAN_VALUE, "If true, replaces velocity instead of adding to it.", false)
-                    .addExampleObject(new AddVelocityRelativeAction(new KryptoniteCodecs.Vec3fValue(new StaticValue(0F), new StaticValue(0.9F), new StaticValue(0F)), Reference.POSITION, BooleanValueHolder.FALSE));
+                    .addExampleObject(new AddVelocityRelativeAction(new KryptoniteCodecs.Vec3fValue(new FloatValueHolder(0F), new FloatValueHolder(0.9F), new FloatValueHolder(0F)), Reference.POSITION, BooleanValueHolder.FALSE));
         }
     }
 

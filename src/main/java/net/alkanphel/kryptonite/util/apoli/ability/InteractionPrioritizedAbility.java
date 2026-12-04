@@ -27,8 +27,8 @@ public class InteractionPrioritizedAbility extends InteractionAbility implements
 
     private final int priority;
 
-    public InteractionPrioritizedAbility(List<ItemCondition> heldItemCondition, List<ItemAction> heldItemAction, List<ItemAction> resultItemAction, Optional<ItemStack> resultStack, EnumSet<InteractionHand> hands, InteractionResult actionResult, int priority, AbilityProperties properties, AbilityStateManager conditions, List<EnergyBarUsage> energyBarUsages) {
-        super(heldItemCondition, heldItemAction, resultItemAction, resultStack, hands, actionResult, properties, conditions, energyBarUsages);
+    public InteractionPrioritizedAbility(List<ItemCondition> heldItemCondition, List<ItemAction> heldItemAction, List<ItemAction> resultItemAction, Optional<ItemStack> resultStack, EnumSet<InteractionHand> hands, InteractionResult interactionResult, int priority, AbilityProperties properties, AbilityStateManager conditions, List<EnergyBarUsage> energyBarUsages) {
+        super(heldItemCondition, heldItemAction, resultItemAction, resultStack, hands, interactionResult, properties, conditions, energyBarUsages);
         this.priority = priority;
     }
 

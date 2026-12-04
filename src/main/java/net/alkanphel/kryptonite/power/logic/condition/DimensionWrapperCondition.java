@@ -53,7 +53,8 @@ public record DimensionWrapperCondition(List<DimensionCondition> dimensionCondit
         public void addDocumentation(CodecDocumentationBuilder<Condition, DimensionWrapperCondition> builder, HolderLookup.Provider provider) {
             builder.setName("Dimension")
                     .setDescription("Tests if the current dimension meets dimension conditions.")
-                    .addOptional("dimension_conditions", KryptoniteDocumented.TYPE_DIMENSION_CONDITION_LIST, "Dimension condition(s) that must meet. Returns true if none specified.");
+                    .addOptional("dimension_conditions", KryptoniteDocumented.TYPE_DIMENSION_CONDITION_LIST, "Dimension condition(s) that must meet. Returns true if none specified.")
+                    .addExampleObject(new DimensionWrapperCondition(List.of()));
         }
     }
 

@@ -1,9 +1,12 @@
 package net.alkanphel.kryptonite.power;
 
-import net.alkanphel.kryptonite.util.apoli.BlockUsagePhase;
+import net.alkanphel.kryptonite.util.KryptoniteCodecs;
+import net.alkanphel.kryptonite.util.KryptoniteModifiers;
+import net.alkanphel.kryptonite.util.apoli.BlockUsePhase;
 import net.alkanphel.kryptonite.util.apoli.Shape;
 import net.alkanphel.kryptonite.util.apoli.Space;
 import net.alkanphel.kryptonite.util.apoli.ability.InteractionResultUtil;
+import net.alkanphel.kryptonite.util.apoli.keybind.KeyBindReference;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.InteractionHand;
@@ -26,12 +29,12 @@ public interface KryptoniteDocumented<T, R extends T> {
     SettingType TYPE_DIMENSION_CONDITION_LIST = SettingType.listOrPrimitive("Dimension Condition");
     SettingType TYPE_DAMAGE_CONDITION_LIST = SettingType.listOrPrimitive("Damage Condition");
 
-    SettingType TYPE_VALUE_MODIFIER = SettingType.simple("Value Modifier");
-    SettingType TYPE_RGB_VALUE = SettingType.simple("(Dynamic) RGB Value");
-    SettingType TYPE_RGBA_VALUE = SettingType.simple("(Dynamic) RGBA Value");
-    SettingType TYPE_VECTOR3_VALUE = SettingType.simple("(Dynamic) Vector3d Value");
-    SettingType TYPE_VECTOR3i_VALUE = SettingType.simple("(Dynamic) Vector3i Value");
-    SettingType TYPE_VECTOR3f_VALUE = SettingType.simple("(Dynamic) Vector3f Value");
+    SettingType TYPE_VALUE_MODIFIER = KryptoniteModifiers.ValueModifier.documentation();
+    SettingType TYPE_RGB_VALUE = KryptoniteCodecs.RGBValue.documentation();
+    SettingType TYPE_RGBA_VALUE = KryptoniteCodecs.RGBAValue.documentation();
+    SettingType TYPE_VECTOR3d_VALUE = KryptoniteCodecs.Vec3dValue.documentation();
+    SettingType TYPE_VECTOR3i_VALUE = KryptoniteCodecs.Vec3iValue.documentation();
+    SettingType TYPE_VECTOR3f_VALUE = KryptoniteCodecs.Vec3fValue.documentation();
     SettingType TYPE_DATA_COMPONENT = SettingType.simple("Data Component");
     SettingType TYPE_JSON_OBJECT = SettingType.simple("JSON Object");
 
@@ -53,10 +56,10 @@ public interface KryptoniteDocumented<T, R extends T> {
     SettingType TYPE_SLOT_RANGES = SettingType.enumList(SlotRanges.allNames().toList());
     SettingType TYPE_EXPLOSION_INTERACTION = SettingType.enumList(Level.ExplosionInteraction.values());
     SettingType TYPE_DIRECTION = SettingType.enumList(Direction.values());
-    SettingType TYPE_BLOCK_USAGE_PHASE = SettingType.enumList(BlockUsagePhase.values());
+    SettingType TYPE_BLOCK_USE_PHASE = SettingType.enumList(BlockUsePhase.values());
     SettingType TYPE_SHAPE = SettingType.enumList(Shape.values());
     SettingType TYPE_SPACE = SettingType.enumList(Space.values());
-    SettingType TYPE_KEY_BIND = SettingType.simple("Key Bind");
+    SettingType TYPE_KEY_BIND = KeyBindReference.documentation();
 
     CodecDocumentationBuilder<T, R> getDocumentation(HolderLookup.Provider var1);
 }

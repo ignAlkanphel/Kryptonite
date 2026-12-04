@@ -18,16 +18,16 @@ import net.threetag.palladium.logic.condition.Condition;
 import net.threetag.palladium.logic.condition.ConditionSerializer;
 import net.threetag.palladium.logic.context.DataContext;
 
-public record EntityInSightCondition(ClipContext.Block shapeType, ClipContext.Fluid fluidHandling) implements Condition {
+public record EntityInSightCondition(ClipContext.Block blockClipping, ClipContext.Fluid fluidClipping) implements Condition {
 
     public static final MapCodec<EntityInSightCondition> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            KryptoniteCodecs.CLIP_CONTEXT_BLOCK_CODEC.optionalFieldOf("shape_type", ClipContext.Block.VISUAL).forGetter(EntityInSightCondition::shapeType),
-            KryptoniteCodecs.CLIP_CONTEXT_FLUID_CODEC.optionalFieldOf("fluid_handling", ClipContext.Fluid.NONE).forGetter(EntityInSightCondition::fluidHandling)
+            KryptoniteCodecs.CLIP_CONTEXT_BLOCK_CODEC.optionalFieldOf("block_clipping", ClipContext.Block.VISUAL).forGetter(EntityInSightCondition::blockClipping),
+            KryptoniteCodecs.CLIP_CONTEXT_FLUID_CODEC.optionalFieldOf("fluid_clipping", ClipContext.Fluid.NONE).forGetter(EntityInSightCondition::fluidClipping)
     ).apply(instance, EntityInSightCondition::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, EntityInSightCondition> STREAM_CODEC = StreamCodec.composite(
-            NeoForgeStreamCodecs.enumCodec(ClipContext.Block.class), EntityInSightCondition::shapeType,
-            NeoForgeStreamCodecs.enumCodec(ClipContext.Fluid.class), EntityInSightCondition::fluidHandling,
+            NeoForgeStreamCodecs.enumCodec(ClipContext.Block.class), EntityInSightCondition::blockClipping,
+            NeoForgeStreamCodecs.enumCodec(ClipContext.Fluid.class), EntityInSightCondition::fluidClipping,
             EntityInSightCondition::new
     );
 
@@ -42,7 +42,7 @@ public record EntityInSightCondition(ClipContext.Block shapeType, ClipContext.Fl
         Vec3 sourceEyePos = source.getEyePosition();
         Vec3 targetEyePos = target.getEyePosition();
 
-        ClipContext clipContext = new ClipContext(sourceEyePos, targetEyePos, shapeType, fluidHandling, source);
+        ClipContext clipContext = new ClipContext(sourceEyePos, targetEyePos, blockClipping, fluidClipping, source);
         return source.level().clip(clipContext).getType() == HitResult.Type.MISS;
     }
 
@@ -62,8 +62,8 @@ public record EntityInSightCondition(ClipContext.Block shapeType, ClipContext.Fl
         public void addDocumentation(CodecDocumentationBuilder<Condition, EntityInSightCondition> builder, HolderLookup.Provider provider) {
             builder.setName("Entity In Sight")
                     .setDescription("Checks if the straight path from the source entity's eyes to the target entity's eyes is unobstructed.")
-                    .addOptional("shape_type", KryptoniteDocumented.TYPE_CLIP_CONTEXT_BLOCK, "Determines how the raycast will handle blocks.", ClipContext.Block.VISUAL)
-                    .addOptional("fluid_handling", KryptoniteDocumented.TYPE_CLIP_CONTEXT_FLUID, "Determines how the raycast will handle fluids.", ClipContext.Fluid.NONE)
+                    .addOptional("block_clipping", KryptoniteDocumented.TYPE_CLIP_CONTEXT_BLOCK, "Determines how the raycast will handle blocks.", ClipContext.Block.VISUAL)
+                    .addOptional("fluid_clipping", KryptoniteDocumented.TYPE_CLIP_CONTEXT_FLUID, "Determines how the raycast will handle fluids.", ClipContext.Fluid.NONE)
                     .addExampleObject(new EntityInSightCondition(ClipContext.Block.VISUAL, ClipContext.Fluid.NONE));
         }
     }

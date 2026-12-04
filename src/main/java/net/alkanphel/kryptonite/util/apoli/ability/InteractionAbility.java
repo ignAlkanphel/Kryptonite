@@ -27,14 +27,14 @@ import java.util.Optional;
 
 public class InteractionAbility extends Ability {
 
-    public record InteractionFields(List<ItemCondition> heldItemCondition, List<ItemAction> heldItemAction, List<ItemAction> resultItemAction, Optional<ItemStack> resultStack, EnumSet<InteractionHand> hands, InteractionResult actionResult) {
+    public record InteractionFields(List<ItemCondition> heldItemCondition, List<ItemAction> heldItemAction, List<ItemAction> resultItemAction, Optional<ItemStack> resultStack, EnumSet<InteractionHand> hands, InteractionResult interactionResult) {
         public static final MapCodec<InteractionFields> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 ItemCondition.LIST_CODEC.optionalFieldOf("held_item_conditions", List.of()).forGetter(InteractionFields::heldItemCondition),
                 ItemAction.LIST_CODEC.optionalFieldOf("held_item_actions", List.of()).forGetter(InteractionFields::heldItemAction),
                 ItemAction.LIST_CODEC.optionalFieldOf("result_item_actions", List.of()).forGetter(InteractionFields::resultItemAction),
                 ItemStack.CODEC.optionalFieldOf("result_stack").forGetter(InteractionFields::resultStack),
                 Codec.list(KryptoniteCodecs.HAND_CODEC).xmap(EnumSet::copyOf, List::copyOf).optionalFieldOf("hands", EnumSet.allOf(InteractionHand.class)).forGetter(InteractionFields::hands),
-                InteractionResultUtil.INTERACTION_RESULT_CODEC.optionalFieldOf("action_result", InteractionResult.SUCCESS).forGetter(InteractionFields::actionResult)
+                InteractionResultUtil.INTERACTION_RESULT_CODEC.optionalFieldOf("interaction_result", InteractionResult.SUCCESS).forGetter(InteractionFields::interactionResult)
         ).apply(instance, InteractionFields::new));
     }
 
@@ -42,16 +42,16 @@ public class InteractionAbility extends Ability {
     public final List<ItemAction> heldItemAction, resultItemAction;
     public final Optional<ItemStack> resultStack;
     public final EnumSet<InteractionHand> hands;
-    public final InteractionResult actionResult;
+    public final InteractionResult interactionResult;
 
-    public InteractionAbility(List<ItemCondition> heldItemCondition, List<ItemAction> heldItemAction, List<ItemAction> resultItemAction, Optional<ItemStack> resultStack, EnumSet<InteractionHand> hands, InteractionResult actionResult, AbilityProperties properties, AbilityStateManager conditions, List<EnergyBarUsage> energyBarUsages) {
+    public InteractionAbility(List<ItemCondition> heldItemCondition, List<ItemAction> heldItemAction, List<ItemAction> resultItemAction, Optional<ItemStack> resultStack, EnumSet<InteractionHand> hands, InteractionResult interactionResult, AbilityProperties properties, AbilityStateManager conditions, List<EnergyBarUsage> energyBarUsages) {
         super(properties, conditions, energyBarUsages);
         this.heldItemCondition = heldItemCondition;
         this.heldItemAction = heldItemAction;
         this.resultItemAction = resultItemAction;
         this.resultStack = resultStack;
         this.hands = hands;
-        this.actionResult = actionResult;
+        this.interactionResult = interactionResult;
     }
 
     public boolean shouldRun(InteractionHand hand, ItemStack heldStack) {
@@ -67,8 +67,8 @@ public class InteractionAbility extends Ability {
         return ItemCondition.checkConditions(heldItemCondition, null, heldStack);
     }
 
-    public InteractionResult getActionResult() {
-        return actionResult;
+    public InteractionResult getInteractionResult() {
+        return interactionResult;
     }
 
     protected void performSourceItemStuff(Player actor, InteractionHand hand) {

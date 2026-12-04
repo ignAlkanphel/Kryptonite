@@ -209,20 +209,4 @@ public class MiscUtil {
         return true;
     }
 
-
-    // ------------------------------------------------------------------------------------------------------------------------
-
-
-    public static <T> Predicate<T> combineOr(Predicate<T> a, Predicate<T> b) {
-        if(a == null) return b;
-        if(b == null) return a;
-        return a.or(b);
-    }
-
-    public static <T> Predicate<T> combineAnd(Predicate<T> a, Predicate<T> b) {
-        if(a == null) return b;
-        if(b == null) return a;
-        return a.and(b);
-    }
-
 }

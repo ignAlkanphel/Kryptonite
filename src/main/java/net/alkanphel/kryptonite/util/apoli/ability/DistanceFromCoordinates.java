@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.logic.context.BlockConditionContext;
+import net.alkanphel.kryptonite.util.KryptoniteCodecs;
 import net.alkanphel.kryptonite.util.apoli.Shape;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -14,6 +15,9 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 import net.threetag.palladium.logic.context.DataContext;
+import net.threetag.palladium.logic.context.DataContextKeys;
+import net.threetag.palladium.logic.value.holder.BooleanValueHolder;
+import net.threetag.palladium.logic.value.holder.DoubleValueHolder;
 import net.threetag.palladium.util.NumberComparator;
 import org.jetbrains.annotations.NotNull;
 
@@ -32,31 +36,31 @@ public interface DistanceFromCoordinates {
     Shape shape();
 
     Optional<Integer> roundToDigit();
-    Optional<Offset> offset();
+    Optional<KryptoniteCodecs.Vec3dValue> offset();
 
     NumberComparator comparator();
-    double compareTo();
+    DoubleValueHolder compareTo();
 
-    boolean scaleReferenceToDimension();
-    boolean scaleDistanceToDimension();
+    BooleanValueHolder scaleReferenceToDimension();
+    BooleanValueHolder scaleDistanceToDimension();
 
-    boolean ignoreX();
-    boolean ignoreY();
-    boolean ignoreZ();
+    BooleanValueHolder ignoreX();
+    BooleanValueHolder ignoreY();
+    BooleanValueHolder ignoreZ();
 
     static <T extends DistanceFromCoordinates> MapCodec<T> mapCodec(Constructor<T> constructor) {
         return RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Reference.CODEC.optionalFieldOf("reference", Reference.WORLD_ORIGIN).forGetter(DistanceFromCoordinates::reference),
                 Shape.CODEC.optionalFieldOf("shape", Shape.CUBE).forGetter(DistanceFromCoordinates::shape),
                 Codec.INT.optionalFieldOf("round_to_digit").forGetter(DistanceFromCoordinates::roundToDigit),
-                Offset.CODEC.optionalFieldOf("offset").forGetter(DistanceFromCoordinates::offset),
+                KryptoniteCodecs.Vec3dValue.CODEC.optionalFieldOf("offset").forGetter(DistanceFromCoordinates::offset),
                 NumberComparator.CODEC.fieldOf("comparator").forGetter(DistanceFromCoordinates::comparator),
-                Codec.DOUBLE.fieldOf("compare_to").forGetter(DistanceFromCoordinates::compareTo),
-                Codec.BOOL.optionalFieldOf("scale_reference_to_dimension", true).forGetter(DistanceFromCoordinates::scaleReferenceToDimension),
-                Codec.BOOL.optionalFieldOf("scale_distance_to_dimension", false).forGetter(DistanceFromCoordinates::scaleDistanceToDimension),
-                Codec.BOOL.optionalFieldOf("ignore_x", false).forGetter(DistanceFromCoordinates::ignoreX),
-                Codec.BOOL.optionalFieldOf("ignore_y", false).forGetter(DistanceFromCoordinates::ignoreY),
-                Codec.BOOL.optionalFieldOf("ignore_z", false).forGetter(DistanceFromCoordinates::ignoreZ)
+                DoubleValueHolder.CODEC.fieldOf("compare_to").forGetter(DistanceFromCoordinates::compareTo),
+                BooleanValueHolder.CODEC.optionalFieldOf("scale_reference_to_dimension", BooleanValueHolder.TRUE).forGetter(DistanceFromCoordinates::scaleReferenceToDimension),
+                BooleanValueHolder.CODEC.optionalFieldOf("scale_distance_to_dimension", BooleanValueHolder.FALSE).forGetter(DistanceFromCoordinates::scaleDistanceToDimension),
+                BooleanValueHolder.CODEC.optionalFieldOf("ignore_x", BooleanValueHolder.FALSE).forGetter(DistanceFromCoordinates::ignoreX),
+                BooleanValueHolder.CODEC.optionalFieldOf("ignore_y", BooleanValueHolder.FALSE).forGetter(DistanceFromCoordinates::ignoreY),
+                BooleanValueHolder.CODEC.optionalFieldOf("ignore_z", BooleanValueHolder.FALSE).forGetter(DistanceFromCoordinates::ignoreZ)
         ).apply(instance, constructor::create));
     }
 
@@ -65,26 +69,33 @@ public interface DistanceFromCoordinates {
                 NeoForgeStreamCodecs.enumCodec(Reference.class), DistanceFromCoordinates::reference,
                 NeoForgeStreamCodecs.enumCodec(Shape.class), DistanceFromCoordinates::shape,
                 ByteBufCodecs.optional(ByteBufCodecs.INT), DistanceFromCoordinates::roundToDigit,
-                ByteBufCodecs.optional(Offset.STREAM_CODEC), DistanceFromCoordinates::offset,
+                ByteBufCodecs.optional(KryptoniteCodecs.Vec3dValue.STREAM_CODEC), DistanceFromCoordinates::offset,
                 NumberComparator.STREAM_CODEC, DistanceFromCoordinates::comparator,
-                ByteBufCodecs.DOUBLE, DistanceFromCoordinates::compareTo,
-                ByteBufCodecs.BOOL, DistanceFromCoordinates::scaleReferenceToDimension,
-                ByteBufCodecs.BOOL, DistanceFromCoordinates::scaleDistanceToDimension,
-                ByteBufCodecs.BOOL, DistanceFromCoordinates::ignoreX,
-                ByteBufCodecs.BOOL, DistanceFromCoordinates::ignoreY,
-                ByteBufCodecs.BOOL, DistanceFromCoordinates::ignoreZ,
+                ByteBufCodecs.fromCodecWithRegistries(DoubleValueHolder.CODEC), DistanceFromCoordinates::compareTo,
+                ByteBufCodecs.fromCodecWithRegistries(BooleanValueHolder.CODEC), DistanceFromCoordinates::scaleReferenceToDimension,
+                ByteBufCodecs.fromCodecWithRegistries(BooleanValueHolder.CODEC), DistanceFromCoordinates::scaleDistanceToDimension,
+                ByteBufCodecs.fromCodecWithRegistries(BooleanValueHolder.CODEC), DistanceFromCoordinates::ignoreX,
+                ByteBufCodecs.fromCodecWithRegistries(BooleanValueHolder.CODEC), DistanceFromCoordinates::ignoreY,
+                ByteBufCodecs.fromCodecWithRegistries(BooleanValueHolder.CODEC), DistanceFromCoordinates::ignoreZ,
                 constructor::create
         );
     }
 
     @FunctionalInterface
     interface Constructor<T> {
-        T create(Reference reference, Shape shape, Optional<Integer> roundToDigit, Optional<Offset> offset, NumberComparator comparator, double compareTo, boolean scaleReferenceToDimension, boolean scaleDistanceToDimension, boolean ignoreX, boolean ignoreY, boolean ignoreZ);
+        T create(Reference reference, Shape shape, Optional<Integer> roundToDigit, Optional<KryptoniteCodecs.Vec3dValue> offset, NumberComparator comparator, DoubleValueHolder compareTo, BooleanValueHolder scaleReferenceToDimension, BooleanValueHolder scaleDistanceToDimension, BooleanValueHolder ignoreX, BooleanValueHolder ignoreY, BooleanValueHolder ignoreZ);
     }
 
     default boolean testCondition(Either<BlockConditionContext, DataContext> context) {
         Level level = context.map(BlockConditionContext::level, DataContext::getLevel);
         BlockPos pos = context.map(BlockConditionContext::pos, DataContext::getBlockPos);
+
+        DataContext dataContext = context.map(
+                blockContext -> DataContext.create()
+                        .with(DataContextKeys.LEVEL, blockContext.level())
+                        .with(DataContextKeys.BLOCK_POS, blockContext.pos()),
+                existingContext -> existingContext
+        );
 
         double coordinateScale = level.dimensionType().coordinateScale();
 
@@ -118,14 +129,14 @@ public interface DistanceFromCoordinates {
             }
         }
 
-        Offset off = offset().orElse(null);
-        if (off != null) {
-            x += off.x().orElse(0.0);
-            y += off.y().orElse(0.0);
-            z += off.z().orElse(0.0);
+        if (offset().isPresent()) {
+            var offset = offset().get().get(dataContext);
+            x += offset.x;
+            y += offset.y;
+            z += offset.z;
         }
 
-        if (scaleReferenceToDimension() && (x != 0 || z != 0)) {
+        if (scaleReferenceToDimension().get(dataContext) && (x != 0 || z != 0)) {
 
             //	Upon further investigation, a dimension cannot have a coordinate scale of absolute 0 as its value is bound from
             //	1.0E-5F (0.00001) to 3.0E7 (30000000), meaning that this section may be unnecessary?	-eggohito
@@ -142,11 +153,11 @@ public interface DistanceFromCoordinates {
 
         }
 
-        double xDistance = ignoreX() ? 0 : Math.abs(pos.getX() - x);
-        double yDistance = ignoreY() ? 0 : Math.abs(pos.getY() - y);
-        double zDistance = ignoreZ() ? 0 : Math.abs(pos.getZ() - z);
+        double xDistance = ignoreX().get(dataContext) ? 0 : Math.abs(pos.getX() - x);
+        double yDistance = ignoreY().get(dataContext) ? 0 : Math.abs(pos.getY() - y);
+        double zDistance = ignoreZ().get(dataContext) ? 0 : Math.abs(pos.getZ() - z);
 
-        if (scaleDistanceToDimension()) {
+        if (scaleDistanceToDimension().get(dataContext)) {
             xDistance *= coordinateScale;
             zDistance *= coordinateScale;
         }
@@ -156,23 +167,7 @@ public interface DistanceFromCoordinates {
                 .map(scale -> new BigDecimal(distance).setScale(scale, RoundingMode.HALF_UP).doubleValue())
                 .orElse(distance);
 
-        return comparator().compare(scaledDistance, compareTo());
-    }
-
-    record Offset(Optional<Double> x, Optional<Double> y, Optional<Double> z) {
-
-        public static final Codec<Offset> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                Codec.DOUBLE.optionalFieldOf("x").forGetter(Offset::x),
-                Codec.DOUBLE.optionalFieldOf("y").forGetter(Offset::y),
-                Codec.DOUBLE.optionalFieldOf("z").forGetter(Offset::z)
-        ).apply(instance, Offset::new));
-
-        public static final StreamCodec<RegistryFriendlyByteBuf, Offset> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.optional(ByteBufCodecs.DOUBLE), Offset::x,
-                ByteBufCodecs.optional(ByteBufCodecs.DOUBLE), Offset::y,
-                ByteBufCodecs.optional(ByteBufCodecs.DOUBLE), Offset::z,
-                Offset::new
-        );
+        return comparator().compare(scaledDistance, compareTo().get(dataContext));
     }
 
     enum Reference implements StringRepresentable {

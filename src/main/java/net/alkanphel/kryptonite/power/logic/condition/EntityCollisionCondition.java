@@ -11,12 +11,12 @@ import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.logic.condition.Condition;
 import net.threetag.palladium.logic.condition.ConditionSerializer;
 import net.threetag.palladium.logic.context.DataContext;
-import net.threetag.palladium.logic.value.StaticValue;
+import net.threetag.palladium.logic.value.holder.DoubleValueHolder;
 
-public record EntityCollisionCondition(KryptoniteCodecs.Vec3Value offset) implements Condition {
+public record EntityCollisionCondition(KryptoniteCodecs.Vec3dValue offset) implements Condition {
 
     public static final MapCodec<EntityCollisionCondition> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            KryptoniteCodecs.Vec3Value.CODEC.optionalFieldOf("offset", KryptoniteCodecs.Vec3Value.ZERO).forGetter(EntityCollisionCondition::offset)
+            KryptoniteCodecs.Vec3dValue.CODEC.optionalFieldOf("offset", KryptoniteCodecs.Vec3dValue.ZERO).forGetter(EntityCollisionCondition::offset)
     ).apply(instance, EntityCollisionCondition::new));
 
     @Override
@@ -47,9 +47,9 @@ public record EntityCollisionCondition(KryptoniteCodecs.Vec3Value offset) implem
         public void addDocumentation(CodecDocumentationBuilder<Condition, EntityCollisionCondition> builder, HolderLookup.Provider provider) {
             builder.setName("Entity Collision")
                     .setDescription("Checks if the source entity's bounding box intersects the target entity's bounding box.")
-                    .addOptional("offset", KryptoniteDocumented.TYPE_VECTOR3_VALUE, "Offset applied to the source entity's bounding box.", Vec3.ZERO)
-                    .addExampleObject(new EntityCollisionCondition(new KryptoniteCodecs.Vec3Value(new StaticValue(0.5D), new StaticValue(0.0D), new StaticValue(0.5D))))
-                    .addExampleObject(new EntityCollisionCondition(new KryptoniteCodecs.Vec3Value(new StaticValue(-0.5D), new StaticValue(0.0D), new StaticValue(-0.5D))));
+                    .addOptional("offset", KryptoniteDocumented.TYPE_VECTOR3d_VALUE, "Offset applied to the source entity's bounding box.", Vec3.ZERO)
+                    .addExampleObject(new EntityCollisionCondition(new KryptoniteCodecs.Vec3dValue(new DoubleValueHolder(0.5D), new DoubleValueHolder(0.0D), new DoubleValueHolder(0.5D))))
+                    .addExampleObject(new EntityCollisionCondition(new KryptoniteCodecs.Vec3dValue(new DoubleValueHolder(-0.5D), new DoubleValueHolder(0.0D), new DoubleValueHolder(-0.5D))));
         }
     }
 

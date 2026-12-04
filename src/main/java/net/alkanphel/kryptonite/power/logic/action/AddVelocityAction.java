@@ -13,8 +13,8 @@ import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.logic.action.Action;
 import net.threetag.palladium.logic.action.ActionSerializer;
 import net.threetag.palladium.logic.context.DataContext;
-import net.threetag.palladium.logic.value.StaticValue;
 import net.threetag.palladium.logic.value.holder.BooleanValueHolder;
+import net.threetag.palladium.logic.value.holder.FloatValueHolder;
 import org.apache.commons.lang3.function.TriConsumer;
 import org.joml.Vector3f;
 
@@ -72,7 +72,7 @@ public class AddVelocityAction extends Action {
                     .addOptional("velocity", KryptoniteDocumented.TYPE_VECTOR3f_VALUE, "The amount of velocity to apply to the xyz axis.", Vec3.ZERO)
                     .addOptional("space", KryptoniteDocumented.TYPE_SPACE, "How the direction of the velocity to add/set will be calculated.", Space.WORLD)
                     .addOptional("set", TYPE_BOOLEAN_VALUE, "If true, replaces velocity instead of adding to it.", false)
-                    .addExampleObject(new AddVelocityAction(new KryptoniteCodecs.Vec3fValue(new StaticValue(0F), new StaticValue(0.9F), new StaticValue(0F)), Space.LOCAL, BooleanValueHolder.FALSE));
+                    .addExampleObject(new AddVelocityAction(new KryptoniteCodecs.Vec3fValue(new FloatValueHolder(0F), new FloatValueHolder(0.9F), new FloatValueHolder(0F)), Space.LOCAL, BooleanValueHolder.FALSE));
         }
     }
 

@@ -19,7 +19,7 @@ public class ActionOnRespawnAbility extends Ability {
     private static final Map<UUID, Integer> PENDING = new HashMap<>();
 
     public static final MapCodec<ActionOnRespawnAbility> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Action.LIST_CODEC.optionalFieldOf("actions", List.of()).forGetter(a -> a.action),
+            Action.LIST_CODEC.fieldOf("actions").forGetter(a -> a.action),
             propertiesCodec(), stateCodec(), energyBarUsagesCodec()
     ).apply(instance, ActionOnRespawnAbility::new));
 
@@ -62,7 +62,7 @@ public class ActionOnRespawnAbility extends Ability {
         @Override
         public void addDocumentation(CodecDocumentationBuilder<Ability, ActionOnRespawnAbility> builder, HolderLookup.Provider provider) {
             builder.setDescription("Performs actions when the player respawns.")
-                    .addOptional("actions", TYPE_ACTION_LIST, "Action(s) performed after respawning.")
+                    .add("actions", TYPE_ACTION_LIST, "Action(s) performed after respawning.")
                     .addExampleObject(new ActionOnRespawnAbility(List.of(), AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()));
         }
     }
