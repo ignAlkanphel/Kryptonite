@@ -16,6 +16,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.LivingEntity;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
+import net.threetag.palladium.logic.value.holder.BooleanValueHolder;
 import net.threetag.palladium.power.ability.*;
 import net.threetag.palladium.power.energybar.EnergyBarUsage;
 import net.threetag.palladium.util.PalladiumHolderSet;
@@ -28,16 +30,16 @@ public class ModifyBlockHarvestAbility extends Ability implements Prioritized {
 
     public static final MapCodec<ModifyBlockHarvestAbility> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             BlockCondition.LIST_CODEC.optionalFieldOf("block_conditions", List.of()).forGetter(a -> a.blockCondition),
-            Codec.BOOL.optionalFieldOf("allow", true).forGetter(a -> a.allow),
+            BooleanValueHolder.CODEC.optionalFieldOf("allow", BooleanValueHolder.TRUE).forGetter(a -> a.allow),
             Codec.INT.optionalFieldOf("priority", 0).forGetter(a -> a.priority),
             propertiesCodec(), stateCodec(), energyBarUsagesCodec()
     ).apply(instance, ModifyBlockHarvestAbility::new));
 
     public final List<BlockCondition> blockCondition;
-    public final boolean allow;
+    public final BooleanValueHolder allow;
     public final int priority;
 
-    public ModifyBlockHarvestAbility(List<BlockCondition> blockCondition, boolean allow, int priority, AbilityProperties properties, AbilityStateManager conditions, List<EnergyBarUsage> energyBarUsages) {
+    public ModifyBlockHarvestAbility(List<BlockCondition> blockCondition, BooleanValueHolder allow, int priority, AbilityProperties properties, AbilityStateManager conditions, List<EnergyBarUsage> energyBarUsages) {
         super(properties, conditions, energyBarUsages);
         this.blockCondition = blockCondition;
         this.allow = allow;
@@ -49,8 +51,8 @@ public class ModifyBlockHarvestAbility extends Ability implements Prioritized {
         return priority;
     }
 
-    public boolean isAllowed() {
-        return allow;
+    public boolean isAllowed(DataContext context) {
+        return allow.get(context);
     }
 
     public boolean doesApply(SavedBlockPosition savedBlockPosition) {
@@ -58,12 +60,14 @@ public class ModifyBlockHarvestAbility extends Ability implements Prioritized {
     }
 
     public static Optional<Boolean> resolve(LivingEntity entity, SavedBlockPosition savedBlock) {
+        DataContext context = DataContext.forEntity(entity);
+
         return AbilityUtil.getEnabledInstances(entity, KryptoniteAbilitySerializers.MODIFY_BLOCK_HARVEST.get())
                 .stream()
                 .map(AbilityInstance::getAbility)
                 .filter(ability -> ability.doesApply(savedBlock))
-                .max(Comparator.comparingInt(ModifyBlockHarvestAbility::getPriority).thenComparing(ModifyBlockHarvestAbility::isAllowed))
-                .map(ModifyBlockHarvestAbility::isAllowed);
+                .max(Comparator.comparingInt(ModifyBlockHarvestAbility::getPriority).thenComparing(ability -> ability.isAllowed(context)))
+                .map(ability -> ability.isAllowed(context));
     }
 
     @Override
@@ -82,9 +86,9 @@ public class ModifyBlockHarvestAbility extends Ability implements Prioritized {
         public void addDocumentation(CodecDocumentationBuilder<Ability, ModifyBlockHarvestAbility> builder, HolderLookup.Provider provider) {
             builder.setDescription("Modifies if a player is able to harvest a block regardless of the tool.")
                     .addOptional("block_conditions", KryptoniteDocumented.TYPE_BLOCK_CONDITION_LIST, "Block condition(s) the blocks must meet to be affected.")
-                    .addOptional("allow", TYPE_BOOLEAN, "If true, allows harvesting. If false, denies it.", true)
+                    .addOptional("allow", TYPE_BOOLEAN_VALUE, "If true, allows harvesting. If false, denies it.", true)
                     .addOptional("priority", TYPE_INT, "The run priority of this ability. Higher priorities run first, and the first match decides the result.", 0)
-                    .addExampleObject(new ModifyBlockHarvestAbility(List.of(new BlockBlockCondition(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.BLOCK, Identifier.withDefaultNamespace("stone"))))))), true, 0, AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()));
+                    .addExampleObject(new ModifyBlockHarvestAbility(List.of(new BlockBlockCondition(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.BLOCK, Identifier.withDefaultNamespace("stone"))))))), BooleanValueHolder.TRUE, 0, AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()));
         }
     }
 
