@@ -814,7 +814,9 @@ public class KryptoniteAbilityEventHandler {
         Entity vehicle = e.getEntityBeingMounted();
 
         for (AbilityInstance<ActionOnMountAbility> instance : AbilityUtil.getEnabledInstances(rider, KryptoniteAbilitySerializers.ACTION_ON_MOUNT.get())) {
-            if (instance.getAbility().switchToDismount != e.isDismounting()) continue;
+            DataContext context = DataContext.forAbility(rider, instance);
+
+            if (instance.getAbility().switchToDismount.get(context) != e.isDismounting()) continue;
             if (!instance.getAbility().doesApply(rider, vehicle, instance)) continue;
 
             instance.getAbility().runActions(rider, vehicle, instance);

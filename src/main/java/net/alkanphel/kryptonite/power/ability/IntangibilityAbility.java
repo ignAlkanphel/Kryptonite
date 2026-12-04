@@ -15,7 +15,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,6 +25,7 @@ import net.threetag.palladium.logic.condition.Condition;
 import net.threetag.palladium.logic.condition.CrouchingCondition;
 import net.threetag.palladium.logic.condition.FalseCondition;
 import net.threetag.palladium.logic.context.DataContext;
+import net.threetag.palladium.logic.value.holder.BooleanValueHolder;
 import net.threetag.palladium.power.ability.*;
 import net.threetag.palladium.power.energybar.EnergyBarUsage;
 import net.threetag.palladium.util.PalladiumHolderSet;
@@ -41,16 +41,16 @@ public class IntangibilityAbility extends Ability {
             Condition.CODEC.optionalFieldOf("vertical_conditions", FalseCondition.INSTANCE).forGetter(ab -> ab.verticalCondition),
             BlockCondition.LIST_CODEC.optionalFieldOf("block_conditions", List.of()).forGetter(ab -> ab.blockCondition),
             RenderType.CODEC.optionalFieldOf("render_type", RenderType.DEFAULT).forGetter(a -> a.renderType),
-            Codec.BOOL.optionalFieldOf("blacklist", false).forGetter(ab -> ab.blacklist),
+            BooleanValueHolder.CODEC.optionalFieldOf("blacklist", BooleanValueHolder.FALSE).forGetter(ab -> ab.blacklist),
             propertiesCodec(), stateCodec(), energyBarUsagesCodec()
     ).apply(instance, IntangibilityAbility::new));
 
     private final Condition verticalCondition;
     private final List<BlockCondition> blockCondition;
     public final RenderType renderType;
-    private final boolean blacklist;
+    private final BooleanValueHolder blacklist;
 
-    public IntangibilityAbility(Condition verticalConditions, List<BlockCondition> blockConditions, RenderType renderType, boolean blacklist, AbilityProperties properties, AbilityStateManager conditions, List<EnergyBarUsage> energyBarUsages) {
+    public IntangibilityAbility(Condition verticalConditions, List<BlockCondition> blockConditions, RenderType renderType, BooleanValueHolder blacklist, AbilityProperties properties, AbilityStateManager conditions, List<EnergyBarUsage> energyBarUsages) {
         super(properties, conditions, energyBarUsages);
         this.verticalCondition = verticalConditions;
         this.blockCondition = blockConditions;
@@ -58,13 +58,13 @@ public class IntangibilityAbility extends Ability {
         this.blacklist = blacklist;
     }
 
-    public boolean doesApply(Entity entity, BlockPos pos) {
-        return blockCondition.isEmpty() || blacklist != BlockCondition.checkConditions(blockCondition, entity.level(), pos);
+    public boolean doesApply(LivingEntity entity, AbilityInstance<IntangibilityAbility> instance, BlockPos pos) {
+        return blockCondition.isEmpty() || blacklist.get(DataContext.forAbility(entity, instance)) != BlockCondition.checkConditions(blockCondition, entity.level(), pos);
     }
 
     public boolean shouldPhase(LivingEntity entity, AbilityInstance<IntangibilityAbility> instance, VoxelShape shape, BlockPos pos) {
         return (entity.getY() < pos.getY() + shape.max(Direction.Axis.Y) - (entity.onGround() ? 8.05D / 16.0 : 0.0015)
-                || shouldPhaseDown(entity, instance)) && doesApply(entity, pos);
+                || shouldPhaseDown(entity, instance)) && doesApply(entity, instance, pos);
     }
 
     public boolean shouldPhaseDown(LivingEntity entity, AbilityInstance<IntangibilityAbility> instance) {
@@ -106,9 +106,9 @@ public class IntangibilityAbility extends Ability {
                     .addOptional("vertical_conditions", TYPE_CONDITION_LIST, "Condition(s) the entity must meet to phase downward (vertically).")
                     .addOptional("block_conditions", KryptoniteDocumented.TYPE_BLOCK_CONDITION_LIST, "Block condition(s) the blocks must meet for the entity to phase through. If omitted, all blocks are phased through.")
                     .addOptional("render_type", SettingType.enumList(RenderType.values()), "How the environment is rendered while phasing through blocks.", RenderType.DEFAULT)
-                    .addOptional("blacklist", TYPE_BOOLEAN, "If true, the \"block_conditions\" field will instead decide which blocks the entity can NOT phase through.", false)
-                    .addExampleObject(new IntangibilityAbility(FalseCondition.INSTANCE, List.of(), RenderType.BLINDNESS, false, AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()))
-                    .addExampleObject(new IntangibilityAbility(CrouchingCondition.INSTANCE, List.of(new BlockBlockCondition(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.BLOCK, Identifier.withDefaultNamespace("tripwire"))))))), RenderType.DEFAULT, false, AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()));
+                    .addOptional("blacklist", TYPE_BOOLEAN_VALUE, "If true, the \"block_conditions\" field will instead decide which blocks the entity can NOT phase through.", false)
+                    .addExampleObject(new IntangibilityAbility(FalseCondition.INSTANCE, List.of(), RenderType.BLINDNESS, BooleanValueHolder.FALSE, AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()))
+                    .addExampleObject(new IntangibilityAbility(CrouchingCondition.INSTANCE, List.of(new BlockBlockCondition(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.BLOCK, Identifier.withDefaultNamespace("tripwire"))))))), RenderType.DEFAULT, BooleanValueHolder.FALSE, AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()));
         }
     }
 

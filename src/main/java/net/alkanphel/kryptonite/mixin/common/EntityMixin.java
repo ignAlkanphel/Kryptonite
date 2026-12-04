@@ -60,7 +60,7 @@ public abstract class EntityMixin {
     protected void kryptonite$pushOutOfBlocks(double x, double y, double z, CallbackInfo ci) {
         if ((Object) this instanceof LivingEntity living) {
             for (AbilityInstance<IntangibilityAbility> instance : AbilityUtil.getEnabledInstances(living, KryptoniteAbilitySerializers.INTANGIBILITY.get())) {
-                if (instance.getAbility().doesApply(living, BlockPos.containing(x, y, z))) {
+                if (instance.getAbility().doesApply(living, instance, BlockPos.containing(x, y, z))) {
                     ci.cancel();
                     return;
                 }

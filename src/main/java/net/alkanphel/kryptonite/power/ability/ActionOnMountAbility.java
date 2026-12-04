@@ -1,6 +1,5 @@
 package net.alkanphel.kryptonite.power.ability;
 
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.KryptoniteAbilitySerializers;
@@ -18,6 +17,7 @@ import net.threetag.palladium.logic.condition.Condition;
 import net.threetag.palladium.logic.condition.EntityTypeCondition;
 import net.threetag.palladium.logic.condition.TrueCondition;
 import net.threetag.palladium.logic.context.DataContext;
+import net.threetag.palladium.logic.value.holder.BooleanValueHolder;
 import net.threetag.palladium.power.ability.Ability;
 import net.threetag.palladium.power.ability.AbilityInstance;
 import net.threetag.palladium.power.ability.AbilityProperties;
@@ -35,16 +35,16 @@ public class ActionOnMountAbility extends Ability {
             Action.LIST_CODEC.optionalFieldOf("actions", List.of()).forGetter(a -> a.action),
             Action.LIST_CODEC.optionalFieldOf("vehicle_actions", List.of()).forGetter(a -> a.vehicleAction),
             Condition.CODEC.optionalFieldOf("vehicle_conditions", TrueCondition.INSTANCE).forGetter(a -> a.vehicleCondition),
-            Codec.BOOL.optionalFieldOf("switch_to_dismount", false).forGetter(a -> a.switchToDismount),
+            BooleanValueHolder.CODEC.optionalFieldOf("switch_to_dismount", BooleanValueHolder.FALSE).forGetter(a -> a.switchToDismount),
             propertiesCodec(), stateCodec(), energyBarUsagesCodec()
     ).apply(instance, ActionOnMountAbility::new));
 
     public final List<Action> action;
     public final List<Action> vehicleAction;
     public final Condition vehicleCondition;
-    public final boolean switchToDismount;
+    public final BooleanValueHolder switchToDismount;
 
-    public ActionOnMountAbility(List<Action> action, List<Action> vehicleActions, Condition vehicleConditions, boolean switchToDismount, AbilityProperties properties, AbilityStateManager conditions, List<EnergyBarUsage> energyBarUsages) {
+    public ActionOnMountAbility(List<Action> action, List<Action> vehicleActions, Condition vehicleConditions, BooleanValueHolder switchToDismount, AbilityProperties properties, AbilityStateManager conditions, List<EnergyBarUsage> energyBarUsages) {
         super(properties, conditions, energyBarUsages);
         this.action = action;
         this.vehicleAction = vehicleActions;
@@ -58,7 +58,7 @@ public class ActionOnMountAbility extends Ability {
 
     public void runActions(LivingEntity source, Entity target, AbilityInstance<?> instance) {
         if (!action.isEmpty()) {
-            Action.runList(action, DataContext.forEntity(source));
+            Action.runList(action, DataContext.forAffected(source, target, instance));
         }
 
         if (!vehicleAction.isEmpty()) {
@@ -84,9 +84,9 @@ public class ActionOnMountAbility extends Ability {
                     .addOptional("actions", TYPE_ACTION_LIST, "Action(s) performed when mounting or dismounting.")
                     .addOptional("vehicle_actions", TYPE_ACTION_LIST, "Action(s) performed on the vehicle.")
                     .addOptional("vehicle_conditions", TYPE_CONDITION_LIST, "Condition(s) the vehicle must meet for the actions to perform.")
-                    .addOptional("switch_to_dismount", TYPE_BOOLEAN, "If true, this ability will switch to dismount instead.", false)
-                    .addExampleObject(new ActionOnMountAbility(List.of(new RunCommandAction(new ParsedCommands("say I mounted a vehicle!"))), List.of(), new EntityTypeCondition(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.withDefaultNamespace("oak_boat")))))), false, AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()))
-                    .addExampleObject(new ActionOnMountAbility(List.of(new RunCommandAction(new ParsedCommands("say I dismounted a vehicle!"))), List.of(), new EntityTypeCondition(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.withDefaultNamespace("oak_boat")))))), true, AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()));
+                    .addOptional("switch_to_dismount", TYPE_BOOLEAN_VALUE, "If true, this ability will switch to dismount instead.", false)
+                    .addExampleObject(new ActionOnMountAbility(List.of(new RunCommandAction(new ParsedCommands("say I mounted a vehicle!"))), List.of(), new EntityTypeCondition(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.withDefaultNamespace("oak_boat")))))), BooleanValueHolder.FALSE, AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()))
+                    .addExampleObject(new ActionOnMountAbility(List.of(new RunCommandAction(new ParsedCommands("say I dismounted a vehicle!"))), List.of(), new EntityTypeCondition(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.withDefaultNamespace("oak_boat")))))), BooleanValueHolder.TRUE, AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()));
         }
     }
 

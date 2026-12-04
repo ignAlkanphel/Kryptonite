@@ -44,7 +44,7 @@ public abstract class BlockStateBaseMixin {
     private void kryptonite$preventCollisionWhenPhasing(Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise, CallbackInfo ci) {
         if (entity instanceof LivingEntity living) {
             for (AbilityInstance<IntangibilityAbility> instance : AbilityUtil.getEnabledInstances(living, KryptoniteAbilitySerializers.INTANGIBILITY.get())) {
-                if (instance.getAbility().doesApply(living, pos)) {
+                if (instance.getAbility().doesApply(living, instance, pos)) {
                     ci.cancel();
                     return;
                 }
