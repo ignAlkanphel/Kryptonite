@@ -3,6 +3,7 @@ package net.alkanphel.kryptonite.util;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.alkanphel.kryptonite.power.KryptoniteHTMLSettingTypes;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
@@ -31,7 +32,7 @@ public class KryptoniteModifiers {
         public static SettingType documentation() {
             return new CodecDocumentationBuilder<>(MAP_CODEC, null)
                     .add("amount", Documented.TYPE_VALUE, "The value used by the modifier.")
-                    .add("operation", SettingType.enumList(Operation.values()), "The operation used to modify the value.")
+                    .add("operation", SettingType.enumList(Operation.values()), "The operation used to modify the value. See also: " + KryptoniteHTMLSettingTypes.ID + ".html")
                     .buildObject("Value Modifier");
         }
     }

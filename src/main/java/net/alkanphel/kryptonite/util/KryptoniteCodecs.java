@@ -160,7 +160,7 @@ public class KryptoniteCodecs {
                     .addOptional("red", Documented.TYPE_VALUE, "The value used for the red channel.", 1.0D)
                     .addOptional("green", Documented.TYPE_VALUE, "The value used for the green channel.", 1.0D)
                     .addOptional("blue", Documented.TYPE_VALUE, "The value used for the blue channel.", 1.0D)
-                    .buildObject("(Dynamic) RGB Value Modifiers");
+                    .buildObject("(Dynamic) RGB Value Modifier");
         }
 
         public static final RGBValue WHITE = new RGBValue(new StaticValue(1.0D), new StaticValue(1.0D), new StaticValue(1.0D));
@@ -205,7 +205,7 @@ public class KryptoniteCodecs {
                     .addOptional("green", Documented.TYPE_VALUE, "The value used for the green channel.", 1.0D)
                     .addOptional("blue", Documented.TYPE_VALUE, "The value used for the blue channel.", 1.0D)
                     .addOptional("alpha", Documented.TYPE_VALUE, "The value used for the alpha channel.", 1.0D)
-                    .buildObject("(Dynamic) RGBA Value Modifiers");
+                    .buildObject("(Dynamic) RGBA Value Modifier");
         }
 
         public static final RGBAValue WHITE = new RGBAValue(new StaticValue(1.0D), new StaticValue(1.0D), new StaticValue(1.0D), new StaticValue(1.0D));

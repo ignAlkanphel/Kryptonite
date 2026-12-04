@@ -1,6 +1,8 @@
 package net.alkanphel.kryptonite;
 
 import net.alkanphel.kryptonite.client.datagen.KryptoniteLangProvider;
+import net.alkanphel.kryptonite.power.KryptoniteHTMLDataAttachments;
+import net.alkanphel.kryptonite.power.KryptoniteHTMLSettingTypes;
 import net.alkanphel.kryptonite.power.compat.lambdynlights.DynLightsCompatClient;
 import net.alkanphel.kryptonite.proxy.KryptoniteProxyClient;
 import net.alkanphel.kryptonite.registry.KryptoniteRegistries;
@@ -50,6 +52,8 @@ public class KryptoniteClient {
         HTMLBuilder.documentedPage(KryptoniteRegistryKeys.ITEM_CONDITION_SERIALIZER, KryptoniteRegistries.ITEM_CONDITION_SERIALIZER, "Item Conditions", clientLevel.registryAccess()).save();
         HTMLBuilder.documentedPage(KryptoniteRegistryKeys.DIMENSION_CONDITION_SERIALIZER, KryptoniteRegistries.DIMENSION_CONDITION_SERIALIZER, "Dimension Conditions", clientLevel.registryAccess()).save();
         HTMLBuilder.documentedPage(KryptoniteRegistryKeys.DAMAGE_CONDITION_SERIALIZER, KryptoniteRegistries.DAMAGE_CONDITION_SERIALIZER, "Damage Conditions", clientLevel.registryAccess()).save();
+        KryptoniteHTMLDataAttachments.bootstrap();
+        KryptoniteHTMLSettingTypes.bootstrap();
         CodecDocumentationBuilder.createDocFiles();
     }
 
