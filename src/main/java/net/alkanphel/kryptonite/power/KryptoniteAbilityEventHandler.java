@@ -583,7 +583,8 @@ public class KryptoniteAbilityEventHandler {
         }
 
         for (AbilityInstance<ActionOnBlockBreakAbility> instance : instances) {
-            if (!instance.getAbility().doesApply(saved, harvested)) continue;
+            DataContext context = DataContext.forAbility(player, instance);
+            if (!instance.getAbility().doesApply(context, saved, harvested)) continue;
 
             instance.getAbility().runActions(player, pos, direction);
         }

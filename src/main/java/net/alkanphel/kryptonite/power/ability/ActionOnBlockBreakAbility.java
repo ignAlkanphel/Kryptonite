@@ -1,6 +1,5 @@
 package net.alkanphel.kryptonite.power.ability;
 
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.KryptoniteAbilitySerializers;
@@ -24,6 +23,7 @@ import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.logic.action.Action;
 import net.threetag.palladium.logic.action.RunCommandAction;
 import net.threetag.palladium.logic.context.DataContext;
+import net.threetag.palladium.logic.value.holder.BooleanValueHolder;
 import net.threetag.palladium.power.ability.Ability;
 import net.threetag.palladium.power.ability.AbilityProperties;
 import net.threetag.palladium.power.ability.AbilitySerializer;
@@ -41,16 +41,16 @@ public class ActionOnBlockBreakAbility extends Ability {
             Action.LIST_CODEC.optionalFieldOf("actions", List.of()).forGetter(a -> a.action),
             BlockAction.LIST_CODEC.optionalFieldOf("block_actions", List.of()).forGetter(a -> a.blockAction),
             BlockCondition.LIST_CODEC.optionalFieldOf("block_conditions", List.of()).forGetter(a -> a.blockCondition),
-            Codec.BOOL.optionalFieldOf("only_when_harvested", false).forGetter(a -> a.onlyWhenHarvested),
+            BooleanValueHolder.CODEC.optionalFieldOf("only_when_harvested", BooleanValueHolder.FALSE).forGetter(a -> a.onlyWhenHarvested),
             propertiesCodec(), stateCodec(), energyBarUsagesCodec()
     ).apply(instance, ActionOnBlockBreakAbility::new));
 
     public final List<Action> action;
     public final List<BlockAction> blockAction;
     public final List<BlockCondition> blockCondition;
-    public final boolean onlyWhenHarvested;
+    public final BooleanValueHolder onlyWhenHarvested;
 
-    public ActionOnBlockBreakAbility(List<Action> action, List<BlockAction> blockAction, List<BlockCondition> blockCondition, boolean onlyWhenHarvested, AbilityProperties properties, AbilityStateManager conditions, List<EnergyBarUsage> energyBarUsages) {
+    public ActionOnBlockBreakAbility(List<Action> action, List<BlockAction> blockAction, List<BlockCondition> blockCondition, BooleanValueHolder onlyWhenHarvested, AbilityProperties properties, AbilityStateManager conditions, List<EnergyBarUsage> energyBarUsages) {
         super(properties, conditions, energyBarUsages);
         this.action = action;
         this.blockAction = blockAction;
@@ -58,8 +58,8 @@ public class ActionOnBlockBreakAbility extends Ability {
         this.onlyWhenHarvested = onlyWhenHarvested;
     }
 
-    public boolean doesApply(SavedBlockPosition savedBlock, boolean harvestedSuccessfully) {
-        if (onlyWhenHarvested && !harvestedSuccessfully) return false;
+    public boolean doesApply(DataContext context, SavedBlockPosition savedBlock, boolean harvestedSuccessfully) {
+        if (onlyWhenHarvested.get(context) && !harvestedSuccessfully) return false;
 
         return blockCondition.isEmpty() || BlockCondition.checkConditions(blockCondition, savedBlock);
     }
@@ -90,8 +90,8 @@ public class ActionOnBlockBreakAbility extends Ability {
                     .addOptional("actions", TYPE_ACTION_LIST, "Action(s) performed upon the player breaking a block.")
                     .addOptional("block_actions", KryptoniteDocumented.TYPE_BLOCK_ACTION_LIST, "Block action(s) performed at the broken block position.")
                     .addOptional("block_conditions", KryptoniteDocumented.TYPE_BLOCK_CONDITION_LIST, "Block condition(s) the broken block must meet for the actions to perform.")
-                    .addOptional("only_when_harvested", TYPE_BOOLEAN, "If true, only performs the actions when the block was successfully harvested (using correct tool for drops).", false)
-                    .addExampleObject(new ActionOnBlockBreakAbility(List.of(new RunCommandAction(new ParsedCommands(List.of("say Magma Block broken and converted to lava!")))), List.of(new ReplaceBlockAction(Blocks.LAVA.defaultBlockState())), List.of(new BlockBlockCondition(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.BLOCK, Identifier.withDefaultNamespace("magma_block"))))))), true, AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()));
+                    .addOptional("only_when_harvested", TYPE_BOOLEAN_VALUE, "If true, only performs the actions when the block was successfully harvested (using correct tool for drops).", false)
+                    .addExampleObject(new ActionOnBlockBreakAbility(List.of(new RunCommandAction(new ParsedCommands(List.of("say Magma Block broken and converted to lava!")))), List.of(new ReplaceBlockAction(Blocks.LAVA.defaultBlockState())), List.of(new BlockBlockCondition(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.BLOCK, Identifier.withDefaultNamespace("magma_block"))))))), BooleanValueHolder.TRUE, AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()));
         }
     }
 
