@@ -19,6 +19,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import org.slf4j.Logger;
 
 @Mod(Kryptonite.MOD_ID)
@@ -30,6 +31,7 @@ public class Kryptonite {
     public static KryptoniteProxy PROXY = new KryptoniteProxy();
 
     public Kryptonite(IEventBus modEventBus, ModContainer modContainer) {
+        modContainer.registerConfig(ModConfig.Type.CLIENT, KryptoniteConfig.Client.SPEC);
 
         KryptoniteAttachments.ATTACHMENT_TYPES.register(modEventBus);
         KryptoniteActionSerializers.ACTION_SERIALIZERS.register(modEventBus);

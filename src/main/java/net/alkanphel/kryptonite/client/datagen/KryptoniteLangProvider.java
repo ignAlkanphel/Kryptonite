@@ -1,9 +1,11 @@
 package net.alkanphel.kryptonite.client.datagen;
 
 import net.alkanphel.kryptonite.Kryptonite;
+import net.alkanphel.kryptonite.KryptoniteConfig;
 import net.alkanphel.kryptonite.power.KryptoniteAbilitySerializers;
 import net.minecraft.core.Holder;
 import net.minecraft.data.PackOutput;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 import net.threetag.palladium.Palladium;
 import net.threetag.palladium.power.ability.AbilitySerializer;
@@ -26,6 +28,11 @@ public abstract class KryptoniteLangProvider extends LanguageProvider {
     public void addAbilityTemplate(AbilitySerializer<?> key, String name) {
         var id = PalladiumRegistries.ABILITY_SERIALIZER.getKey(key);
         this.add(Palladium.MOD_ID + ".ability." + Objects.requireNonNull(id).getNamespace() + "." + id.getPath(), name);
+    }
+
+    public void addConfigEntry(ModConfigSpec.ConfigValue<?> configSpec, String name) {
+        var key = configSpec.getSpec().getTranslationKey();
+        if (key != null) this.add(key, name);
     }
 
     public static class English extends KryptoniteLangProvider {
@@ -110,7 +117,37 @@ public abstract class KryptoniteLangProvider extends LanguageProvider {
             this.addAbility(KryptoniteAbilitySerializers.STEP_DOWN, "Step Down");
             this.addAbility(KryptoniteAbilitySerializers.UMBRELLA, "Umbrella");
 
-            // Datapack
+            // Config
+            this.add("config.kryptonite.category.tooltips", "Tooltips");
+            this.addConfigEntry(KryptoniteConfig.Client.SHOW_USABILITY_HINTS, "Show Usability Hints");
+            this.addConfigEntry(KryptoniteConfig.Client.COMPACT_USABILITY_HINTS, "Compact Usability Hints");
+
+            // Tooltips
+            this.add("tooltip.kryptonite.unusable.none.single", "Unusable (%s)");
+            this.add("tooltip.kryptonite.unusable.none.multiple", "Unusable (%s)");
+            this.add("tooltip.kryptonite.unusable.eat.single", "Inedible (%s)");
+            this.add("tooltip.kryptonite.unusable.eat.multiple", "Inedible (%s)");
+            this.add("tooltip.kryptonite.unusable.drink.single", "Undrinkable (%s)");
+            this.add("tooltip.kryptonite.unusable.drink.multiple", "Undrinkable (%s)");
+            this.add("tooltip.kryptonite.unusable.block.single", "Unblockable (%s)");
+            this.add("tooltip.kryptonite.unusable.block.multiple", "Unblockable (%s)");
+            this.add("tooltip.kryptonite.unusable.bow.single", "Unshootable (%s)");
+            this.add("tooltip.kryptonite.unusable.bow.multiple", "Unshootable (%s)");
+            this.add("tooltip.kryptonite.unusable.crossbow.single", "Unshootable (%s)");
+            this.add("tooltip.kryptonite.unusable.crossbow.multiple", "Unshootable (%s)");
+            this.add("tooltip.kryptonite.unusable.spear.single", "Unspearable (%s)");
+            this.add("tooltip.kryptonite.unusable.spear.multiple", "Unspearable (%s)");
+            this.add("tooltip.kryptonite.unusable.spyglass.single", "Unviewable (%s)");
+            this.add("tooltip.kryptonite.unusable.spyglass.multiple", "Unviewable (%s)");
+            this.add("tooltip.kryptonite.unusable.toot_horn.single", "Untootable (%s)");
+            this.add("tooltip.kryptonite.unusable.toot_horn.multiple", "Untootable (%s)");
+            this.add("tooltip.kryptonite.unusable.brush.single", "Unbrushable (%s)");
+            this.add("tooltip.kryptonite.unusable.brush.multiple", "Unbrushable (%s)");
+            this.add("tooltip.kryptonite.unusable.bundle.single", "Unusable (%s)");
+            this.add("tooltip.kryptonite.unusable.bundle.multiple", "Unusable (%s)");
+            this.add("tooltip.kryptonite.usability_hint.ability_count", "%s abilities");
+            this.add("tooltip.kryptonite.usability_hint.show_abilities", "Hold [%s] to show the abilities");
+            this.add("tooltip.kryptonite.usability_hint.unnamed_ability", "unnamed ability");
         }
     }
 

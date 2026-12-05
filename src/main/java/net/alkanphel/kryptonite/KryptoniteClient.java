@@ -16,6 +16,8 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
@@ -27,6 +29,8 @@ public class KryptoniteClient {
 
     public KryptoniteClient(ModContainer container) {
         Kryptonite.PROXY = new KryptoniteProxyClient();
+
+        container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 
         if (ModList.get().isLoaded("lambdynlights")) {
             DynLightsCompatClient.init();
