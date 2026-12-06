@@ -118,8 +118,8 @@ dependencies {
     }
 
     // Palladium
-    implementation "maven.modrinth:threetag-palladium:${palladium_version}"
-//    implementation "maven.modrinth:palladium-previews:${palladium_version}"
+//    implementation "maven.modrinth:threetag-palladium:${palladium_version}"
+    implementation "maven.modrinth:palladium-previews:${palladium_version}"
 
     // Player Animation Library
     implementation("com.zigythebird.playeranim:PlayerAnimationLibNeo:$player_animation_lib_version")
