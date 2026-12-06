@@ -13,7 +13,7 @@ public class KryptoniteHTMLDataAttachments {
     public static final String TITLE = "Data Attachments";
     public static final String ID = "data_attachments";
 
-    private static final String SETTINGS = "Settings";
+    private static final String SETTINGS = "Settings:";
     private static final String TYPE = "Type";
     private static final String SYNC_WITH = "Sync With";
     private static final String COPY_ON_DEATH = "Copy On Death";
@@ -74,11 +74,11 @@ public class KryptoniteHTMLDataAttachments {
         return Arrays.asList(values);
     }
 
-    private static List<Object> setting(String type, String syncWith, boolean copyOnDeath, @Nullable Object defaultType) {
+    private static List<Object> setting(Object type, String syncWith, boolean copyOnDeath, @Nullable Object defaultType) {
         return row(type, syncWith, copyOnDeath, defaultType != null ? defaultType : "/");
     }
 
-    private static List<Object> setting(String type, String syncWith, boolean copyOnDeath) {
+    private static List<Object> setting(Object type, String syncWith, boolean copyOnDeath) {
         return setting(type, syncWith, copyOnDeath, null);
     }
 

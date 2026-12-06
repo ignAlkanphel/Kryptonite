@@ -1,5 +1,7 @@
 {
+  "config.kryptonite.category.global_powers": "Global Powers",
   "config.kryptonite.category.tooltips": "Tooltips",
+  "config.kryptonite.global_powers.tick_rate": "Tick Rate",
   "config.kryptonite.tooltips.compact_usability_hints": "Compact Usability Hints",
   "config.kryptonite.tooltips.show_usability_hints": "Show Usability Hints",
   "palladium.ability.kryptonite.action_on_block_break": "Action On Block Break",

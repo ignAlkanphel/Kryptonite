@@ -15,7 +15,7 @@ public class KryptoniteHTMLSettingTypes {
     public static final String ID = "setting_types";
 
     private static final String SETTING = "Setting";
-    private static final String SETTINGS = "Settings";
+    private static final String SETTINGS = "Settings:";
     private static final String TYPE = "Type";
     private static final String DESCRIPTION = "Description";
     private static final String REQUIRED = "Required";
@@ -104,9 +104,9 @@ public class KryptoniteHTMLSettingTypes {
 
         builder.add(HTMLBuilder.subSubHeading(SETTINGS));
         builder.add(HTMLBuilder.table(List.of(SETTING, TYPE, DESCRIPTION, REQUIRED, FALLBACK), List.of(
-                setting("red", String.valueOf(Documented.TYPE_VALUE), "The value used for the red channel.", false, 1.0),
-                setting("green", String.valueOf(Documented.TYPE_VALUE), "The value used for the green channel.", false, 1.0),
-                setting("blue", String.valueOf(Documented.TYPE_VALUE), "The value used for the blue channel.", false, 1.0)
+                setting("red", Documented.TYPE_VALUE, "The value used for the red channel.", false, 1.0),
+                setting("green", Documented.TYPE_VALUE, "The value used for the green channel.", false, 1.0),
+                setting("blue", Documented.TYPE_VALUE, "The value used for the blue channel.", false, 1.0)
         )));
     }
 
@@ -117,10 +117,10 @@ public class KryptoniteHTMLSettingTypes {
 
         builder.add(HTMLBuilder.subSubHeading(SETTINGS));
         builder.add(HTMLBuilder.table(List.of(SETTING, TYPE, DESCRIPTION, REQUIRED, FALLBACK), List.of(
-                setting("red", String.valueOf(Documented.TYPE_VALUE), "The value used for the red channel.", false, 1.0),
-                setting("green", String.valueOf(Documented.TYPE_VALUE), "The value used for the green channel.", false, 1.0),
-                setting("blue", String.valueOf(Documented.TYPE_VALUE), "The value used for the blue channel.", false, 1.0),
-                setting("alpha", String.valueOf(Documented.TYPE_VALUE), "The value used for the alpha channel.", false, 1.0)
+                setting("red", Documented.TYPE_VALUE, "The value used for the red channel.", false, 1.0),
+                setting("green", Documented.TYPE_VALUE, "The value used for the green channel.", false, 1.0),
+                setting("blue", Documented.TYPE_VALUE, "The value used for the blue channel.", false, 1.0),
+                setting("alpha", Documented.TYPE_VALUE, "The value used for the alpha channel.", false, 1.0)
         )));
     }
 
@@ -131,9 +131,9 @@ public class KryptoniteHTMLSettingTypes {
 
         builder.add(HTMLBuilder.subSubHeading(SETTINGS));
         builder.add(HTMLBuilder.table(List.of(SETTING, TYPE, DESCRIPTION, REQUIRED, FALLBACK), List.of(
-                setting("x", String.valueOf(Documented.TYPE_DOUBLE_VALUE), "The value used for the X-axis.", false, 0.0D),
-                setting("y", String.valueOf(Documented.TYPE_DOUBLE_VALUE), "The value used for the Y-axis.", false, 0.0D),
-                setting("z", String.valueOf(Documented.TYPE_DOUBLE_VALUE), "The value used for the Z-axis.", false, 0.0D)
+                setting("x", Documented.TYPE_DOUBLE_VALUE, "The value used for the X-axis.", false, 0.0D),
+                setting("y", Documented.TYPE_DOUBLE_VALUE, "The value used for the Y-axis.", false, 0.0D),
+                setting("z", Documented.TYPE_DOUBLE_VALUE, "The value used for the Z-axis.", false, 0.0D)
         )));
     }
 
@@ -144,9 +144,9 @@ public class KryptoniteHTMLSettingTypes {
 
         builder.add(HTMLBuilder.subSubHeading(SETTINGS));
         builder.add(HTMLBuilder.table(List.of(SETTING, TYPE, DESCRIPTION, REQUIRED, FALLBACK), List.of(
-                setting("x", String.valueOf(Documented.TYPE_FLOAT_VALUE), "The value used for the X-axis.", false, 0.0F),
-                setting("y", String.valueOf(Documented.TYPE_FLOAT_VALUE), "The value used for the Y-axis.", false, 0.0F),
-                setting("z", String.valueOf(Documented.TYPE_FLOAT_VALUE), "The value used for the Z-axis.", false, 0.0F)
+                setting("x", Documented.TYPE_FLOAT_VALUE, "The value used for the X-axis.", false, 0.0F),
+                setting("y", Documented.TYPE_FLOAT_VALUE, "The value used for the Y-axis.", false, 0.0F),
+                setting("z", Documented.TYPE_FLOAT_VALUE, "The value used for the Z-axis.", false, 0.0F)
         )));
     }
 
@@ -157,9 +157,9 @@ public class KryptoniteHTMLSettingTypes {
 
         builder.add(HTMLBuilder.subSubHeading(SETTINGS));
         builder.add(HTMLBuilder.table(List.of(SETTING, TYPE, DESCRIPTION, REQUIRED, FALLBACK), List.of(
-                setting("x", String.valueOf(Documented.TYPE_INT_VALUE), "The value used for the X-axis.", false, 0),
-                setting("y", String.valueOf(Documented.TYPE_INT_VALUE), "The value used for the Y-axis.", false, 0),
-                setting("z", String.valueOf(Documented.TYPE_INT_VALUE), "The value used for the Z-axis.", false, 0)
+                setting("x", Documented.TYPE_INT_VALUE, "The value used for the X-axis.", false, 0),
+                setting("y", Documented.TYPE_INT_VALUE, "The value used for the Y-axis.", false, 0),
+                setting("z", Documented.TYPE_INT_VALUE, "The value used for the Z-axis.", false, 0)
         )));
     }
 
@@ -170,7 +170,7 @@ public class KryptoniteHTMLSettingTypes {
 
         builder.add(HTMLBuilder.subSubHeading(SETTINGS));
         builder.add(HTMLBuilder.table(List.of(SETTING, TYPE, DESCRIPTION, REQUIRED, FALLBACK), List.of(
-                setting("amount", String.valueOf(Documented.TYPE_VALUE), "The value used by the modifier.", true),
+                setting("amount", Documented.TYPE_VALUE, "The value used by the modifier.", true),
                 setting("operation", "Operation", "The operation used to modify the value.", true)
         )));
 
@@ -322,11 +322,11 @@ public class KryptoniteHTMLSettingTypes {
         return Arrays.asList(values);
     }
 
-    private static List<Object> setting(String name, String type, String description, boolean required, @Nullable Object fallback) {
+    private static List<Object> setting(String name, Object type, String description, boolean required, @Nullable Object fallback) {
         return row(name, type, description, required, fallback != null ? fallback : "/");
     }
 
-    private static List<Object> setting(String name, String type, String description, boolean required) {
+    private static List<Object> setting(String name, Object type, String description, boolean required) {
         return setting(name, type, description, required, null);
     }
 

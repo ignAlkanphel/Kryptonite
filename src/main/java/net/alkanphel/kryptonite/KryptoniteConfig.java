@@ -30,4 +30,25 @@ public class KryptoniteConfig {
         public static final ModConfigSpec SPEC = BUILDER.build();
     }
 
+    public static class Server {
+        private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
+
+        // Global Powers
+
+        static {
+            BUILDER.translation("config.kryptonite.category.global_powers").push("global_powers");
+        }
+
+        public static final ModConfigSpec.IntValue GLOBAL_POWERS_TICK_RATE = BUILDER
+                .translation("config.kryptonite.global_powers.tick_rate")
+                .comment("The interval (in ticks) at which conditions in Global Power Sets are reevaluated. A value of 0 disables reevaluation.")
+                .defineInRange("tick_rate", 7, 0, 1200);
+
+        static {
+            BUILDER.pop();
+        }
+
+        public static final ModConfigSpec SPEC = BUILDER.build();
+    }
+
 }

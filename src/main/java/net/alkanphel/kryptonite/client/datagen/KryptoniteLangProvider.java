@@ -118,6 +118,9 @@ public abstract class KryptoniteLangProvider extends LanguageProvider {
             this.addAbility(KryptoniteAbilitySerializers.UMBRELLA, "Umbrella");
 
             // Config
+            this.add("config.kryptonite.category.global_powers", "Global Powers");
+            this.addConfigEntry(KryptoniteConfig.Server.GLOBAL_POWERS_TICK_RATE, "Tick Rate");
+
             this.add("config.kryptonite.category.tooltips", "Tooltips");
             this.addConfigEntry(KryptoniteConfig.Client.SHOW_USABILITY_HINTS, "Show Usability Hints");
             this.addConfigEntry(KryptoniteConfig.Client.COMPACT_USABILITY_HINTS, "Compact Usability Hints");

@@ -10,6 +10,7 @@ import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondit
 import net.alkanphel.kryptonite.power.logic.condition.damage.internal.DamageConditionSerializers;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionConditionSerializers;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemConditionSerializers;
+import net.alkanphel.kryptonite.power.provider.KryptonitePowerProvider;
 import net.alkanphel.kryptonite.proxy.KryptoniteProxy;
 import net.alkanphel.kryptonite.power.KryptoniteAttachments;
 import net.alkanphel.kryptonite.util.apoli.loot.KryptoniteLootContextKeys;
@@ -32,6 +33,7 @@ public class Kryptonite {
 
     public Kryptonite(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.CLIENT, KryptoniteConfig.Client.SPEC);
+        modContainer.registerConfig(ModConfig.Type.SERVER, KryptoniteConfig.Server.SPEC);
 
         KryptoniteAttachments.ATTACHMENT_TYPES.register(modEventBus);
         KryptoniteActionSerializers.ACTION_SERIALIZERS.register(modEventBus);
@@ -43,6 +45,7 @@ public class Kryptonite {
         ItemConditionSerializers.ITEM_CONDITION_SERIALIZERS.register(modEventBus);
         DimensionConditionSerializers.DIMENSION_CONDITION_SERIALIZERS.register(modEventBus);
         DamageConditionSerializers.DAMAGE_CONDITION_SERIALIZERS.register(modEventBus);
+        KryptonitePowerProvider.PROVIDERS.register(modEventBus);
 
         KryptoniteLootContextKeys.init();
         KryptoniteNetwork.init();
