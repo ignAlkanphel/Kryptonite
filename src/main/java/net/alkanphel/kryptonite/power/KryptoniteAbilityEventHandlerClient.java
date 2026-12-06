@@ -13,6 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -50,6 +51,8 @@ public class KryptoniteAbilityEventHandlerClient {
 
         List<Component> tooltip = e.getToolTip();
         boolean single = instances.size() == 1;
+        boolean detailsEnabled = KryptoniteConfig.Client.SHOW_USABILITY_HINT_DETAILS.get();
+        boolean details = detailsEnabled && Minecraft.getInstance().hasControlDown();
 
         String translationKey = "tooltip.kryptonite.unusable." + stack.getUseAnimation().name().toLowerCase(Locale.ROOT) + (single ? ".single" : ".multiple");
         if (!I18n.exists(translationKey)) {
@@ -57,15 +60,17 @@ public class KryptoniteAbilityEventHandlerClient {
         }
 
         if (single) {
-            Component abilityName = getAbilityName(instances.getFirst(), player).copy().withStyle(ChatFormatting.RED);
+            AbilityInstance<PreventItemUseAbility> instance = instances.getFirst();
+            Component abilityName = getAbilityName(instance, player).copy().withStyle(ChatFormatting.RED);
             tooltip.add(Component.translatable(translationKey, abilityName).withStyle(ChatFormatting.GRAY));
-            return;
-        }
 
-        if (!KryptoniteConfig.Client.COMPACT_USABILITY_HINTS.get()) {
-            appendExpandedTooltip(tooltip, instances, player, translationKey, ChatFormatting.GRAY);
-        } else if (Minecraft.getInstance().hasShiftDown()) {
-            appendExpandedTooltip(tooltip, instances, player, translationKey, ChatFormatting.RED);
+            if (details) {
+                tooltip.add(Component.literal("  ").append(getAbilityDetails(instance)));
+            }
+        } else if (!KryptoniteConfig.Client.COMPACT_USABILITY_HINTS.get()) {
+            appendExpandedTooltip(tooltip, instances, player, translationKey, ChatFormatting.GRAY, details);
+        } else if (Minecraft.getInstance().hasShiftDown() || details) {
+            appendExpandedTooltip(tooltip, instances, player, translationKey, ChatFormatting.RED, details);
         } else {
             Component count = Component.translatable("tooltip.kryptonite.usability_hint.ability_count", instances.size()).withStyle(ChatFormatting.RED);
             Component key = Minecraft.getInstance().options.keyShift.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.YELLOW);
@@ -74,16 +79,31 @@ public class KryptoniteAbilityEventHandlerClient {
             tooltip.add(Component.empty());
             tooltip.add(Component.translatable("tooltip.kryptonite.usability_hint.show_abilities", key).withStyle(ChatFormatting.GRAY));
         }
+
+        if (detailsEnabled && !details) {
+            Component key = Component.translatable("key.keyboard.left.control").withStyle(ChatFormatting.YELLOW);
+            tooltip.add(Component.translatable("tooltip.kryptonite.usability_hint.show_details", key).withStyle(ChatFormatting.GRAY));
+        }
     }
 
-    private static void appendExpandedTooltip(List<Component> tooltip, List<AbilityInstance<PreventItemUseAbility>> instances, Player player, String translationKey, ChatFormatting baseColor) {
+    private static void appendExpandedTooltip(List<Component> tooltip, List<AbilityInstance<PreventItemUseAbility>> instances, Player player, String translationKey, ChatFormatting baseColor, boolean details) {
         Component count = Component.translatable("tooltip.kryptonite.usability_hint.ability_count", instances.size()).withStyle(ChatFormatting.RED);
         tooltip.add(Component.translatable(translationKey, count).withStyle(baseColor));
 
         for (AbilityInstance<PreventItemUseAbility> instance : instances) {
             Component abilityName = getAbilityName(instance, player).copy().withStyle(ChatFormatting.RED);
-            tooltip.add(Component.literal("  - ").withStyle(baseColor).append(abilityName));
+            MutableComponent line = Component.literal("  - ").withStyle(baseColor).append(abilityName);
+
+            if (details) {
+                line.append(Component.literal(" ")).append(getAbilityDetails(instance));
+            }
+
+            tooltip.add(line);
         }
+    }
+
+    private static Component getAbilityDetails(AbilityInstance<?> instance) {
+        return Component.translatable("tooltip.kryptonite.usability_hint.details", instance.getPowerInstance().getPowerId().toString(), instance.getAbility().getKey()).withStyle(ChatFormatting.DARK_GRAY);
     }
 
     private static Component getAbilityName(AbilityInstance<?> instance, Player player) {

@@ -3,6 +3,7 @@
   "config.kryptonite.category.tooltips": "Tooltips",
   "config.kryptonite.global_powers.tick_rate": "Tick Rate",
   "config.kryptonite.tooltips.compact_usability_hints": "Compact Usability Hints",
+  "config.kryptonite.tooltips.show_usability_hint_details": "Show Usability Hint Details",
   "config.kryptonite.tooltips.show_usability_hints": "Show Usability Hints",
   "palladium.ability.kryptonite.action_on_block_break": "Action On Block Break",
   "palladium.ability.kryptonite.action_on_block_place": "Action On Block Place",
@@ -99,6 +100,8 @@
   "tooltip.kryptonite.unusable.toot_horn.multiple": "Untootable (%s)",
   "tooltip.kryptonite.unusable.toot_horn.single": "Untootable (%s)",
   "tooltip.kryptonite.usability_hint.ability_count": "%s abilities",
-  "tooltip.kryptonite.usability_hint.show_abilities": "Hold [%s] to show the abilities",
+  "tooltip.kryptonite.usability_hint.details": "%s / %s",
+  "tooltip.kryptonite.usability_hint.show_abilities": "Hold [%s] to show abilities",
+  "tooltip.kryptonite.usability_hint.show_details": "Hold [%s] to show power & ability IDs",
   "tooltip.kryptonite.usability_hint.unnamed_ability": "unnamed ability"
 }

@@ -123,6 +123,7 @@ public abstract class KryptoniteLangProvider extends LanguageProvider {
 
             this.add("config.kryptonite.category.tooltips", "Tooltips");
             this.addConfigEntry(KryptoniteConfig.Client.SHOW_USABILITY_HINTS, "Show Usability Hints");
+            this.addConfigEntry(KryptoniteConfig.Client.SHOW_USABILITY_HINT_DETAILS, "Show Usability Hint Details");
             this.addConfigEntry(KryptoniteConfig.Client.COMPACT_USABILITY_HINTS, "Compact Usability Hints");
 
             // Tooltips
@@ -149,7 +150,9 @@ public abstract class KryptoniteLangProvider extends LanguageProvider {
             this.add("tooltip.kryptonite.unusable.bundle.single", "Unusable (%s)");
             this.add("tooltip.kryptonite.unusable.bundle.multiple", "Unusable (%s)");
             this.add("tooltip.kryptonite.usability_hint.ability_count", "%s abilities");
-            this.add("tooltip.kryptonite.usability_hint.show_abilities", "Hold [%s] to show the abilities");
+            this.add("tooltip.kryptonite.usability_hint.show_abilities", "Hold [%s] to show abilities");
+            this.add("tooltip.kryptonite.usability_hint.details", "%s / %s");
+            this.add("tooltip.kryptonite.usability_hint.show_details", "Hold [%s] to show power & ability IDs");
             this.add("tooltip.kryptonite.usability_hint.unnamed_ability", "unnamed ability");
         }
     }
