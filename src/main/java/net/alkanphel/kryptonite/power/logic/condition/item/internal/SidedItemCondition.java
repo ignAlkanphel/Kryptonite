@@ -1,9 +1,9 @@
 package net.alkanphel.kryptonite.power.logic.condition.item.internal;
 
 import net.alkanphel.kryptonite.power.logic.ItemLogicEnvironment;
-import net.alkanphel.kryptonite.power.logic.context.ItemConditionContext;
 import net.alkanphel.kryptonite.registry.KryptoniteRegistries;
 import net.minecraft.resources.Identifier;
+import net.threetag.palladium.logic.context.DataContext;
 
 public record SidedItemCondition(ItemCondition condition, ItemLogicEnvironment environment, Identifier typeId) implements ItemCondition {
 
@@ -23,12 +23,12 @@ public record SidedItemCondition(ItemCondition condition, ItemLogicEnvironment e
     }
 
     @Override
-    public boolean test(ItemConditionContext context) {
-        if (!environment.matches(context)) {
-            environment.warnMismatch(typeId);
+    public boolean test(DataContext context) {
+        if (!this.environment.matches(context)) {
+            this.environment.warnMismatch(this.typeId);
         }
 
-        return condition.test(context);
+        return this.condition.test(context);
     }
 
     @Override

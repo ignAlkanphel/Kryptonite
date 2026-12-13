@@ -36,7 +36,7 @@ public record EquipmentCondition(ItemCondition itemCondition, EquipmentSlotGroup
         if (!(context.getEntity() instanceof LivingEntity livingEntity)) return false;
 
         for (EquipmentSlot slot : EquipmentSlot.values()) {
-            if (equipmentSlot.test(slot) && itemCondition.test(livingEntity.level(), livingEntity.getItemBySlot(slot))) {
+            if (equipmentSlot.test(slot) && itemCondition.test(DataContext.forItem(livingEntity, livingEntity.getItemBySlot(slot)))) {
                 return true;
             }
         }

@@ -6,9 +6,9 @@ import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemCondition;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.ItemConditionContext;
 import net.minecraft.core.HolderLookup;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 
 import java.util.List;
 import java.util.Optional;
@@ -23,7 +23,7 @@ public record OrItemCondition(List<ItemCondition> itemConditions) implements Ite
     ));
 
     @Override
-    public boolean test(ItemConditionContext context) {
+    public boolean test(DataContext context) {
         for (ItemCondition itemCondition : this.itemConditions) {
             if (itemCondition.test(context)) {
                 return true;

@@ -5,13 +5,13 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemCondition;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.ItemConditionContext;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 import net.threetag.palladium.logic.value.StaticValue;
 import net.threetag.palladium.logic.value.Value;
 import net.threetag.palladium.util.NumberComparator;
@@ -30,10 +30,10 @@ public record DurabilityItemCondition(NumberComparator comparator, Value compare
     );
 
     @Override
-    public boolean test(ItemConditionContext context) {
-        ItemStack stack = context.stack();
+    public boolean test(DataContext context) {
+        ItemStack stack = context.getItem();
         return stack.isDamageableItem()
-                && comparator.compare(Math.abs(stack.getMaxDamage() - stack.getDamageValue()), compareTo.getAsInt(null));
+                && comparator.compare(Math.abs(stack.getMaxDamage() - stack.getDamageValue()), compareTo.getAsInt(context));
     }
 
     @Override

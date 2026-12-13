@@ -5,7 +5,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemCondition;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.ItemConditionContext;
 import net.alkanphel.kryptonite.util.apoli.access.EntityLinkedItemStack;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.entity.Entity;
@@ -21,10 +20,10 @@ public record ConditionItemCondition(Condition condition) implements ItemConditi
     ).apply(instance, ConditionItemCondition::new));
 
     @Override
-    public boolean test(ItemConditionContext context) {
-        if (context.stack().isEmpty()) return false;
+    public boolean test(DataContext context) {
+        if (context.getItem().isEmpty()) return false;
 
-        Entity holder = ((EntityLinkedItemStack) (Object) context.stack()).kryptonite$getEntity();
+        Entity holder = ((EntityLinkedItemStack) (Object) context.getItem()).kryptonite$getEntity();
         if (holder == null) return false;
 
         return condition.test(DataContext.forEntity(holder));

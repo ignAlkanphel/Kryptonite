@@ -10,7 +10,6 @@ import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemCondition;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.ItemConditionContext;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -19,6 +18,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.threetag.palladium.component.DelayedDataComponentMap;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 
 import java.util.Map;
 import java.util.Objects;
@@ -35,14 +35,16 @@ public record ComponentItemCondition(DelayedDataComponentMap components) impleme
     );
 
     @Override
-    public boolean test(ItemConditionContext context) {
-        ItemStack stack = context.stack();
+    public boolean test(DataContext context) {
+        ItemStack stack = context.getItem();
+        if (stack.isEmpty()) return false;
+
+        var level = context.getLevel();
+        if (level == null) return false;
 
         Map<DataComponentType<?>, Dynamic<?>> values = ((DelayedDataComponentMapAccessor) components).kryptonite$getValues();
 
-        var ops = context.level()
-                .registryAccess()
-                .createSerializationContext(JsonOps.INSTANCE);
+        var ops = level.registryAccess().createSerializationContext(JsonOps.INSTANCE);
 
         for (Map.Entry<DataComponentType<?>, Dynamic<?>> entry : values.entrySet()) {
             DataComponentType type = entry.getKey();

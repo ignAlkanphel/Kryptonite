@@ -6,10 +6,10 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemCondition;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.ItemConditionContext;
 import net.minecraft.core.HolderLookup;
 import net.neoforged.fml.ModList;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 
 import java.util.Objects;
 
@@ -28,7 +28,7 @@ public final class ModLoadedItemCondition implements ItemCondition {
     }
 
     @Override
-    public boolean test(ItemConditionContext context) {
+    public boolean test(DataContext context) {
         return this.loaded;
     }
 

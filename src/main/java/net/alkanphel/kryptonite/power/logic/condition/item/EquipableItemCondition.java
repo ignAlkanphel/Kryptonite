@@ -6,7 +6,6 @@ import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemCondition;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.ItemConditionContext;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -15,6 +14,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.item.equipment.Equippable;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 
 import java.util.Optional;
 
@@ -30,8 +30,8 @@ public record EquipableItemCondition(Optional<EquipmentSlotGroup> equipmentSlot)
     );
 
     @Override
-    public boolean test(ItemConditionContext context) {
-        Equippable equippable = context.stack().get(DataComponents.EQUIPPABLE);
+    public boolean test(DataContext context) {
+        Equippable equippable = context.getItem().get(DataComponents.EQUIPPABLE);
         if (equippable == null) return false;
 
         return equipmentSlot

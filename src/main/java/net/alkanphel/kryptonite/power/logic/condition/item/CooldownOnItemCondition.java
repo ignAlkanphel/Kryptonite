@@ -4,13 +4,13 @@ import com.mojang.serialization.MapCodec;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemCondition;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.ItemConditionContext;
 import net.alkanphel.kryptonite.util.apoli.access.EntityLinkedItemStack;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.player.Player;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 
 public record CooldownOnItemCondition() implements ItemCondition {
 
@@ -18,8 +18,8 @@ public record CooldownOnItemCondition() implements ItemCondition {
     public static final StreamCodec<RegistryFriendlyByteBuf, CooldownOnItemCondition> STREAM_CODEC = StreamCodec.unit(new CooldownOnItemCondition());
 
     @Override
-    public boolean test(ItemConditionContext context) {
-        var stack = context.stack();
+    public boolean test(DataContext context) {
+        var stack = context.getItem();
         if (stack.isEmpty()) return false;
 
         if (((EntityLinkedItemStack) (Object) stack).kryptonite$getEntity() instanceof Player player) {

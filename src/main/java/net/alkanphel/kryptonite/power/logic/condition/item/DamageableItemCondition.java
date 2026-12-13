@@ -4,11 +4,11 @@ import com.mojang.serialization.MapCodec;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemCondition;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.ItemConditionContext;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 
 public record DamageableItemCondition() implements ItemCondition {
 
@@ -16,8 +16,8 @@ public record DamageableItemCondition() implements ItemCondition {
     public static final StreamCodec<RegistryFriendlyByteBuf, DamageableItemCondition> STREAM_CODEC = StreamCodec.unit(new DamageableItemCondition());
 
     @Override
-    public boolean test(ItemConditionContext context) {
-        return context.stack().isDamageableItem();
+    public boolean test(DataContext context) {
+        return context.getItem().isDamageableItem();
     }
 
     @Override

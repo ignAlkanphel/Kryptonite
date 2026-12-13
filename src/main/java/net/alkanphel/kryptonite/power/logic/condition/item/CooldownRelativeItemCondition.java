@@ -6,7 +6,6 @@ import net.alkanphel.kryptonite.power.KryptoniteSettingType;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemCondition;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.ItemConditionContext;
 import net.alkanphel.kryptonite.util.apoli.access.EntityLinkedItemStack;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -16,6 +15,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 import net.threetag.palladium.logic.value.StaticValue;
 import net.threetag.palladium.logic.value.Value;
 import net.threetag.palladium.util.NumberComparator;
@@ -34,8 +34,8 @@ public record CooldownRelativeItemCondition(NumberComparator comparator, Value c
     );
 
     @Override
-    public boolean test(ItemConditionContext context) {
-        ItemStack stack = context.stack();
+    public boolean test(DataContext context) {
+        ItemStack stack = context.getItem();
         if (stack.isEmpty()) return false;
 
         if (!(((EntityLinkedItemStack) (Object) stack).kryptonite$getEntity() instanceof Player player)) {
@@ -43,7 +43,7 @@ public record CooldownRelativeItemCondition(NumberComparator comparator, Value c
         }
 
         float cooldownProgress = player.getCooldowns().getCooldownPercent(stack, 0F);
-        return comparator.compare(cooldownProgress, Mth.clamp(compareTo.getAsFloat(null), 0F, 1F));
+        return comparator.compare(cooldownProgress, Mth.clamp(compareTo.getAsFloat(context), 0F, 1F));
     }
 
     @Override

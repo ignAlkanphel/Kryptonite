@@ -6,7 +6,6 @@ import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemCondition;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.ItemConditionContext;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
@@ -17,6 +16,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.holdersets.OrHolderSet;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 import net.threetag.palladium.util.PalladiumHolderSet;
 
 import java.util.List;
@@ -28,8 +28,8 @@ public record ItemItemCondition(PalladiumHolderSet<Item> item) implements ItemCo
     ).apply(instance, ItemItemCondition::new));
 
     @Override
-    public boolean test(ItemConditionContext context) {
-        Holder<Item> holder = context.stack().typeHolder();
+    public boolean test(DataContext context) {
+        Holder<Item> holder = context.getItem().typeHolder();
         return item.contains(holder);
     }
 

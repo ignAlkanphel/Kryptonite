@@ -4,12 +4,12 @@ import com.mojang.serialization.MapCodec;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemCondition;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.ItemConditionContext;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.BlockItem;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 
 public record BlockItemCondition() implements ItemCondition {
 
@@ -17,8 +17,8 @@ public record BlockItemCondition() implements ItemCondition {
     public static final StreamCodec<RegistryFriendlyByteBuf, BlockItemCondition> STREAM_CODEC = StreamCodec.unit(new BlockItemCondition());
 
     @Override
-    public boolean test(ItemConditionContext context) {
-        return context.stack().getItem() instanceof BlockItem;
+    public boolean test(DataContext context) {
+        return context.getItem().getItem() instanceof BlockItem;
     }
 
     @Override

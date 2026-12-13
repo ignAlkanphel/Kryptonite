@@ -36,7 +36,7 @@ public record UsingItemCondition(List<ItemCondition> itemCondition) implements C
             InteractionHand activeHand = livingEntity.getUsedItemHand();
             ItemStack stackInHand = livingEntity.getItemInHand(activeHand);
 
-            return itemCondition.isEmpty() || ItemCondition.checkConditions(itemCondition, livingEntity.level(), stackInHand);
+            return itemCondition.isEmpty() || ItemCondition.checkConditions(itemCondition, DataContext.forItem(livingEntity, stackInHand));
         }
         else {
             return false;

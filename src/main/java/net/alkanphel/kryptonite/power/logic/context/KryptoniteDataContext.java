@@ -2,6 +2,7 @@ package net.alkanphel.kryptonite.power.logic.context;
 
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.threetag.palladium.logic.context.DataContext;
@@ -10,6 +11,20 @@ import org.jetbrains.annotations.Nullable;
 
 public class KryptoniteDataContext {
     private KryptoniteDataContext() {}
+
+    // ------------------------------------------------------------------------------------------------------------------------
+
+    public static DataContext forItem(Level level, ItemStack stack) {
+        return DataContext.create()
+                .with(DataContextKeys.LEVEL, level)
+                .with(DataContextKeys.ITEM, stack);
+    }
+
+    public static DataContext withItem(DataContext context, Level level, ItemStack stack) {
+        return context.copy()
+                .with(DataContextKeys.LEVEL, level)
+                .with(DataContextKeys.ITEM, stack);
+    }
 
     // ------------------------------------------------------------------------------------------------------------------------
 

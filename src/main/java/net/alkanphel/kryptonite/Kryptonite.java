@@ -45,6 +45,7 @@ public class Kryptonite {
         ItemConditionSerializers.ITEM_CONDITION_SERIALIZERS.register(modEventBus);
         DimensionConditionSerializers.DIMENSION_CONDITION_SERIALIZERS.register(modEventBus);
         DamageConditionSerializers.DAMAGE_CONDITION_SERIALIZERS.register(modEventBus);
+        KryptoniteValueSerializers.VALUE_SERIALIZERS.register(modEventBus);
         KryptonitePowerProvider.PROVIDERS.register(modEventBus);
 
         KryptoniteLootContextKeys.init();

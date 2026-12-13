@@ -3,9 +3,11 @@ package net.alkanphel.kryptonite.power.logic.condition.item.internal;
 import com.mojang.serialization.Codec;
 import net.alkanphel.kryptonite.power.logic.condition.item.meta.AndItemCondition;
 import net.alkanphel.kryptonite.power.logic.context.ItemConditionContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.threetag.palladium.logic.context.DataContext;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -17,24 +19,25 @@ public interface ItemCondition {
     Codec<List<ItemCondition>> LIST_CODEC = ExtraCodecs.compactListCodec(DIRECT_CODEC);
     Codec<ItemCondition> CODEC = LIST_CODEC.xmap(AndItemCondition::new, condition -> condition instanceof AndItemCondition(List<ItemCondition> conditions) ? conditions : Collections.singletonList(condition));
 
-    boolean test(ItemConditionContext context);
+    boolean test(DataContext context);
 
-    default boolean test(Level level, ItemStack stack) {
-        return test(new ItemConditionContext(level, stack));
-    }
-
-    static boolean checkConditions(Collection<ItemCondition> conditions, Level level, ItemStack stack) {
-        return checkConditions(conditions, new ItemConditionContext(level, stack));
-    }
-
-    static boolean checkConditions(Collection<ItemCondition> conditions, ItemConditionContext context) {
+    static boolean checkConditions(Collection<ItemCondition> conditions, DataContext context) {
         for (ItemCondition condition : conditions) {
             if (!condition.test(context)) {
                 return false;
             }
         }
-
         return true;
+    }
+
+    @Deprecated(forRemoval = true)
+    default boolean test(Level level, ItemStack stack) {
+        return test(KryptoniteDataContext.forItem(level, stack));
+    }
+
+    @Deprecated(forRemoval = true)
+    static boolean checkConditions(Collection<ItemCondition> conditions, Level level, ItemStack stack) {
+        return checkConditions(conditions, KryptoniteDataContext.forItem(level, stack));
     }
 
     ItemConditionSerializer<?> getSerializer();

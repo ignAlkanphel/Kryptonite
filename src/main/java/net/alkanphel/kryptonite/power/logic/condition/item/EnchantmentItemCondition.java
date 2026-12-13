@@ -6,7 +6,6 @@ import net.alkanphel.kryptonite.power.KryptoniteSettingType;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemCondition;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.ItemConditionContext;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
@@ -19,6 +18,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.documentation.SettingType;
+import net.threetag.palladium.logic.context.DataContext;
 import net.threetag.palladium.logic.value.StaticValue;
 import net.threetag.palladium.logic.value.Value;
 import net.threetag.palladium.util.NumberComparator;
@@ -42,11 +42,11 @@ public record EnchantmentItemCondition(Optional<Holder<Enchantment>> enchantment
     );
 
     @Override
-    public boolean test(ItemConditionContext context) {
-        ItemEnchantments enchantments = context.stack().get(DataComponents.ENCHANTMENTS);
+    public boolean test(DataContext context) {
+        ItemEnchantments enchantments = context.getItem().get(DataComponents.ENCHANTMENTS);
         if (enchantments == null) return false;
 
-        int compare = Math.max(0, compareTo.getAsInt(null));
+        int compare = Math.max(0, compareTo.getAsInt(context));
 
         if (enchantment.isPresent()) {
             return comparator.compare(enchantments.getLevel(enchantment.get()), compare);

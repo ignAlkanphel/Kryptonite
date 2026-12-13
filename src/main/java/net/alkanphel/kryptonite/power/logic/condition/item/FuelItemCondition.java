@@ -6,7 +6,6 @@ import net.alkanphel.kryptonite.power.KryptoniteSettingType;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemCondition;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.ItemConditionContext;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -14,6 +13,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 import net.threetag.palladium.logic.value.StaticValue;
 import net.threetag.palladium.logic.value.Value;
 import net.threetag.palladium.util.NumberComparator;
@@ -32,11 +32,12 @@ public record FuelItemCondition(NumberComparator comparator, Value compareTo) im
     );
 
     @Override
-    public boolean test(ItemConditionContext context) {
-        ItemStack stack = context.stack();
-        Level level = context.level();
+    public boolean test(DataContext context) {
+        ItemStack stack = context.getItem();
+        Level level = context.getLevel();
+        if (level == null) return false;
 
-        return comparator.compare(stack.getBurnTime(null, level.fuelValues()), Math.max(0, compareTo.getAsInt(null)));
+        return comparator.compare(stack.getBurnTime(null, level.fuelValues()), Math.max(0, compareTo.getAsInt(context)));
     }
 
     @Override
