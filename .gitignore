@@ -22,10 +22,7 @@ eclipse
 /run/*
 !/run/palladium/
 /run/palladium/documentation/
-!/run/palladium/addonpacks/
-!/run/palladium/addonpacks/example_pack/
-/run/palladium/addonpacks/palladium-example-addon/
-/run/palladium/addonpacks/kryptonite-example-addon/
+/run/palladium/addonpacks/
 repo
 /.vscode
 /.claude
