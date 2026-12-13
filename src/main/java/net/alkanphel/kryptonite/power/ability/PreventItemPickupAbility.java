@@ -9,6 +9,7 @@ import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.action.item.internal.ItemAction;
 import net.alkanphel.kryptonite.power.logic.condition.item.ItemItemCondition;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemCondition;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.alkanphel.kryptonite.util.apoli.InventoryUtil;
 import net.alkanphel.kryptonite.util.apoli.MiscUtil;
 import net.alkanphel.kryptonite.util.apoli.ability.Prioritized;
@@ -74,37 +75,45 @@ public class PreventItemPickupAbility extends Ability implements Prioritized {
         return this.priority;
     }
 
-    public boolean doesPrevent(ItemStack stack, Entity thrower, Entity holder) {
-        if (!itemConditions.isEmpty() && !ItemCondition.checkConditions(itemConditions, holder.level(), stack)) {
+    public boolean doesPrevent(DataContext itemContext, DataContext targetContext) {
+        if (!itemConditions.isEmpty() && !ItemCondition.checkConditions(itemConditions, itemContext)) {
             return false;
         }
 
-        return targetConditions.test(DataContext.forAffected(thrower, holder, null));
+        return targetConditions.test(targetContext);
     }
 
     public static boolean doesPrevent(ItemEntity itemEntity, Entity holderEntity) {
         if (!(holderEntity instanceof LivingEntity livingEntity)) return false;
 
         ItemStack stack = itemEntity.getItem();
+
         EntityReference<Entity> throwerReference = ((ItemEntityAccessor) itemEntity).kryptonite$getThrowerUuid();
         UUID throwerUuid = throwerReference != null ? throwerReference.getUUID() : null;
         Entity throwerEntity = MiscUtil.getEntityByUuid(throwerUuid, holderEntity.level().getServer());
 
+        SlotAccess slotAccess = InventoryUtil.createSlotAccess(stack);
+
+        DataContext itemContext = KryptoniteDataContext.withSlotAccess(KryptoniteDataContext.forItem(holderEntity, holderEntity.level(), stack), slotAccess);
+        DataContext targetContext = DataContext.forAffected(throwerEntity, holderEntity, null);
+        DataContext throwerContext = DataContext.forAffected(holderEntity, throwerEntity, null);
+        DataContext itemEntityContext = DataContext.forAffected(itemEntity, holderEntity, null);
+
         List<PreventItemPickupAbility> abilities = Prioritized.collect(livingEntity, PreventItemPickupAbility.class,
-                ability -> ability.doesPrevent(stack, throwerEntity, holderEntity));
+                ability -> ability.doesPrevent(itemContext, targetContext));
 
-        abilities.forEach(ability -> ability.runActions(itemEntity, throwerEntity, holderEntity));
-        return !abilities.isEmpty();
-    }
+        if (abilities.isEmpty()) return false;
 
-    public void runActions(ItemEntity itemEntity, Entity thrower, Entity holder) {
-        SlotAccess slotAccess = InventoryUtil.createSlotAccess(itemEntity.getItem());
-
-        if (!itemActions.isEmpty()) ItemAction.runList(itemActions, holder.level(), slotAccess);
-        if (!targetActionsThrower.isEmpty()) Action.runList(targetActionsThrower, DataContext.forAffected(holder, thrower, null));
-        if (!targetActionsItem.isEmpty()) Action.runList(targetActionsItem, DataContext.forAffected(itemEntity, holder, null));
+        abilities.forEach(ability -> ability.runActions(itemContext, throwerContext, itemEntityContext));
 
         itemEntity.setItem(slotAccess.get());
+        return true;
+    }
+
+    public void runActions(DataContext itemContext, DataContext throwerContext, DataContext itemEntityContext) {
+        if (!itemActions.isEmpty()) ItemAction.runList(itemActions, itemContext);
+        if (!targetActionsThrower.isEmpty()) Action.runList(targetActionsThrower, throwerContext);
+        if (!targetActionsItem.isEmpty()) Action.runList(targetActionsItem, itemEntityContext);
     }
 
     @Override

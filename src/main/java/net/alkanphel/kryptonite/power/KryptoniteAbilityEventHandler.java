@@ -427,11 +427,12 @@ public class KryptoniteAbilityEventHandler {
 
         ItemStack stack = e.getEntity().getItem();
         SlotAccess slotAccess = SlotAccess.of(() -> stack, s -> e.getEntity().setItem(s));
+        DataContext context = KryptoniteDataContext.withSlotAccess(KryptoniteDataContext.forItem(living, living.level(), stack), slotAccess);
 
         for (AbilityInstance<ActionOnItemDropAbility> instance : AbilityUtil.getEnabledInstances(living, KryptoniteAbilitySerializers.ACTION_ON_ITEM_DROP.get())) {
-            if (instance.getAbility().doesApply(living, stack)) {
-                instance.getAbility().runActions(living, slotAccess);
-            }
+            if (!instance.getAbility().doesApply(context)) continue;
+
+            instance.getAbility().runActions(context);
         }
     }
 
@@ -446,10 +447,13 @@ public class KryptoniteAbilityEventHandler {
         SlotAccess mainReference = SlotAccess.of(e::getItemSwappedToMainHand, e::setItemSwappedToMainHand);
         SlotAccess offReference = SlotAccess.of(e::getItemSwappedToOffHand, e::setItemSwappedToOffHand);
 
-        for (AbilityInstance<ActionOnItemSwapAbility> instance : AbilityUtil.getEnabledInstances(holder, KryptoniteAbilitySerializers.ACTION_ON_ITEM_SWAP.get())) {
-            if (!instance.getAbility().doesApply(holder, mainStack, offStack)) continue;
+        DataContext mainContext = KryptoniteDataContext.withSlotAccess(KryptoniteDataContext.forItem(holder, holder.level(), mainStack), mainReference);
+        DataContext offContext = KryptoniteDataContext.withSlotAccess(KryptoniteDataContext.forItem(holder, holder.level(), offStack), offReference);
 
-            instance.getAbility().runActions(holder, mainReference, offReference);
+        for (AbilityInstance<ActionOnItemSwapAbility> instance : AbilityUtil.getEnabledInstances(holder, KryptoniteAbilitySerializers.ACTION_ON_ITEM_SWAP.get())) {
+            if (!instance.getAbility().doesApply(mainContext, offContext)) continue;
+
+            instance.getAbility().runActions(mainContext, offContext);
         }
     }
 
@@ -464,11 +468,12 @@ public class KryptoniteAbilityEventHandler {
         for (int i = 0; i < drops.size(); i++) {
             ItemStack stack = drops.get(i);
             SlotAccess slotAccess = SlotAccess.forListElement(drops, i);
+            DataContext context = KryptoniteDataContext.withSlotAccess(KryptoniteDataContext.forItem(player, player.level(), stack), slotAccess);
 
             for (AbilityInstance<ActionOnItemFishedAbility> instance : instances) {
-                if (!instance.getAbility().doesApply(player, stack)) continue;
+                if (!instance.getAbility().doesApply(context)) continue;
 
-                instance.getAbility().runActions(player, slotAccess);
+                instance.getAbility().runActions(context);
             }
         }
     }

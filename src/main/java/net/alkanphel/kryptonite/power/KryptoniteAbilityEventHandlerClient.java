@@ -6,6 +6,7 @@ import net.alkanphel.kryptonite.power.ability.IntangibilityAbility;
 import net.alkanphel.kryptonite.power.ability.ModifyBlockRenderAbility;
 import net.alkanphel.kryptonite.power.ability.PreventBlockSelectionAbility;
 import net.alkanphel.kryptonite.power.ability.PreventItemUseAbility;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.alkanphel.kryptonite.util.AttachmentUtil;
 import net.alkanphel.kryptonite.util.apoli.internal.InternalClient;
 import net.minecraft.ChatFormatting;
@@ -46,7 +47,8 @@ public class KryptoniteAbilityEventHandlerClient {
         ItemStack stack = e.getItemStack();
         if (player == null || stack.isEmpty()) return;
 
-        List<AbilityInstance<PreventItemUseAbility>> instances = AbilityUtil.getEnabledInstances(player, KryptoniteAbilitySerializers.PREVENT_ITEM_USE.get()).stream().filter(instance -> instance.getAbility().doesPrevent(player, stack)).toList();
+        DataContext context = KryptoniteDataContext.forItem(player, player.level(), stack);
+        List<AbilityInstance<PreventItemUseAbility>> instances = AbilityUtil.getEnabledInstances(player, KryptoniteAbilitySerializers.PREVENT_ITEM_USE.get()).stream().filter(instance -> instance.getAbility().doesPrevent(context)).toList();
         if (instances.isEmpty()) return;
 
         List<Component> tooltip = e.getToolTip();

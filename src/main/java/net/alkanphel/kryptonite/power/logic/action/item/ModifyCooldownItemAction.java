@@ -10,6 +10,7 @@ import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContextKeys;
 import net.alkanphel.kryptonite.util.KryptoniteModifiers;
 import net.alkanphel.kryptonite.util.apoli.access.EntityLinkedItemStack;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemCooldowns;
@@ -35,7 +36,7 @@ public class ModifyCooldownItemAction extends ItemAction {
     @Override
     protected boolean execute(DataContext context) {
         SlotAccess slot = context.get(KryptoniteDataContextKeys.SLOT_ACCESS);
-        if (slot == null || context.getLevel().isClientSide()) return false;
+        if (slot == null || !(context.getLevel() instanceof ServerLevel)) return false;
 
         ItemStack stack = slot.get();
         if (stack.isEmpty()) return false;

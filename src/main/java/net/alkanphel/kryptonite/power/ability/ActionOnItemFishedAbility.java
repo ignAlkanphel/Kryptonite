@@ -12,9 +12,6 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.SlotAccess;
-import net.minecraft.world.item.ItemStack;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.logic.action.Action;
 import net.threetag.palladium.logic.action.RunCommandAction;
@@ -46,13 +43,13 @@ public class ActionOnItemFishedAbility extends Ability {
         this.itemCondition = itemCondition;
     }
 
-    public boolean doesApply(LivingEntity holder, ItemStack stack) {
-        return itemCondition.isEmpty() || ItemCondition.checkConditions(itemCondition, holder.level(), stack);
+    public boolean doesApply(DataContext context) {
+        return itemCondition.isEmpty() || ItemCondition.checkConditions(itemCondition, context);
     }
 
-    public void runActions(LivingEntity holder, SlotAccess slotAccess) {
-        if (!action.isEmpty()) Action.runList(action, DataContext.forEntity(holder));
-        if (!itemAction.isEmpty()) ItemAction.runList(itemAction, holder.level(), slotAccess);
+    public void runActions(DataContext context) {
+        if (!action.isEmpty()) Action.runList(action, context);
+        if (!itemAction.isEmpty()) ItemAction.runList(itemAction, context);
     }
 
     @Override

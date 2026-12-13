@@ -8,6 +8,7 @@ import it.unimi.dsi.fastutil.ints.IntSets;
 import net.alkanphel.kryptonite.mixin.common.SlotRangesAccessor;
 import net.alkanphel.kryptonite.power.compat.curios.KryptoniteCuriosCompat;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemCondition;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -17,6 +18,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.SlotRange;
 import net.minecraft.world.inventory.SlotRanges;
 import net.minecraft.world.item.ItemStack;
+import net.threetag.palladium.logic.context.DataContext;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -50,7 +52,7 @@ public class InventoryUtil {
         }
     }
 
-    public static int checkInventory(Entity entity, IntCollection slots, List<ItemCondition> itemConditions, ProcessMode processMode) {
+    public static int checkInventory(Entity entity, IntCollection slots, List<ItemCondition> itemConditions, ProcessMode processMode, DataContext context) {
         IntSet preppedSlots = prepSlots(slots, entity);
         OptionalInt slotToSkip = getSelectedHotBarSlot(entity);
         int matches = 0;
@@ -66,7 +68,7 @@ public class InventoryUtil {
             ItemStack stack = slotAccess.get();
             if (stack.isEmpty()) continue;
 
-            if (ItemCondition.checkConditions(itemConditions, entity.level(), stack)) {
+            if (ItemCondition.checkConditions(itemConditions, KryptoniteDataContext.withItem(context, entity.level(), stack))) {
                 matches += processMode.applyAsInt(stack);
             }
         }
@@ -74,7 +76,7 @@ public class InventoryUtil {
         return matches;
     }
 
-    public static int checkCuriosInventory(LivingEntity entity, List<String> curiosSlots, List<ItemCondition> itemConditions, ProcessMode processMode) {
+    public static int checkCuriosInventory(LivingEntity entity, List<String> curiosSlots, List<ItemCondition> itemConditions, ProcessMode processMode, DataContext context) {
         List<String> slotsToCheck = curiosSlots.isEmpty()
                 ? KryptoniteCuriosCompat.INSTANCE.getSlots(entity.level())
                 : curiosSlots;
@@ -85,7 +87,7 @@ public class InventoryUtil {
             for (ItemStack stack : KryptoniteCuriosCompat.INSTANCE.getFromSlot(entity, slot)) {
                 if (stack.isEmpty()) continue;
 
-                if (ItemCondition.checkConditions(itemConditions, entity.level(), stack)) {
+                if (ItemCondition.checkConditions(itemConditions, KryptoniteDataContext.withItem(context, entity.level(), stack))) {
                     matches += processMode.applyAsInt(stack);
                 }
             }

@@ -12,6 +12,7 @@ import net.alkanphel.kryptonite.power.KryptoniteAbilitySerializers;
 import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.compat.curios.KryptoniteCuriosCompat;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemCondition;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.alkanphel.kryptonite.util.KryptoniteCodecs;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.entity.SlotAccess;
@@ -20,6 +21,7 @@ import net.minecraft.world.inventory.SlotRange;
 import net.minecraft.world.inventory.SlotRanges;
 import net.minecraft.world.item.ItemStack;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 import net.threetag.palladium.power.ability.*;
 import net.threetag.palladium.power.energybar.EnergyBarUsage;
 
@@ -73,7 +75,7 @@ public class KeepInventoryAbility extends Ability {
         this.slots.trim();
     }
 
-    public void preventItemsFromDropping(Player player) {
+    public void preventItemsFromDropping(Player player, DataContext context) {
         ObjectOpenHashSet<Integer> slots = slotRanges
                 .map(slotRanges -> this.slots)
                 .orElse(DEFAULT_SLOTS);
@@ -84,13 +86,13 @@ public class KeepInventoryAbility extends Ability {
 
             ItemStack stack = slotAccess.get();
 
-            if (!stack.isEmpty() && ItemCondition.checkConditions(itemCondition, player.level(), stack)) {
+            if (!stack.isEmpty() && ItemCondition.checkConditions(itemCondition, KryptoniteDataContext.withItem(context, player.level(), stack))) {
                 cachedStacks.put(slot, stack);
                 slotAccess.set(ItemStack.EMPTY);
             }
         }
 
-        preventCuriosFromDropping(player);
+        preventCuriosFromDropping(player, context);
         this.cachedStacks.trim();
     }
 
@@ -115,9 +117,9 @@ public class KeepInventoryAbility extends Ability {
         this.cachedStacks.trim();
     }
 
-    private void preventCuriosFromDropping(Player player) {
+    private void preventCuriosFromDropping(Player player, DataContext context) {
         List<String> slots = curiosSlots.orElseGet(() -> KryptoniteCuriosCompat.INSTANCE.getSlots(player.level()));
-        KryptoniteCuriosCompat.INSTANCE.preventDropping(player, slots, stack -> ItemCondition.checkConditions(itemCondition, player.level(), stack));
+        KryptoniteCuriosCompat.INSTANCE.preventDropping(player, slots, stack -> ItemCondition.checkConditions(itemCondition, KryptoniteDataContext.withItem(context, player.level(), stack)));
     }
 
     @Override

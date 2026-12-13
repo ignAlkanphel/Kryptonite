@@ -11,6 +11,7 @@ import net.alkanphel.kryptonite.power.logic.action.item.DamageItemAction;
 import net.alkanphel.kryptonite.power.logic.action.item.internal.ItemAction;
 import net.alkanphel.kryptonite.power.logic.condition.item.ItemItemCondition;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemCondition;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.alkanphel.kryptonite.util.apoli.InventoryUtil;
 import net.alkanphel.kryptonite.util.apoli.ability.Prioritized;
 import net.alkanphel.kryptonite.util.apoli.ability.PriorityPhase;
@@ -92,12 +93,12 @@ public class ItemOnItemAbility extends Ability implements Prioritized {
         return priority;
     }
 
-    public boolean doesApply(Player player, ItemStack usingStack, ItemStack onStack, ClickAction clickAction, StackClickPhase clickPhase, PriorityPhase priorityPhase) {
+    public boolean doesApply(DataContext usingContext, DataContext onContext, ClickAction clickAction, StackClickPhase clickPhase, PriorityPhase priorityPhase) {
         return clickTypes.contains(ClickType.of(clickAction))
                 && clickPhases.contains(clickPhase)
                 && priorityPhase.test(this.getPriority())
-                && ItemCondition.checkConditions(usingItemConditions, player.level(), usingStack)
-                && ItemCondition.checkConditions(onItemConditions, player.level(), onStack);
+                && ItemCondition.checkConditions(usingItemConditions, usingContext)
+                && ItemCondition.checkConditions(onItemConditions, onContext);
     }
 
     public void runActions(Player player, SlotAccess usingSlotAccess, SlotAccess onSlotAccess, Slot slot) {
@@ -111,10 +112,10 @@ public class ItemOnItemAbility extends Ability implements Prioritized {
                 ? InventoryUtil.createSlotAccess(onSlotAccess.get().split(resultFromOnStack))
                 : onSlotAccess;
 
-        if (!resultItemActions.isEmpty()) ItemAction.runList(resultItemActions, level, resultSlotAccess);
+        if (!resultItemActions.isEmpty()) ItemAction.runList(resultItemActions, KryptoniteDataContext.withSlotAccess(KryptoniteDataContext.forItem(player, level, resultSlotAccess.get()), resultSlotAccess));
 
-        if (!usingItemActions.isEmpty()) ItemAction.runList(usingItemActions, level, usingSlotAccess);
-        if (!onItemActions.isEmpty()) ItemAction.runList(onItemActions, level, onSlotAccess);
+        if (!usingItemActions.isEmpty()) ItemAction.runList(usingItemActions, KryptoniteDataContext.withSlotAccess(KryptoniteDataContext.forItem(player, level, usingSlotAccess.get()), usingSlotAccess));
+        if (!onItemActions.isEmpty()) ItemAction.runList(onItemActions, KryptoniteDataContext.withSlotAccess(KryptoniteDataContext.forItem(player, level, onSlotAccess.get()), onSlotAccess));
 
         if (insertResult && !resultSlotAccess.get().isEmpty()) {
             if (slot.hasItem()) {
@@ -128,7 +129,10 @@ public class ItemOnItemAbility extends Ability implements Prioritized {
     }
 
     public static boolean runActions(Player player, PriorityPhase priorityPhase, StackClickPhase clickPhase, ClickAction clickAction, Slot slot, SlotAccess slotSlotAccess, SlotAccess cursorSlotAccess) {
-        List<ItemOnItemAbility> abilities = Prioritized.collect(player, ItemOnItemAbility.class, a -> a.doesApply(player, cursorSlotAccess.get(), slotSlotAccess.get(), clickAction, clickPhase, priorityPhase));
+        DataContext usingContext = KryptoniteDataContext.withSlotAccess(KryptoniteDataContext.forItem(player, player.level(), cursorSlotAccess.get()), cursorSlotAccess);
+        DataContext onContext = KryptoniteDataContext.withSlotAccess(KryptoniteDataContext.forItem(player, player.level(), slotSlotAccess.get()), slotSlotAccess);
+
+        List<ItemOnItemAbility> abilities = Prioritized.collect(player, ItemOnItemAbility.class, ability -> ability.doesApply(usingContext, onContext, clickAction, clickPhase, priorityPhase));
         if (abilities.isEmpty()) return false;
 
         if (!player.level().isClientSide()) {

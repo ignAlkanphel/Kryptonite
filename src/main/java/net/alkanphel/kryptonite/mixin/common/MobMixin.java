@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.Level;
+import net.threetag.palladium.logic.context.DataContext;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -36,14 +37,16 @@ public abstract class MobMixin extends LivingEntity {
 
         EntityReference<Entity> throwerReference = ((ItemEntityAccessor) itemEntity).kryptonite$getThrowerUuid();
 
-        Entity thrower = null;
-        if (throwerReference != null) thrower = MiscUtil.getEntityByUuid(throwerReference.getUUID(), this.level().getServer());
+        Entity throwerEntity = null;
+        if (throwerReference != null) throwerEntity = MiscUtil.getEntityByUuid(throwerReference.getUUID(), this.level().getServer());
 
-        List<ActionOnItemPickupAbility> abilities = ActionOnItemPickupAbility.runItemActions(thrower, slotAccess, this);
+        List<ActionOnItemPickupAbility> abilities = ActionOnItemPickupAbility.runItemActions(throwerEntity, slotAccess, this);
         itemEntity.setItem(slotAccess.get());
 
         original.call(mobEntity, level, itemEntity);
-        ActionOnItemPickupAbility.runActions(abilities, thrower, this);
+
+        DataContext targetContext = DataContext.forAffected(this, throwerEntity, null);
+        ActionOnItemPickupAbility.runActions(abilities, targetContext);
     }
 
 }

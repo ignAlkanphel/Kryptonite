@@ -7,6 +7,7 @@ import net.alkanphel.kryptonite.power.KryptoniteAbilitySerializers;
 import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.action.item.internal.ItemAction;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemCondition;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.alkanphel.kryptonite.util.apoli.ability.Prioritized;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
@@ -16,7 +17,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.SlotAccess;
-import net.minecraft.world.item.ItemStack;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.logic.action.Action;
 import net.threetag.palladium.logic.action.RunCommandAction;
@@ -65,33 +65,36 @@ public class ActionOnItemPickupAbility extends Ability implements Prioritized {
         return this.priority;
     }
 
-    public boolean doesApply(ItemStack stack, Entity thrower, Entity holder) {
-        if (!itemConditions.isEmpty() && !ItemCondition.checkConditions(itemConditions, holder.level(), stack)) {
+    public boolean doesApply(DataContext itemContext, DataContext targetContext) {
+        if (!itemConditions.isEmpty() && !ItemCondition.checkConditions(itemConditions, itemContext)) {
             return false;
         }
 
-        return entityConditions.test(DataContext.forAffected(holder, thrower, null));
+        return entityConditions.test(targetContext);
     }
 
-    public void runActions(Entity thrower, Entity holder) {
-        if (!action.isEmpty()) Action.runList(action, DataContext.forAffected(holder, thrower, null));
+    public void runActions(DataContext targetContext) {
+        if (!action.isEmpty()) Action.runList(action, targetContext);
     }
 
-    public void runItemActions(Entity holder, SlotAccess slotAccess) {
-        if (!itemActions.isEmpty()) ItemAction.runList(itemActions, holder.level(), slotAccess);
+    public void runItemActions(DataContext itemContext) {
+        if (!itemActions.isEmpty()) ItemAction.runList(itemActions, itemContext);
     }
 
-    public static void runActions(List<ActionOnItemPickupAbility> abilities, Entity throwerEntity, Entity holderEntity) {
-        abilities.forEach(ability -> ability.runActions(throwerEntity, holderEntity));
+    public static void runActions(List<ActionOnItemPickupAbility> abilities, DataContext targetContext) {
+        abilities.forEach(ability -> ability.runActions(targetContext));
     }
 
     public static List<ActionOnItemPickupAbility> runItemActions(Entity throwerEntity, SlotAccess slotAccess, Entity holderEntity) {
         if (!(holderEntity instanceof LivingEntity livingEntity)) return List.of();
 
-        List<ActionOnItemPickupAbility> abilities = Prioritized.collect(livingEntity, ActionOnItemPickupAbility.class,
-                ability -> ability.doesApply(slotAccess.get(), throwerEntity, holderEntity));
+        DataContext itemContext = KryptoniteDataContext.withSlotAccess(KryptoniteDataContext.forItem(holderEntity, holderEntity.level(), slotAccess.get()), slotAccess);
+        DataContext targetContext = DataContext.forAffected(holderEntity, throwerEntity, null);
 
-        abilities.forEach(ability -> ability.runItemActions(holderEntity, slotAccess));
+        List<ActionOnItemPickupAbility> abilities = Prioritized.collect(livingEntity, ActionOnItemPickupAbility.class,
+                ability -> ability.doesApply(itemContext, targetContext));
+
+        abilities.forEach(ability -> ability.runItemActions(itemContext));
         return abilities;
     }
 

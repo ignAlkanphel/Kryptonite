@@ -6,6 +6,7 @@ import net.alkanphel.kryptonite.power.KryptoniteActionSerializers;
 import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.action.item.ConsumeItemAction;
 import net.alkanphel.kryptonite.power.logic.action.item.internal.ItemAction;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
@@ -42,7 +43,8 @@ public class EquipmentAction extends Action {
 
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             if (equipmentSlot.test(slot)) {
-                result |= ItemAction.runList(itemAction, context.getLevel(), SlotAccess.forEquipmentSlot(livingEntity, slot));
+                DataContext itemContext = KryptoniteDataContext.withSlotAccess(context, SlotAccess.forEquipmentSlot(livingEntity, slot));
+                result |= ItemAction.runList(itemAction, itemContext);
             }
         }
 

@@ -69,10 +69,10 @@ public class InventoryCondition implements Condition {
 
         int matches = 0;
 
-        matches += InventoryUtil.checkInventory(entity, slots, itemCondition, processMode);
+        matches += InventoryUtil.checkInventory(entity, slots, itemCondition, processMode, context);
 
         if (curiosSlots.isPresent()) {
-            matches += InventoryUtil.checkCuriosInventory(entity, curiosSlots.get(), itemCondition, processMode);
+            matches += InventoryUtil.checkCuriosInventory(entity, curiosSlots.get(), itemCondition, processMode, context);
         }
 
         return comparator.compare(matches, compareTo.get(context));

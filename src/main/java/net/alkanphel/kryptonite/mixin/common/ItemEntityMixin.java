@@ -14,6 +14,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.threetag.palladium.logic.context.DataContext;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -43,13 +44,17 @@ public abstract class ItemEntityMixin extends Entity {
 
         else if (InventoryUtil.hasSpaceInInventory(playerInventory, itemStack)) {
             SlotAccess slotAccess = InventoryUtil.createSlotAccess(itemStack);
-            Entity thrower = EntityReference.getEntity(this.thrower, this.level());
+            Entity throwerEntity = EntityReference.getEntity(this.thrower, this.level());
 
-            List<ActionOnItemPickupAbility> abilities = ActionOnItemPickupAbility.runItemActions(thrower, slotAccess, player);
+            List<ActionOnItemPickupAbility> abilities = ActionOnItemPickupAbility.runItemActions(throwerEntity, slotAccess, player);
             this.setItem(slotAccess.get());
 
             boolean result = original.call(playerInventory, this.getItem());
-            if (result) ActionOnItemPickupAbility.runActions(abilities, thrower, player);
+
+            if (result) {
+                DataContext targetContext = DataContext.forAffected(player, throwerEntity, null);
+                ActionOnItemPickupAbility.runActions(abilities, targetContext);
+            }
 
             return result;
         }

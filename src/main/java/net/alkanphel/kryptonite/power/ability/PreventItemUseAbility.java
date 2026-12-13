@@ -6,9 +6,8 @@ import net.alkanphel.kryptonite.power.KryptoniteAbilitySerializers;
 import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemCondition;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.item.ItemStack;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 import net.threetag.palladium.power.ability.Ability;
 import net.threetag.palladium.power.ability.AbilityProperties;
 import net.threetag.palladium.power.ability.AbilitySerializer;
@@ -31,8 +30,8 @@ public class PreventItemUseAbility extends Ability {
         this.itemCondition = itemCondition;
     }
 
-    public boolean doesPrevent(Entity holder, ItemStack stack) {
-        return itemCondition.isEmpty() || ItemCondition.checkConditions(itemCondition, holder.level(), stack);
+    public boolean doesPrevent(DataContext context) {
+        return itemCondition.isEmpty() || ItemCondition.checkConditions(itemCondition, context);
     }
 
     @Override

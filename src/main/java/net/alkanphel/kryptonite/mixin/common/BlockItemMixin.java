@@ -10,6 +10,7 @@ import net.alkanphel.kryptonite.power.KryptoniteAbilitySerializers;
 import net.alkanphel.kryptonite.power.ability.ActionOnBlockPlaceAbility;
 import net.alkanphel.kryptonite.power.ability.PreventBlockPlaceAbility;
 import net.alkanphel.kryptonite.power.ability.PreventItemUseAbility;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.alkanphel.kryptonite.util.apoli.ability.Prioritized;
 import net.alkanphel.kryptonite.util.apoli.ability.PriorityPhase;
 import net.minecraft.core.BlockPos;
@@ -40,9 +41,10 @@ public class BlockItemMixin {
     @WrapOperation(method = "useOn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/Item;use(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;"))
     private InteractionResult kryptonite$preventItemUseBlockItem(BlockItem instance, Level level, Player player, InteractionHand hand, Operation<InteractionResult> original, @Local(argsOnly = true, name = "context") UseOnContext context) {
         ItemStack stack = context.getItemInHand();
+        DataContext dataContext = KryptoniteDataContext.forItem(player, level, stack);
 
         for (AbilityInstance<PreventItemUseAbility> ability : AbilityUtil.getEnabledInstances(player, KryptoniteAbilitySerializers.PREVENT_ITEM_USE.get())) {
-            if (ability.getAbility().doesPrevent(player, stack)) {
+            if (ability.getAbility().doesPrevent(dataContext)) {
                 return InteractionResult.FAIL;
             }
         }

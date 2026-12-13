@@ -22,6 +22,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.threetag.palladium.logic.context.DataContext;
 import net.threetag.palladium.power.ability.AbilityInstance;
 import net.threetag.palladium.power.ability.AbilityUtil;
 import org.spongepowered.asm.mixin.Mixin;
@@ -48,7 +49,7 @@ public abstract class PlayerMixin extends LivingEntity {
     private void kryptonite$preventKeptItemsFromDropping(CallbackInfo ci) {
         Player player = (Player) (Object) this;
         for (AbilityInstance<KeepInventoryAbility> instance : AbilityUtil.getEnabledInstances(player, KryptoniteAbilitySerializers.KEEP_INVENTORY.get())) {
-            instance.getAbility().preventItemsFromDropping(player);
+            instance.getAbility().preventItemsFromDropping(player, DataContext.forAbility(player, instance));
         }
     }
 

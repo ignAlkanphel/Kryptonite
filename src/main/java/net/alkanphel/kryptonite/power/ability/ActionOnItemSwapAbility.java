@@ -14,9 +14,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.SlotAccess;
-import net.minecraft.world.item.ItemStack;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.documentation.SettingType;
 import net.threetag.palladium.logic.action.Action;
@@ -61,9 +58,9 @@ public class ActionOnItemSwapAbility extends Ability {
         this.trigger = trigger;
     }
 
-    public boolean doesApply(LivingEntity holder, ItemStack mainStack, ItemStack offStack) {
-        boolean mainMatches = mainItemCondition.isEmpty() || ItemCondition.checkConditions(mainItemCondition, holder.level(), mainStack);
-        boolean offMatches = offItemCondition.isEmpty() || ItemCondition.checkConditions(offItemCondition, holder.level(), offStack);
+    public boolean doesApply(DataContext mainContext, DataContext offContext) {
+        boolean mainMatches = mainItemCondition.isEmpty() || ItemCondition.checkConditions(mainItemCondition, mainContext);
+        boolean offMatches = offItemCondition.isEmpty() || ItemCondition.checkConditions(offItemCondition, offContext);
 
         return switch (trigger) {
             case MAIN -> mainMatches;
@@ -72,10 +69,10 @@ public class ActionOnItemSwapAbility extends Ability {
         };
     }
 
-    public void runActions(LivingEntity holder, SlotAccess mainReference, SlotAccess offReference) {
-        if (!action.isEmpty()) Action.runList(action, DataContext.forEntity(holder));
-        if (!mainItemAction.isEmpty()) ItemAction.runList(mainItemAction, holder.level(), mainReference);
-        if (!offItemAction.isEmpty()) ItemAction.runList(offItemAction, holder.level(), offReference);
+    public void runActions(DataContext mainContext, DataContext offContext) {
+        if (!action.isEmpty()) Action.runList(action, mainContext);
+        if (!mainItemAction.isEmpty()) ItemAction.runList(mainItemAction, mainContext);
+        if (!offItemAction.isEmpty()) ItemAction.runList(offItemAction, offContext);
     }
 
     @Override
