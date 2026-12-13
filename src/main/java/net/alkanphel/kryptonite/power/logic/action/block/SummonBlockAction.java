@@ -5,8 +5,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockAction;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockActionSerializer;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockActionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.BlockActionContext;
 import net.alkanphel.kryptonite.util.apoli.MiscUtil;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.RegistryCodecs;
@@ -14,6 +14,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -45,11 +46,14 @@ public class SummonBlockAction extends BlockAction {
     }
 
     @Override
-    public boolean execute(BlockActionContext context) {
-        var level = context.level();
+    protected boolean execute(DataContext context) {
+        if (!(context.getLevel() instanceof ServerLevel level)) return false;
+
+        BlockPos pos = context.getBlockPos();
+        if (pos == null) return false;
 
         for (var holder : entityType) {
-            MiscUtil.getEntityWithPassengers(level, holder.value(), tag, context.pos().getBottomCenter(), Optional.empty(), Optional.empty()).ifPresent(entity -> {
+            MiscUtil.getEntityWithPassengers(level, holder.value(), tag, pos.getBottomCenter(), Optional.empty(), Optional.empty()).ifPresent(entity -> {
                 level.addFreshEntityWithPassengers(entity);
                 if (!entityActions.isEmpty()) Action.runList(entityActions, DataContext.forEntity(entity));
             });

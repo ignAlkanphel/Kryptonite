@@ -5,11 +5,13 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockAction;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockActionSerializer;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockActionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.BlockActionContext;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 
 public class ReplaceBlockAction extends BlockAction {
 
@@ -24,8 +26,13 @@ public class ReplaceBlockAction extends BlockAction {
     }
 
     @Override
-    public boolean execute(BlockActionContext context) {
-        context.level().setBlockAndUpdate(context.pos(), blockState);
+    protected boolean execute(DataContext context) {
+        if (!(context.getLevel() instanceof ServerLevel level)) return false;
+
+        BlockPos pos = context.getBlockPos();
+        if (pos == null) return false;
+
+        level.setBlockAndUpdate(pos, blockState);
         return true;
     }
 

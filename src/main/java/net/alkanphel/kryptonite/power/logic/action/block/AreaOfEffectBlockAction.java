@@ -7,10 +7,11 @@ import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockAction;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockActionSerializer;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockActionSerializers;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
-import net.alkanphel.kryptonite.power.logic.context.BlockActionContext;
 import net.alkanphel.kryptonite.util.apoli.Shape;
 import net.minecraft.core.HolderLookup;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
+import net.threetag.palladium.logic.context.DataContextKeys;
 import net.threetag.palladium.logic.value.StaticValue;
 import net.threetag.palladium.logic.value.Value;
 
@@ -38,13 +39,14 @@ public class AreaOfEffectBlockAction extends BlockAction {
     }
 
     @Override
-    public boolean execute(BlockActionContext context) {
-        var level = context.level();
+    protected boolean execute(DataContext context) {
+        var level = context.getLevel();
+        var pos = context.getBlockPos();
 
-        shape.getBlockPositions(context.pos(), radius.getAsInt(null))
+        shape.getBlockPositions(pos, radius.getAsInt(context))
                 .stream()
-                .filter(pos -> BlockCondition.checkConditions(blockCondition, level, pos))
-                .forEach(pos -> BlockAction.runList(blockAction, level, pos, context.direction()));
+                .filter(blockPos -> BlockCondition.checkConditions(blockCondition, level, blockPos))
+                .forEach(blockPos -> BlockAction.runList(blockAction, context.copy().with(DataContextKeys.BLOCK_POS, blockPos)));
 
         return true;
     }

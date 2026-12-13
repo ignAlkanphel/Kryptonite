@@ -5,7 +5,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockAction;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockActionSerializer;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockActionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.BlockActionContext;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
@@ -17,6 +16,7 @@ import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec2;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 import net.threetag.palladium.util.ParsedCommands;
 
 import java.util.Collections;
@@ -36,10 +36,12 @@ public class CommandBlockAction extends BlockAction implements CommandSource {
     }
 
     @Override
-    public boolean execute(BlockActionContext context) {
-        if (!(context.level() instanceof ServerLevel serverLevel)) return false;
+    protected boolean execute(DataContext context) {
+        if (!(context.getLevel() instanceof ServerLevel serverLevel)) return false;
 
-        BlockPos pos = context.pos();
+        BlockPos pos = context.getBlockPos();
+        if (pos == null) return false;
+
         BlockState blockState = serverLevel.getBlockState(pos);
         String translationKey = blockState.getBlock().getDescriptionId();
 

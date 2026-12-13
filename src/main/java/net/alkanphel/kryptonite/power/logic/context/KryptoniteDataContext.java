@@ -1,5 +1,7 @@
 package net.alkanphel.kryptonite.power.logic.context;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.SlotAccess;
@@ -10,8 +12,24 @@ import net.threetag.palladium.logic.context.DataContext;
 import net.threetag.palladium.logic.context.DataContextKeys;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Optional;
+
 public class KryptoniteDataContext {
     private KryptoniteDataContext() {}
+
+    // ------------------------------------------------------------------------------------------------------------------------
+
+    public static DataContext forBlock(Level level, BlockPos pos, Optional<Direction> direction) {
+        return DataContext.create()
+                .with(DataContextKeys.LEVEL, level)
+                .with(DataContextKeys.BLOCK_POS, pos)
+                .with(KryptoniteDataContextKeys.DIRECTION, direction);
+    }
+
+    public static DataContext withBlockPos(DataContext context, BlockPos pos) {
+        return context.copy()
+                .with(DataContextKeys.BLOCK_POS, pos);
+    }
 
     // ------------------------------------------------------------------------------------------------------------------------
 

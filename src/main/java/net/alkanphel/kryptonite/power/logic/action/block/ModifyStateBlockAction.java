@@ -7,9 +7,9 @@ import net.alkanphel.kryptonite.Kryptonite;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockAction;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockActionSerializer;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockActionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.BlockActionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -19,6 +19,8 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.documentation.SettingType;
+import net.threetag.palladium.logic.context.DataContext;
+import net.threetag.palladium.logic.value.holder.BooleanValueHolder;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
@@ -33,7 +35,7 @@ public class ModifyStateBlockAction extends BlockAction {
             Codec.INT.optionalFieldOf("change").forGetter(a -> a.change),
             Codec.BOOL.optionalFieldOf("value").forGetter(a -> a.boolValue),
             Codec.STRING.optionalFieldOf("enum").forGetter(a -> a.enumValue),
-            Codec.BOOL.optionalFieldOf("cycle", false).forGetter(a -> a.cycle)
+            BooleanValueHolder.CODEC.optionalFieldOf("cycle", BooleanValueHolder.FALSE).forGetter(a -> a.cycle)
     ).apply(instance, ModifyStateBlockAction::new));
 
     private final String property;
@@ -41,9 +43,9 @@ public class ModifyStateBlockAction extends BlockAction {
     private final Optional<Integer> change;
     private final Optional<Boolean> boolValue;
     private final Optional<String> enumValue;
-    private final boolean cycle;
+    private final BooleanValueHolder cycle;
 
-    public ModifyStateBlockAction(String property, ResourceOperation operation, Optional<Integer> change, Optional<Boolean> boolValue, Optional<String> enumValue, boolean cycle) {
+    public ModifyStateBlockAction(String property, ResourceOperation operation, Optional<Integer> change, Optional<Boolean> boolValue, Optional<String> enumValue, BooleanValueHolder cycle) {
         this.property = property;
         this.operation = operation;
         this.change = change;
@@ -53,9 +55,11 @@ public class ModifyStateBlockAction extends BlockAction {
     }
 
     @Override
-    public boolean execute(BlockActionContext context) {
-        Level level = context.level();
-        BlockPos pos = context.pos();
+    protected boolean execute(DataContext context) {
+        if (!(context.getLevel() instanceof ServerLevel level)) return false;
+
+        BlockPos pos = context.getBlockPos();
+        if (pos == null) return false;
 
         BlockState blockState = level.getBlockState(pos);
         Property<?> blockProperty = blockState.getProperties()
@@ -66,7 +70,7 @@ public class ModifyStateBlockAction extends BlockAction {
 
         if (blockProperty == null) return false;
 
-        if (cycle) {
+        if (cycle.get(context)) {
             level.setBlockAndUpdate(pos, blockState.cycle(blockProperty));
             return true;
         }
@@ -122,9 +126,9 @@ public class ModifyStateBlockAction extends BlockAction {
                     .addOptional("change", TYPE_INT, "If specified, the value to add, remove or set to/from the specified property if the specified property is an integer.")
                     .addOptional("value", TYPE_BOOLEAN, "If specified, the boolean to use as the new value for the specified property if the specified property is a boolean.")
                     .addOptional("enum", TYPE_STRING, "If specified, the string to use as the new value for the specified property if the specified property is a string.")
-                    .addOptional("cycle", TYPE_BOOLEAN, "If true, changes the property to the next state in the cycle, ignoring all other optional fields. All property types can use this operation.", false)
-                    .addExampleObject(new ModifyStateBlockAction("waterlogged", ResourceOperation.SET, Optional.empty(), Optional.of(true), Optional.empty(), false))
-                    .addExampleObject(new ModifyStateBlockAction("facing", ResourceOperation.ADD, Optional.empty(), Optional.empty(), Optional.empty(), true));
+                    .addOptional("cycle", TYPE_BOOLEAN_VALUE, "If true, changes the property to the next state in the cycle, ignoring all other optional fields. All property types can use this operation.", false)
+                    .addExampleObject(new ModifyStateBlockAction("waterlogged", ResourceOperation.SET, Optional.empty(), Optional.of(true), Optional.empty(), BooleanValueHolder.FALSE))
+                    .addExampleObject(new ModifyStateBlockAction("facing", ResourceOperation.ADD, Optional.empty(), Optional.empty(), Optional.empty(), BooleanValueHolder.TRUE));
         }
     }
 

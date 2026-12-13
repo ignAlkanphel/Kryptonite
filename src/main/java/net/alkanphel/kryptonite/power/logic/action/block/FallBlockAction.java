@@ -4,26 +4,31 @@ import com.mojang.serialization.MapCodec;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockAction;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockActionSerializer;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockActionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.BlockActionContext;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 
 public class FallBlockAction extends BlockAction {
 
     public static final MapCodec<FallBlockAction> CODEC = MapCodec.unit(FallBlockAction::new);
 
     @Override
-    public boolean execute(BlockActionContext context) {
-        ServerLevel level = context.level();
-        BlockState state = level.getBlockState(context.pos());
+    protected boolean execute(DataContext context) {
+        if (!(context.getLevel() instanceof ServerLevel level)) return false;
+
+        BlockPos pos = context.getBlockPos();
+        if (pos == null) return false;
+
+        BlockState state = level.getBlockState(pos);
         if (state.isAir()) return false;
 
-        FallingBlockEntity.fall(level, context.pos(), state);
-        level.setBlockAndUpdate(context.pos(), Blocks.AIR.defaultBlockState());
+        FallingBlockEntity.fall(level, pos, state);
+        level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
         return true;
     }
 

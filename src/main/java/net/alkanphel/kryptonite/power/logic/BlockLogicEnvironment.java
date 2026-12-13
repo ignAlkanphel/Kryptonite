@@ -4,6 +4,8 @@ import net.alkanphel.kryptonite.power.logic.context.BlockConditionContext;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.threetag.palladium.addonpack.log.AddonPackLog;
+import net.threetag.palladium.logic.context.DataContext;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -16,8 +18,27 @@ public enum BlockLogicEnvironment {
 
     private static final Set<Identifier> WARNED = ConcurrentHashMap.newKeySet();
 
+    @Deprecated(forRemoval = true)
     public boolean matches(BlockConditionContext context) {
         return matches(context.level());
+    }
+
+    public boolean matches(DataContext context) {
+        if (this == BOTH) {
+            return true;
+        }
+
+        Level level = getLevel(context);
+
+        if (level == null) {
+            return true;
+        }
+
+        return switch (this) {
+            case BOTH -> true;
+            case SERVER -> !level.isClientSide();
+            case CLIENT -> level.isClientSide();
+        };
     }
 
     public boolean matches(Level level) {
@@ -40,6 +61,18 @@ public enum BlockLogicEnvironment {
         };
 
         AddonPackLog.warning(message, typeId);
+    }
+
+    @Nullable
+    private static Level getLevel(DataContext context) {
+        var level = context.getLevel();
+
+        if (level != null) {
+            return level;
+        }
+
+        var entity = context.getEntity();
+        return entity != null ? entity.level() : null;
     }
 
 }

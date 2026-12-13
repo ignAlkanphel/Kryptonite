@@ -6,10 +6,11 @@ import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockAction;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockActionSerializer;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockActionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.BlockActionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
+import net.threetag.palladium.logic.context.DataContextKeys;
 import net.threetag.palladium.logic.value.holder.IntValueHolder;
 
 import java.util.List;
@@ -34,9 +35,12 @@ public class OffsetBlockAction extends BlockAction {
     }
 
     @Override
-    public boolean execute(BlockActionContext context) {
-        BlockPos offsetPos = context.pos().offset(x.get(null), y.get(null), z.get(null));
-        BlockAction.runList(blockActions, context.level(), offsetPos, context.direction());
+    protected boolean execute(DataContext context) {
+        BlockPos pos = context.getBlockPos();
+        if (pos == null) return false;
+
+        BlockPos offsetPos = pos.offset(x.get(context), y.get(context), z.get(context));
+        BlockAction.runList(blockActions, context.copy().with(DataContextKeys.BLOCK_POS, offsetPos));
         return true;
     }
 

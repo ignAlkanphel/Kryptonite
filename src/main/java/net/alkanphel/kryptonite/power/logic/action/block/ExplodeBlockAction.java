@@ -7,15 +7,16 @@ import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockAction;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockActionSerializer;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockActionSerializers;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
-import net.alkanphel.kryptonite.power.logic.context.BlockActionContext;
 import net.alkanphel.kryptonite.power.logic.context.BlockConditionContext;
 import net.alkanphel.kryptonite.util.apoli.MiscUtil;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.Level;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.gamerule.PalladiumGameRules;
+import net.threetag.palladium.logic.context.DataContext;
 import net.threetag.palladium.logic.value.StaticValue;
 import net.threetag.palladium.logic.value.Value;
 import net.threetag.palladium.logic.value.holder.BooleanValueHolder;
@@ -49,9 +50,8 @@ public class ExplodeBlockAction extends BlockAction {
     }
 
     @Override
-    public boolean execute(BlockActionContext context) {
-        ServerLevel level = context.level();
-        if (level.isClientSide()) return false;
+    protected boolean execute(DataContext context) {
+        if (!(context.getLevel() instanceof ServerLevel level)) return false;
 
         boolean griefing = PalladiumGameRules.allowsPowerGriefing(level);
 
@@ -66,13 +66,16 @@ public class ExplodeBlockAction extends BlockAction {
             behaviorCondition = Util.anyOf(destructible.negate(), behaviorCondition);
         }
 
+        BlockPos pos = context.getBlockPos();
+        if (pos == null) return false;
+
         MiscUtil.createExplosion(
                 level,
-                context.pos().getCenter(),
-                Math.max(0, power.getAsFloat(null)),
-                griefing && createFire.get(null),
+                pos.getCenter(),
+                Math.max(0, power.getAsFloat(context)),
+                griefing && createFire.get(context),
                 griefing ? destructionType : Level.ExplosionInteraction.NONE,
-                MiscUtil.createExplosionDamageCalculator(behaviorCondition, Math.max(0, indestructibleResistance.getAsFloat(null)))
+                MiscUtil.createExplosionDamageCalculator(behaviorCondition, Math.max(0, indestructibleResistance.getAsFloat(context)))
         );
 
         return true;

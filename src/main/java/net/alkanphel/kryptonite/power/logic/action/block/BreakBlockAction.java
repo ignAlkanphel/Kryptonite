@@ -5,16 +5,16 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockAction;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockActionSerializer;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockActionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.BlockActionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 import net.threetag.palladium.logic.value.holder.BooleanValueHolder;
 
 public class BreakBlockAction extends BlockAction {
@@ -32,19 +32,20 @@ public class BreakBlockAction extends BlockAction {
     }
 
     @Override
-    public boolean execute(BlockActionContext context) {
-        Level level = context.level();
-        if (level.isClientSide()) return false;
+    protected boolean execute(DataContext context) {
+        if (!(context.getLevel() instanceof ServerLevel level)) return false;
 
-        BlockPos pos = context.pos();
+        BlockPos pos = context.getBlockPos();
+        if (pos == null) return false;
+
         BlockState state = level.getBlockState(pos);
         if (state.isAir()) return false;
 
-        if (this.particles.get(null)) {
-            return level.destroyBlock(pos, this.dropLoot.get(null));
+        if (this.particles.get(context)) {
+            return level.destroyBlock(pos, this.dropLoot.get(context));
         }
 
-        if (this.dropLoot.get(null)) {
+        if (this.dropLoot.get(context)) {
             BlockEntity blockEntity = state.hasBlockEntity() ? level.getBlockEntity(pos) : null;
             Block.dropResources(state, level, pos, blockEntity);
         }

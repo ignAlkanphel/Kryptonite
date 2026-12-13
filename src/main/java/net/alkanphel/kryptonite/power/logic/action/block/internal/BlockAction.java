@@ -2,14 +2,14 @@ package net.alkanphel.kryptonite.power.logic.action.block.internal;
 
 import com.mojang.serialization.Codec;
 import net.alkanphel.kryptonite.power.logic.BlockLogicEnvironment;
-import net.alkanphel.kryptonite.power.logic.context.BlockActionContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.alkanphel.kryptonite.registry.KryptoniteRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.Nullable;
+import net.threetag.palladium.logic.context.DataContext;
 
 import java.util.List;
 import java.util.Optional;
@@ -19,43 +19,53 @@ public abstract class BlockAction {
     public static final Codec<BlockAction> CODEC = KryptoniteRegistries.BLOCK_ACTION_SERIALIZER.byNameCodec().dispatch(BlockAction::getSerializer, BlockActionSerializer::codec);
     public static final Codec<List<BlockAction>> LIST_CODEC = ExtraCodecs.compactListCodec(CODEC);
 
-    public final boolean run(BlockActionContext context) {
-        return getEnvironment().matches(context.level()) && this.execute(context);
-    }
+    public final boolean run(DataContext context) {
+        if (context.getBlockPos() == null) return false;
 
-    protected abstract boolean execute(BlockActionContext context);
+        return this.getEnvironment().matches(context) && this.execute(context);
+    }
 
     public BlockLogicEnvironment getEnvironment() {
-        return getSerializer().getEnvironment();
+        return this.getSerializer().getEnvironment();
     }
 
-    public void run(Level level, BlockPos pos) {
-        this.run(level, pos, Optional.empty());
-    }
+    public static BlockLogicEnvironment getEnvironment(List<BlockAction> actions) {
+        BlockLogicEnvironment environment = null;
 
-    public void run(Level level, BlockPos pos, @Nullable Direction direction) {
-        this.run(level, pos, Optional.ofNullable(direction));
-    }
+        for (BlockAction action : actions) {
+            var actionEnvironment = action.getEnvironment();
 
-    public void run(Level level, BlockPos pos, Optional<Direction> direction) {
-        if (level instanceof ServerLevel serverLevel) {
-            this.run(new BlockActionContext(serverLevel, pos, direction));
-        }
-    }
-
-    public static boolean runList(List<BlockAction> actions, Level level, BlockPos pos, Optional<Direction> direction) {
-        boolean result = false;
-
-        if (level instanceof ServerLevel serverLevel) {
-            BlockActionContext context = new BlockActionContext(serverLevel, pos, direction);
-            for (BlockAction action : actions) {
-                result |= action.run(context);
+            if (environment == null) {
+                environment = actionEnvironment;
+            } else if (environment != actionEnvironment) {
+                return BlockLogicEnvironment.BOTH;
             }
         }
 
+        return environment != null ? environment : BlockLogicEnvironment.SERVER;
+    }
+
+    protected abstract boolean execute(DataContext context);
+
+    public abstract BlockActionSerializer<?> getSerializer();
+
+    public static boolean runList(List<BlockAction> actions, DataContext context) {
+        boolean result = false;
+        for (BlockAction action : actions) {
+            result |= action.run(context);
+        }
         return result;
     }
 
-    public abstract BlockActionSerializer<?> getSerializer();
+    // ------------------------------------------------------------------------------------------------------------------------
+    // Legacy
+
+    @Deprecated(forRemoval = true)
+    public static boolean runList(List<BlockAction> actions, Level level, BlockPos pos, Optional<Direction> direction) {
+        if (!(level instanceof ServerLevel)) return false;
+
+        DataContext context = KryptoniteDataContext.forBlock(level, pos, direction);
+        return runList(actions, context);
+    }
 
 }

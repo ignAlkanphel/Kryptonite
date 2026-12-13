@@ -4,7 +4,7 @@ import com.mojang.serialization.MapCodec;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockAction;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockActionSerializer;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockActionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.BlockActionContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContextKeys;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.state.BlockState;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 import net.threetag.palladium.logic.value.holder.BooleanValueHolder;
 
 import java.util.Optional;
@@ -29,15 +30,17 @@ public class BoneMealBlockAction extends BlockAction {
     }
 
     @Override
-    public boolean execute(BlockActionContext context) {
-        ServerLevel level = context.level();
-        BlockPos pos = context.pos();
+    protected boolean execute(DataContext context) {
+        if (!(context.getLevel() instanceof ServerLevel level)) return false;
 
-        Optional<Direction> directionOpt = context.direction();
+        BlockPos pos = context.getBlockPos();
+        if (pos == null) return false;
+
+        Optional<Direction> directionOpt = context.getOrDefault(KryptoniteDataContextKeys.DIRECTION, Optional.empty());
         ItemStack stack = ItemStack.EMPTY;
 
         if (BoneMealItem.applyBonemeal(stack, level, pos, null)) {
-            boneMealEvent(level, pos);
+            boneMealEvent(level, pos, context);
             return true;
         }
 
@@ -48,7 +51,7 @@ public class BoneMealBlockAction extends BlockAction {
             BlockPos offsetPos = pos.relative(direction);
 
             if (state.isFaceSturdy(level, pos, direction) && BoneMealItem.growWaterPlant(stack, level, offsetPos, direction)) {
-                boneMealEvent(level, offsetPos);
+                boneMealEvent(level, offsetPos, context);
                 return true;
             }
         }
@@ -56,8 +59,8 @@ public class BoneMealBlockAction extends BlockAction {
         return false;
     }
 
-    private void boneMealEvent(ServerLevel level, BlockPos pos) {
-        if (showEffects.get(null) && !level.isClientSide()) {
+    private void boneMealEvent(ServerLevel level, BlockPos pos, DataContext context) {
+        if (showEffects.get(context) && !level.isClientSide()) {
             level.levelEvent(LevelEvent.PARTICLES_AND_SOUND_PLANT_GROWTH, pos, 0);
         }
     }

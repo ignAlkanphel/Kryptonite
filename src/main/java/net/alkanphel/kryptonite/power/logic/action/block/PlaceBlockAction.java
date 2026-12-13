@@ -5,11 +5,17 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockAction;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockActionSerializer;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockActionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.BlockActionContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContextKeys;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
+
+import java.util.Optional;
 
 public class PlaceBlockAction extends BlockAction {
 
@@ -24,9 +30,16 @@ public class PlaceBlockAction extends BlockAction {
     }
 
     @Override
-    public boolean execute(BlockActionContext context) {
-        return context.direction().map(dir -> {
-            context.level().setBlockAndUpdate(context.pos().relative(dir), blockState);
+    protected boolean execute(DataContext context) {
+        if (!(context.getLevel() instanceof ServerLevel level)) return false;
+
+        Optional<Direction> direction = context.getOrDefault(KryptoniteDataContextKeys.DIRECTION, Optional.empty());
+
+        BlockPos pos = context.getBlockPos();
+        if (pos == null) return false;
+
+        return direction.map(dir -> {
+            level.setBlockAndUpdate(pos.relative(dir), blockState);
             return true;
         }).orElse(false);
     }

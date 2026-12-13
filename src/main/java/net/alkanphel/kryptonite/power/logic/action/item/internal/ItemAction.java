@@ -20,6 +20,7 @@ public abstract class ItemAction {
     public static final Codec<List<ItemAction>> LIST_CODEC = ExtraCodecs.compactListCodec(CODEC);
 
     public final boolean run(DataContext context) {
+//        if (!(context.getLevel() instanceof ServerLevel)) return false;
         SlotAccess slotAccess = context.get(KryptoniteDataContextKeys.SLOT_ACCESS);
         if (slotAccess == null || slotAccess.get().isEmpty()) return false;
 
