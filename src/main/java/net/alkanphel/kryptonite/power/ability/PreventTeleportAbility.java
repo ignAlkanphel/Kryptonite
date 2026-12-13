@@ -7,6 +7,7 @@ import net.alkanphel.kryptonite.power.KryptoniteAbilitySerializers;
 import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.DimensionDimensionCondition;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionCondition;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -58,26 +59,27 @@ public class PreventTeleportAbility extends Ability {
 
     public boolean doesApply(LivingEntity entity, AbilityInstance<?> instance, ServerLevel destinationLevel, Vec3 destination) {
         Vec3 origin = entity.position();
+        DataContext context = DataContext.forAbility(entity, instance);
 
         if (!originDimensionConditions.isEmpty()) {
-            if (!DimensionCondition.checkConditions(originDimensionConditions, entity.level().dimensionType(), entity.level(), entity)) {
+            if (!DimensionCondition.checkConditions(originDimensionConditions, KryptoniteDataContext.withDimension(context, entity.level().dimensionType(), entity.level()))) {
                 return false;
             }
         }
 
         if (!destinationDimensionConditions.isEmpty()) {
-            if (!DimensionCondition.checkConditions(destinationDimensionConditions, destinationLevel.dimensionType(), destinationLevel, entity)) {
+            if (!DimensionCondition.checkConditions(destinationDimensionConditions, KryptoniteDataContext.withDimension(context, destinationLevel.dimensionType(), destinationLevel))) {
                 return false;
             }
         }
 
         double distance = origin.distanceTo(destination);
 
-        if (minDistance.isPresent() && distance < minDistance.get().getAsDouble(DataContext.forAbility(entity, instance))) {
+        if (minDistance.isPresent() && distance < minDistance.get().getAsDouble(context)) {
             return false;
         }
 
-        if (maxDistance.isPresent() && distance > maxDistance.get().getAsDouble(DataContext.forAbility(entity, instance))) {
+        if (maxDistance.isPresent() && distance > maxDistance.get().getAsDouble(context)) {
             return false;
         }
 
@@ -88,7 +90,7 @@ public class PreventTeleportAbility extends Ability {
         Level originLevel = entity.level();
 
         if (!originDimensionConditions.isEmpty()) {
-            if (!DimensionCondition.checkConditions(originDimensionConditions, originLevel.dimensionType(), originLevel, entity)) {
+            if (!DimensionCondition.checkConditions(originDimensionConditions, KryptoniteDataContext.forDimension(originLevel.dimensionType(), originLevel, entity))) {
                 return false;
             }
         }
@@ -97,7 +99,7 @@ public class PreventTeleportAbility extends Ability {
             if (originLevel instanceof ServerLevel serverLevel) {
                 ServerLevel destinationLevel = serverLevel.getServer().getLevel(destination);
                 if (destinationLevel == null) return false;
-                return DimensionCondition.checkConditions(destinationDimensionConditions, destinationLevel.dimensionType(), destinationLevel, null);
+                return DimensionCondition.checkConditions(destinationDimensionConditions, KryptoniteDataContext.forDimension(destinationLevel.dimensionType(), destinationLevel, null));
             }
         }
 
@@ -112,15 +114,17 @@ public class PreventTeleportAbility extends Ability {
             if (ability.source != Source.DIMENSION_TRAVEL) continue;
             if (!ability.doesApply(entity, destination)) continue;
 
-            ability.runActions(entity);
+            Level originLevel = entity.level();
+
+            ability.runActions(KryptoniteDataContext.forDimension(originLevel.dimensionType(), originLevel, entity));
             prevented = true;
         }
 
         return prevented;
     }
 
-    public void runActions(LivingEntity entity) {
-        if (!entityActions.isEmpty()) Action.runList(entityActions, DataContext.forEntity(entity));
+    public void runActions(DataContext context) {
+        if (!entityActions.isEmpty()) Action.runList(entityActions, context);
     }
 
     @Override

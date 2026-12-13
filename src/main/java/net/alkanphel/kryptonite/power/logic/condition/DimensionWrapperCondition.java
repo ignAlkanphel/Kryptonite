@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.KryptoniteConditionSerializers;
 import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionCondition;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -31,10 +32,13 @@ public record DimensionWrapperCondition(List<DimensionCondition> dimensionCondit
     @Override
     public boolean test(DataContext context) {
         var level = context.getLevel();
-        var entity = context.getEntity();
-        if (level == null || entity == null) return false;
+        if (level == null) return false;
 
-        return DimensionCondition.checkConditions(dimensionCondition, level.dimensionType(), level, entity);
+        var entity = context.getEntity();
+        if (entity == null) return false;
+
+        DataContext dimensionContext = KryptoniteDataContext.withDimension(context, level.dimensionType(), level);
+        return DimensionCondition.checkConditions(dimensionCondition, dimensionContext);
     }
 
     @Override

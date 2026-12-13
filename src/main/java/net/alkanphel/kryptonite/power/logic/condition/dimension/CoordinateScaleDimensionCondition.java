@@ -31,7 +31,7 @@ public record CoordinateScaleDimensionCondition(NumberComparator comparator, Dou
     @Override
     public boolean test(DimensionConditionContext context) {
         if (context.level() == null) return false;
-        return comparator.compare(context.dimensionType().coordinateScale(), compareTo.get(null));
+        return comparator.compare(context.dimensionType().coordinateScale(), compareTo.get(context.toDataContext()));
     }
 
     @Override

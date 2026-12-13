@@ -32,7 +32,7 @@ public record MinYDimensionCondition(NumberComparator comparator, IntValueHolder
     @Override
     public boolean test(DimensionConditionContext context) {
         if (context.level() == null) return false;
-        return comparator.compare(context.dimensionType().minY(), compareTo.get(null));
+        return comparator.compare(context.dimensionType().minY(), compareTo.get(context.toDataContext()));
     }
 
     @Override

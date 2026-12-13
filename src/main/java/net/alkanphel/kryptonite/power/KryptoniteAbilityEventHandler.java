@@ -2,6 +2,7 @@ package net.alkanphel.kryptonite.power;
 
 import net.alkanphel.kryptonite.Kryptonite;
 import net.alkanphel.kryptonite.power.ability.*;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.alkanphel.kryptonite.util.apoli.BlockUsePhase;
 import net.alkanphel.kryptonite.util.apoli.SavedBlockPosition;
 import net.alkanphel.kryptonite.util.apoli.ability.Prioritized;
@@ -714,7 +715,7 @@ public class KryptoniteAbilityEventHandler {
             if (instance.getAbility().source != source) continue;
             if (!instance.getAbility().doesApply(living, instance, e.getTargetLevel(), e.getTarget())) continue;
 
-            instance.getAbility().runActions(living);
+            instance.getAbility().runActions(KryptoniteDataContext.forDimension(living.level().dimensionType(), living.level(), living));
             e.setCanceled(true);
         }
     }

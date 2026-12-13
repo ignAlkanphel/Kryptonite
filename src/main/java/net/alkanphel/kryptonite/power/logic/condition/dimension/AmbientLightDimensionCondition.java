@@ -30,7 +30,7 @@ public record AmbientLightDimensionCondition(NumberComparator comparator, FloatV
     @Override
     public boolean test(DimensionConditionContext context) {
         if (context.level() == null) return false;
-        return comparator.compare(context.dimensionType().ambientLight(), compareTo.get(null));
+        return comparator.compare(context.dimensionType().ambientLight(), compareTo.get(context.toDataContext()));
     }
 
     @Override

@@ -32,7 +32,7 @@ public record HeightDimensionCondition(NumberComparator comparator, IntValueHold
     @Override
     public boolean test(DimensionConditionContext context) {
         if (context.level() == null) return false;
-        return comparator.compare(context.dimensionType().height(), compareTo.get(null));
+        return comparator.compare(context.dimensionType().height(), compareTo.get(context.toDataContext()));
     }
 
     @Override

@@ -32,7 +32,7 @@ public record LogicalHeightDimensionCondition(NumberComparator comparator, IntVa
     @Override
     public boolean test(DimensionConditionContext context) {
         if (context.level() == null) return false;
-        return comparator.compare(context.dimensionType().logicalHeight(), compareTo.get(null));
+        return comparator.compare(context.dimensionType().logicalHeight(), compareTo.get(context.toDataContext()));
     }
 
     @Override
