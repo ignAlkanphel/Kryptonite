@@ -5,7 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.logic.action.item.internal.ItemAction;
 import net.alkanphel.kryptonite.power.logic.action.item.internal.ItemActionSerializer;
 import net.alkanphel.kryptonite.power.logic.action.item.internal.ItemActionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.ItemActionContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContextKeys;
 import net.alkanphel.kryptonite.util.apoli.access.EntityLinkedItemStack;
 import net.alkanphel.kryptonite.util.apoli.loot.KryptoniteLootContextKeys;
 import net.minecraft.core.HolderLookup;
@@ -21,6 +21,7 @@ import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 
 import java.util.Optional;
 
@@ -37,10 +38,10 @@ public class ModifyItemAction extends ItemAction {
     }
 
     @Override
-    protected boolean execute(ItemActionContext context) {
-        ServerLevel level = context.level();
+    protected boolean execute(DataContext context) {
+        if (!(context.getLevel() instanceof ServerLevel level)) return false;
 
-        SlotAccess slotAccess = context.slotAccess();
+        SlotAccess slotAccess = context.get(KryptoniteDataContextKeys.SLOT_ACCESS);
         if (slotAccess == null) return false;
 
         ItemStack oldStack = slotAccess.get();

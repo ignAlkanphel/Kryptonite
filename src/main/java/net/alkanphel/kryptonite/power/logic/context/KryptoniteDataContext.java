@@ -2,6 +2,7 @@ package net.alkanphel.kryptonite.power.logic.context;
 
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -20,10 +21,40 @@ public class KryptoniteDataContext {
                 .with(DataContextKeys.ITEM, stack);
     }
 
+    public static DataContext forItem(Entity entity, Level level, ItemStack stack) {
+        return DataContext.forEntity(entity)
+                .with(DataContextKeys.LEVEL, level)
+                .with(DataContextKeys.ITEM, stack);
+    }
+
     public static DataContext withItem(DataContext context, Level level, ItemStack stack) {
         return context.copy()
                 .with(DataContextKeys.LEVEL, level)
                 .with(DataContextKeys.ITEM, stack);
+    }
+
+    public static DataContext withSlotAccess(DataContext context, SlotAccess slotAccess) {
+        return context.copy()
+                .with(KryptoniteDataContextKeys.SLOT_ACCESS, slotAccess);
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------------
+
+    public static DataContext forItemAction(Level level, SlotAccess slotAccess) {
+        DataContext context = DataContext.create()
+                .with(DataContextKeys.LEVEL, level);
+
+        if (slotAccess != null) {
+            context.with(KryptoniteDataContextKeys.SLOT_ACCESS, slotAccess);
+            context.with(DataContextKeys.ITEM, slotAccess.get());
+        }
+
+        return context;
+    }
+
+    @Deprecated(forRemoval = true)
+    public static DataContext forItemAction(ItemActionContext context) {
+        return forItemAction(context.level(), context.slotAccess());
     }
 
     // ------------------------------------------------------------------------------------------------------------------------

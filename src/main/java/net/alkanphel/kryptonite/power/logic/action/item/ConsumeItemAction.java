@@ -6,9 +6,11 @@ import net.alkanphel.kryptonite.power.KryptoniteSettingType;
 import net.alkanphel.kryptonite.power.logic.action.item.internal.ItemAction;
 import net.alkanphel.kryptonite.power.logic.action.item.internal.ItemActionSerializer;
 import net.alkanphel.kryptonite.power.logic.action.item.internal.ItemActionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.ItemActionContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContextKeys;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.world.entity.SlotAccess;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 import net.threetag.palladium.logic.value.holder.IntValueHolder;
 
 public class ConsumeItemAction extends ItemAction {
@@ -24,11 +26,11 @@ public class ConsumeItemAction extends ItemAction {
     }
 
     @Override
-    protected boolean execute(ItemActionContext context) {
-        var slot = context.slotAccess();
+    protected boolean execute(DataContext context) {
+        SlotAccess slot = context.get(KryptoniteDataContextKeys.SLOT_ACCESS);
         if (slot == null || slot.get().isEmpty()) return false;
 
-        slot.get().shrink(Math.max(0, amount.get(null)));
+        slot.get().shrink(Math.max(0, amount.get(context)));
         return true;
     }
 

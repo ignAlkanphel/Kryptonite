@@ -3,11 +3,14 @@ package net.alkanphel.kryptonite.power.logic.action.item.internal;
 import com.mojang.serialization.Codec;
 import net.alkanphel.kryptonite.power.logic.ItemLogicEnvironment;
 import net.alkanphel.kryptonite.power.logic.context.ItemActionContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContextKeys;
 import net.alkanphel.kryptonite.registry.KryptoniteRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.level.Level;
+import net.threetag.palladium.logic.context.DataContext;
 
 import java.util.List;
 
@@ -16,50 +19,56 @@ public abstract class ItemAction {
     public static final Codec<ItemAction> CODEC = KryptoniteRegistries.ITEM_ACTION_SERIALIZER.byNameCodec().dispatch(ItemAction::getSerializer, ItemActionSerializer::codec);
     public static final Codec<List<ItemAction>> LIST_CODEC = ExtraCodecs.compactListCodec(CODEC);
 
-    public final boolean run(ItemActionContext context) {
-        return getEnvironment().matches(context.level()) && this.execute(context);
-    }
+    public final boolean run(DataContext context) {
+        SlotAccess slotAccess = context.get(KryptoniteDataContextKeys.SLOT_ACCESS);
+        if (slotAccess == null || slotAccess.get().isEmpty()) return false;
 
-    protected abstract boolean execute(ItemActionContext context);
+        return this.getEnvironment().matches(context) && this.execute(context);
+    }
 
     public ItemLogicEnvironment getEnvironment() {
-        return getSerializer().getEnvironment();
+        return this.getSerializer().getEnvironment();
     }
 
-    public boolean run(Level level, SlotAccess slotAccess) {
-        if (level instanceof ServerLevel serverLevel) {
-            return run(new ItemActionContext(serverLevel, slotAccess));
-        }
-        return false;
-    }
+    public static ItemLogicEnvironment getEnvironment(List<ItemAction> actions) {
+        ItemLogicEnvironment environment = null;
 
-    public static boolean runList(List<ItemAction> actions, Level level, SlotAccess slotAccess) {
-        boolean result = false;
+        for (ItemAction action : actions) {
+            var actionEnvironment = action.getEnvironment();
 
-        if (level instanceof ServerLevel serverLevel) {
-            ItemActionContext context = new ItemActionContext(serverLevel, slotAccess);
-            if (context.slotAccess() == null || context.slotAccess().get().isEmpty()) return false;
-
-            for (ItemAction action : actions) {
-                result |= action.run(context);
+            if (environment == null) {
+                environment = actionEnvironment;
+            } else if (environment != actionEnvironment) {
+                return ItemLogicEnvironment.BOTH;
             }
         }
 
-        return result;
+        return environment != null ? environment : ItemLogicEnvironment.SERVER;
     }
 
-    // original
-    public static boolean runList(List<ItemAction> actions, ItemActionContext context) {
-        if (context.slotAccess() == null || context.slotAccess().get().isEmpty()) return false;
-        boolean result = false;
+    protected abstract boolean execute(DataContext context);
 
+    public abstract ItemActionSerializer<?> getSerializer();
+
+    public static boolean runList(List<ItemAction> actions, DataContext context) {
+        boolean result = false;
         for (ItemAction action : actions) {
             result |= action.run(context);
         }
-
         return result;
     }
 
-    public abstract ItemActionSerializer<?> getSerializer();
+    @Deprecated(forRemoval = true)
+    public static boolean runList(List<ItemAction> actions, Level level, SlotAccess slotAccess) {
+        if (!(level instanceof ServerLevel serverLevel)) return false;
+
+        ItemActionContext legacyContext = new ItemActionContext(serverLevel, slotAccess);
+        if (legacyContext.slotAccess() == null || legacyContext.slotAccess().get().isEmpty()) {
+            return false;
+        }
+
+        DataContext context = KryptoniteDataContext.forItemAction(legacyContext);
+        return runList(actions, context);
+    }
 
 }

@@ -2,7 +2,6 @@ package net.alkanphel.kryptonite.power.logic.condition.item.internal;
 
 import com.mojang.serialization.Codec;
 import net.alkanphel.kryptonite.power.logic.condition.item.meta.AndItemCondition;
-import net.alkanphel.kryptonite.power.logic.context.ItemConditionContext;
 import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.ItemStack;
@@ -28,11 +27,6 @@ public interface ItemCondition {
             }
         }
         return true;
-    }
-
-    @Deprecated(forRemoval = true)
-    default boolean test(Level level, ItemStack stack) {
-        return test(KryptoniteDataContext.forItem(level, stack));
     }
 
     @Deprecated(forRemoval = true)

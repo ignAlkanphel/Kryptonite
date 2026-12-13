@@ -6,10 +6,13 @@ import net.alkanphel.kryptonite.power.KryptoniteSettingType;
 import net.alkanphel.kryptonite.power.logic.action.item.internal.ItemActionSerializers;
 import net.alkanphel.kryptonite.power.logic.action.item.internal.ItemAction;
 import net.alkanphel.kryptonite.power.logic.action.item.internal.ItemActionSerializer;
-import net.alkanphel.kryptonite.power.logic.context.ItemActionContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContextKeys;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.item.ItemStack;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 import net.threetag.palladium.logic.value.holder.BooleanValueHolder;
 import net.threetag.palladium.logic.value.holder.IntValueHolder;
 
@@ -29,15 +32,15 @@ public class DamageItemAction extends ItemAction {
     }
 
     @Override
-    protected boolean execute(ItemActionContext context) {
-        var slot = context.slotAccess();
+    protected boolean execute(DataContext context) {
+        SlotAccess slot = context.get(KryptoniteDataContextKeys.SLOT_ACCESS);
         if (slot == null) return false;
 
         ItemStack stack = slot.get();
         if (stack.isEmpty()) return false;
 
-        int amount = Math.max(0, this.amount.get(null));
-        boolean ignoreUnbreaking = this.ignoreUnbreaking.get(null);
+        int amount = Math.max(0, this.amount.get(context));
+        boolean ignoreUnbreaking = this.ignoreUnbreaking.get(context);
 
         if (ignoreUnbreaking) {
             if (amount >= stack.getMaxDamage()) {
@@ -50,7 +53,8 @@ public class DamageItemAction extends ItemAction {
         }
 
         else {
-            stack.hurtAndBreak(amount, context.level(), null, item -> {});
+            if (!(context.getLevel() instanceof ServerLevel level)) return false;
+            stack.hurtAndBreak(amount, level, null, item -> {});
         }
 
         return true;

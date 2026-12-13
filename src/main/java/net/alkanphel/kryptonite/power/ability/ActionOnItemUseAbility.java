@@ -8,6 +8,7 @@ import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.action.item.internal.ItemAction;
 import net.alkanphel.kryptonite.power.logic.condition.item.ItemItemCondition;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemCondition;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.alkanphel.kryptonite.util.apoli.ability.Prioritized;
 import net.alkanphel.kryptonite.util.apoli.ability.PriorityPhase;
 import net.minecraft.core.HolderLookup;
@@ -15,6 +16,7 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.SlotAccess;
@@ -31,6 +33,7 @@ import net.threetag.palladium.power.ability.AbilityStateManager;
 import net.threetag.palladium.power.energybar.EnergyBarUsage;
 import net.threetag.palladium.util.PalladiumHolderSet;
 import net.threetag.palladium.util.ParsedCommands;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Collections;
 import java.util.EnumSet;
@@ -69,31 +72,29 @@ public class ActionOnItemUseAbility extends Ability implements Prioritized {
         return this.priority;
     }
 
-    public boolean doesApply(LivingEntity holder, ItemStack stack, EnumSet<TriggerType> triggerTypes, PriorityPhase priorityPhase) {
+    public boolean doesApply(DataContext context, EnumSet<TriggerType> triggerTypes, PriorityPhase priorityPhase) {
         if (Collections.disjoint(this.triggerType, triggerTypes) || !priorityPhase.test(this.getPriority())) {
             return false;
         }
 
-        return itemCondition.isEmpty() || ItemCondition.checkConditions(itemCondition, holder.level(), stack);
+        return itemCondition.isEmpty() || ItemCondition.checkConditions(itemCondition, context);
     }
 
-    public void runActions(DataContext context, SlotAccess slotAccess) {
-        var holder = context.getLivingEntity();
-        if (holder == null) return;
-
-        if (!itemAction.isEmpty()) ItemAction.runList(itemAction, holder.level(), slotAccess);
-        if (!action.isEmpty()) Action.runList(action, DataContext.forEntity(holder));
+    public void runActions(DataContext context) {
+        if (!itemAction.isEmpty()) ItemAction.runList(itemAction, context);
+        if (!action.isEmpty()) Action.runList(action, context);
     }
 
     public static void apply(LivingEntity user, ItemStack stack, EnumSet<TriggerType> trigger, PriorityPhase phase) {
-        if (user.level().isClientSide()) return;
+        if (!(user.level() instanceof ServerLevel level)) return;
+
+        SlotAccess slotAccess = SlotAccess.of(() -> stack, _ -> {});
+        DataContext context = KryptoniteDataContext.withSlotAccess(KryptoniteDataContext.forItem(user, level, stack), slotAccess);
 
         List<ActionOnItemUseAbility> abilities = Prioritized.collect(user, ActionOnItemUseAbility.class,
-                ability -> ability.doesApply(user, stack, trigger, phase));
+                ability -> ability.doesApply(context, trigger, phase));
 
-        DataContext context = DataContext.forEntity(user);
-        SlotAccess slotAccess = SlotAccess.of(() -> stack, _ -> {});
-        abilities.forEach(ability -> ability.runActions(context, slotAccess));
+        abilities.forEach(ability -> ability.runActions(context));
     }
 
     @Override
@@ -128,7 +129,7 @@ public class ActionOnItemUseAbility extends Ability implements Prioritized {
         public static final Codec<TriggerType> CODEC = StringRepresentable.fromEnum(TriggerType::values);
 
         @Override
-        public String getSerializedName() {
+        public @NotNull String getSerializedName() {
             return this.name().toLowerCase(Locale.ROOT);
         }
     }
