@@ -5,9 +5,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.KryptoniteAbilitySerializers;
 import net.alkanphel.kryptonite.power.logic.condition.damage.internal.DamageCondition;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.logic.action.Action;
 import net.threetag.palladium.logic.action.AsSourceAction;
@@ -16,7 +13,6 @@ import net.threetag.palladium.logic.condition.Condition;
 import net.threetag.palladium.logic.condition.TrueCondition;
 import net.threetag.palladium.logic.context.DataContext;
 import net.threetag.palladium.power.ability.Ability;
-import net.threetag.palladium.power.ability.AbilityInstance;
 import net.threetag.palladium.power.ability.AbilityProperties;
 import net.threetag.palladium.power.ability.AbilitySerializer;
 import net.threetag.palladium.power.ability.AbilityStateManager;
@@ -45,16 +41,12 @@ public class ActionOnKillAbility extends Ability {
         this.damageCondition = damageCondition;
     }
 
-    public boolean doesApply(Entity source, LivingEntity target, DamageSource damageSource, float amount, AbilityInstance<?> instance) {
-        if (!damageCondition.isEmpty() && !DamageCondition.checkConditions(damageCondition, damageSource, amount)) {
-            return false;
-        }
-
-        return targetCondition.test(DataContext.forAffected(source, target, instance));
+    public boolean doesApply(DataContext context) {
+        return DamageCondition.checkConditions(damageCondition, context) && targetCondition.test(context);
     }
 
-    public void runActions(Entity source, LivingEntity target, AbilityInstance<?> instance) {
-        if (!action.isEmpty()) Action.runList(action, DataContext.forAffected(target, source, instance));
+    public void runActions(DataContext context) {
+        if (!action.isEmpty()) Action.runList(action, context);
     }
 
     @Override

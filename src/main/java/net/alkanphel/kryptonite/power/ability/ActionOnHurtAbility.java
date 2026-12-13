@@ -9,9 +9,6 @@ import net.alkanphel.kryptonite.power.logic.condition.damage.internal.DamageCond
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.logic.action.Action;
 import net.threetag.palladium.logic.action.AsSourceAction;
@@ -23,7 +20,6 @@ import net.threetag.palladium.power.ability.*;
 import net.threetag.palladium.power.energybar.EnergyBarUsage;
 import net.threetag.palladium.util.PalladiumHolderSet;
 import net.threetag.palladium.util.ParsedCommands;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -47,16 +43,12 @@ public class ActionOnHurtAbility extends Ability {
         this.damageCondition = damageCondition;
     }
 
-    public boolean doesApply(LivingEntity holder, @Nullable Entity attacker, DamageSource damageSource, float amount, AbilityInstance<?> instance) {
-        if (!damageCondition.isEmpty() && !DamageCondition.checkConditions(damageCondition, damageSource, amount)) {
-            return false;
-        }
-
-        return targetCondition.test(DataContext.forAffected(holder, attacker, instance));
+    public boolean doesApply(DataContext context) {
+        return DamageCondition.checkConditions(damageCondition, context) && targetCondition.test(context);
     }
 
-    public void runActions(LivingEntity holder, @Nullable Entity attacker, AbilityInstance<?> instance) {
-        if (!action.isEmpty()) Action.runList(action, DataContext.forAffected(holder, attacker, instance));
+    public void runActions(DataContext context) {
+        if (!action.isEmpty()) Action.runList(action, context);
     }
 
     @Override

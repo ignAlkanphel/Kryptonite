@@ -14,8 +14,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.LivingEntity;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.logic.action.Action;
 import net.threetag.palladium.logic.action.RunCommandAction;
@@ -52,15 +50,12 @@ public class ActionOnTotemUseAbility extends Ability {
         this.hands = hands;
     }
 
-    public boolean doesApply(DamageSource source, float damageAmount, InteractionHand hand) {
-        if (!hands.contains(hand)) return false;
-        if (!damageCondition.isEmpty() && !DamageCondition.checkConditions(damageCondition, source, damageAmount)) return false;
-
-        return true;
+    public boolean doesApply(DataContext context, InteractionHand hand) {
+        return hands.contains(hand) && DamageCondition.checkConditions(damageCondition, context);
     }
 
-    public void runActions(LivingEntity entity) {
-        if (!action.isEmpty()) Action.runList(action, DataContext.forEntity(entity));
+    public void runActions(DataContext context) {
+        if (!action.isEmpty()) Action.runList(action, context);
     }
 
     @Override

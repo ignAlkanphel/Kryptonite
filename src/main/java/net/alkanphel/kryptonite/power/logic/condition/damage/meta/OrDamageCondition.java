@@ -6,9 +6,9 @@ import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.condition.damage.internal.DamageCondition;
 import net.alkanphel.kryptonite.power.logic.condition.damage.internal.DamageConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.damage.internal.DamageConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.DamageConditionContext;
 import net.minecraft.core.HolderLookup;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 
 import java.util.List;
 import java.util.Optional;
@@ -23,7 +23,7 @@ public record OrDamageCondition(List<DamageCondition> damageConditions) implemen
     ));
 
     @Override
-    public boolean test(DamageConditionContext context) {
+    public boolean test(DataContext context) {
         for (DamageCondition damageCondition : this.damageConditions) {
             if (damageCondition.test(context)) {
                 return true;

@@ -97,9 +97,10 @@ public class KryptoniteAbilityEventHandler {
 
         if (attacker instanceof LivingEntity livingAttacker) {
             for (AbilityInstance<ModifyKnockbackAbility> instance : AbilityUtil.getEnabledInstances(livingAttacker, KryptoniteAbilitySerializers.MODIFY_KNOCKBACK.get())) {
-                if (!instance.getAbility().doesApplyToTarget(livingAttacker, target, e.getSource(), e.getAmount(), instance)) continue;
+                DataContext context = KryptoniteDataContext.withDamage(DataContext.forAffected(target, livingAttacker, instance), e.getSource(), e.getAmount());
+                if (!instance.getAbility().doesApplyToTarget(context)) continue;
 
-                pending.add(new KryptoniteAttachments.PendingKnockbackModifier(livingAttacker, instance));
+                pending.add(new KryptoniteAttachments.PendingKnockbackModifier(livingAttacker, instance, e.getSource(), e.getAmount()));
             }
         }
 
@@ -140,13 +141,14 @@ public class KryptoniteAbilityEventHandler {
         // SELF
         for (AbilityInstance<ModifyKnockbackAbility> instance : AbilityUtil.getEnabledInstances(entity, KryptoniteAbilitySerializers.MODIFY_KNOCKBACK.get())) {
             if (instance.getAbility().doesApplyToSelf()) {
-                instance.getAbility().runTargetActions(entity, entity, instance);
+                instance.getAbility().runTargetActions(DataContext.forAbility(entity, instance));
             }
         }
 
         // OTHER
         for (KryptoniteAttachments.PendingKnockbackModifier mod : pending) {
-            mod.instance().getAbility().runTargetActions(mod.attacker(), entity, mod.instance());
+            DataContext context = KryptoniteDataContext.withDamage(DataContext.forAffected(entity, mod.attacker(), mod.instance()), mod.damageSource(), mod.damageAmount());
+            mod.instance().getAbility().runTargetActions(context);
         }
     }
 
@@ -158,14 +160,21 @@ public class KryptoniteAbilityEventHandler {
         LivingEntity target = e.getEntity();
         float damage = e.getAmount();
 
-        var instances = AbilityUtil.getEnabledInstances(attacker, KryptoniteAbilitySerializers.MODIFY_DAMAGE_DEALT.get()).stream().filter(instance -> instance.getAbility().doesApply(damageSource, damage, attacker, target, instance)).toList();
+        var instances = AbilityUtil.getEnabledInstances(attacker, KryptoniteAbilitySerializers.MODIFY_DAMAGE_DEALT.get()).stream().filter(instance -> {
+            DataContext context = KryptoniteDataContext.withDamage(DataContext.forAffected(target, attacker, instance), damageSource, damage);
+            return instance.getAbility().doesApply(context);
+        }).toList();
+
         if (instances.isEmpty()) return;
 
         float newDamage = damage;
 
         for (AbilityInstance<ModifyDamageDealtAbility> instance : instances) {
-            newDamage = instance.getAbility().applyModifiers(newDamage, instance, attacker);
-            instance.getAbility().runActions(attacker, target, instance);
+            DataContext context = KryptoniteDataContext.withDamage(DataContext.forAffected(target, attacker, instance), damageSource, damage);
+            DataContext modifierContext = KryptoniteDataContext.withDamage(DataContext.forAbility(attacker, instance), damageSource, damage);
+
+            newDamage = instance.getAbility().applyModifiers(newDamage, modifierContext);
+            instance.getAbility().runActions(context);
         }
 
         e.setAmount(newDamage);
@@ -176,13 +185,15 @@ public class KryptoniteAbilityEventHandler {
         LivingEntity target = e.getEntity();
         DamageSource damageSource = e.getSource();
         float damageAmount = e.getAmount();
+        Entity source = damageSource.getEntity();
 
         // Modify Damage Taken ability (reset ArmorOverrides)
         ((ArmorOverrideHolder) target).kryptonite$setArmorOverrides(Optional.empty(), Optional.empty());
 
         // Prevent Damage ability
         for (AbilityInstance<PreventDamageAbility> instance : AbilityUtil.getEnabledInstances(target, KryptoniteAbilitySerializers.PREVENT_DAMAGE.get())) {
-            if (PreventDamageAbility.isImmuneAgainst(instance, damageSource, damageAmount, target)) {
+            DataContext context = KryptoniteDataContext.withDamage(DataContext.forAbility(target, instance), damageSource, damageAmount);
+            if (PreventDamageAbility.isImmuneAgainst(instance, context)) {
                 e.setAmount(0);
                 e.setCanceled(true);
                 return; // return to prevent 'Modify Damage Taken'
@@ -190,15 +201,21 @@ public class KryptoniteAbilityEventHandler {
         }
 
         // Modify Damage Taken ability
-        var modifyDamageTakenInstances = AbilityUtil.getEnabledInstances(target, KryptoniteAbilitySerializers.MODIFY_DAMAGE_TAKEN.get()).stream().filter(instance -> instance.getAbility().doesApply(damageSource, damageAmount, target, instance)).toList();
+        var modifyDamageTakenInstances = AbilityUtil.getEnabledInstances(target, KryptoniteAbilitySerializers.MODIFY_DAMAGE_TAKEN.get()).stream().filter(instance -> {
+            DataContext context = KryptoniteDataContext.withDamage(DataContext.forAffected(target, source, instance), damageSource, damageAmount);
+            return instance.getAbility().doesApply(context, source != null);
+        }).toList();
+
         if (modifyDamageTakenInstances.isEmpty()) return;
 
         float newDamage = damageAmount;
-        Entity source = damageSource.getEntity();
 
         for (AbilityInstance<ModifyDamageTakenAbility> instance : modifyDamageTakenInstances) {
-            newDamage = instance.getAbility().applyModifiers(newDamage, instance, target);
-            instance.getAbility().runActions(source, target, instance);
+            DataContext context = KryptoniteDataContext.withDamage(DataContext.forAffected(target, source, instance), damageSource, damageAmount);
+            DataContext modifierContext = KryptoniteDataContext.withDamage(DataContext.forAbility(target, instance), damageSource, damageAmount);
+
+            newDamage = instance.getAbility().applyModifiers(newDamage, modifierContext);
+            instance.getAbility().runActions(context);
         }
 
         e.setAmount(newDamage);
@@ -266,17 +283,20 @@ public class KryptoniteAbilityEventHandler {
 
         // Action On Death ability
         for (AbilityInstance<ActionOnDeathAbility> instance : AbilityUtil.getEnabledInstances(target, KryptoniteAbilitySerializers.ACTION_ON_DEATH.get())) {
-            if (!instance.getAbility().doesApply(target, attacker, damageSource, damageAmount, instance)) continue;
+            DataContext context = KryptoniteDataContext.withDamage(DataContext.forAffected(target, attacker, instance), damageSource, damageAmount);
+            if (!instance.getAbility().doesApply(context)) continue;
 
-            instance.getAbility().runActions(target, attacker, instance);
+            instance.getAbility().runActions(context);
         }
 
         // Action On Kill ability
         if (attacker instanceof LivingEntity source) {
             for (AbilityInstance<ActionOnKillAbility> instance : AbilityUtil.getEnabledInstances(source, KryptoniteAbilitySerializers.ACTION_ON_KILL.get())) {
-                if (!instance.getAbility().doesApply(source, target, damageSource, damageAmount, instance)) continue;
+                DataContext conditionContext = KryptoniteDataContext.withDamage(DataContext.forAffected(source, target, instance), damageSource, damageAmount);
+                if (!instance.getAbility().doesApply(conditionContext)) continue;
 
-                instance.getAbility().runActions(source, target, instance);
+                DataContext actionContext = KryptoniteDataContext.withDamage(DataContext.forAffected(target, source, instance), damageSource, damageAmount);
+                instance.getAbility().runActions(actionContext);
             }
         }
     }
@@ -285,22 +305,25 @@ public class KryptoniteAbilityEventHandler {
     public static void onLivingDamagePost(LivingDamageEvent.Post e) {
         LivingEntity target = e.getEntity();
         Entity attacker = e.getSource().getEntity();
+        DamageSource damageSource = e.getSource();
         float amount = e.getInflictedDamage();
 
         // Action On Hit ability
         if (attacker instanceof LivingEntity livingAttacker) {
             for (AbilityInstance<ActionOnHitAbility> instance : AbilityUtil.getEnabledInstances(livingAttacker, KryptoniteAbilitySerializers.ACTION_ON_HIT.get())) {
-                if (!instance.getAbility().doesApply(livingAttacker, target, e.getSource(), amount, instance)) continue;
+                DataContext context = KryptoniteDataContext.withDamage(DataContext.forAffected(target, livingAttacker, instance), damageSource, amount);
+                if (!instance.getAbility().doesApply(context)) continue;
 
-                instance.getAbility().runActions(livingAttacker, target, instance);
+                instance.getAbility().runActions(context);
             }
         }
 
         // Action On Hurt ability
         for (AbilityInstance<ActionOnHurtAbility> instance : AbilityUtil.getEnabledInstances(target, KryptoniteAbilitySerializers.ACTION_ON_HURT.get())) {
-            if (!instance.getAbility().doesApply(target, attacker, e.getSource(), amount, instance)) continue;
+            DataContext context = KryptoniteDataContext.withDamage(DataContext.forAffected(target, attacker, instance), damageSource, amount);
+            if (!instance.getAbility().doesApply(context)) continue;
 
-            instance.getAbility().runActions(target, attacker, instance);
+            instance.getAbility().runActions(context);
         }
     }
 
@@ -329,23 +352,26 @@ public class KryptoniteAbilityEventHandler {
     public static void onLivingIncomingDamageHurtTicks(LivingIncomingDamageEvent e) {
         LivingEntity target = e.getEntity();
         Entity attacker = e.getSource().getEntity();
+        DamageSource damageSource = e.getSource();
         float amount = e.getAmount();
 
         // Modify Invulnerability Ticks ability (SELF)
         for (AbilityInstance<ModifyInvulnerabilityTicksAbility> instance : AbilityUtil.getEnabledInstances(target, KryptoniteAbilitySerializers.MODIFY_INVULNERABILITY_TICKS.get())) {
-            if (!instance.getAbility().doesApplyToSelf(e.getSource(), amount)) continue;
+            DataContext context = KryptoniteDataContext.withDamage(DataContext.forAbility(target, instance), damageSource, amount);
+            if (!instance.getAbility().doesApplyToSelf(context)) continue;
 
-            instance.getAbility().applyModifiers(e, DataContext.forAbility(target, instance));
-            instance.getAbility().runActions(attacker, target, instance);
+            instance.getAbility().applyModifiers(e, context);
+            instance.getAbility().runActions(context);
         }
 
         // Modify Invulnerability Ticks ability (OTHER)
         if (attacker instanceof LivingEntity livingAttacker) {
             for (AbilityInstance<ModifyInvulnerabilityTicksAbility> instance : AbilityUtil.getEnabledInstances(livingAttacker, KryptoniteAbilitySerializers.MODIFY_INVULNERABILITY_TICKS.get())) {
-                if (!instance.getAbility().doesApplyToTarget(livingAttacker, target, e.getSource(), amount, instance)) continue;
+                DataContext context = KryptoniteDataContext.withDamage(DataContext.forAffected(target, livingAttacker, instance), damageSource, amount);
+                if (!instance.getAbility().doesApplyToTarget(context)) continue;
 
-                instance.getAbility().applyModifiers(e, DataContext.forAbility(livingAttacker, instance));
-                instance.getAbility().runActions(livingAttacker, target, instance);
+                instance.getAbility().applyModifiers(e, context);
+                instance.getAbility().runActions(context);
             }
         }
     }
@@ -357,16 +383,18 @@ public class KryptoniteAbilityEventHandler {
         float damage = entity.getMaxHealth();
         InteractionHand hand = e.getHandHolding();
 
+        DataContext context = KryptoniteDataContext.forDamage(entity, source, damage);
+
         // Prevent Totem Use ability
-        if (PreventTotemUseAbility.doesPrevent(entity, source, damage, hand)) {
+        if (PreventTotemUseAbility.doesPrevent(entity, context, hand)) {
             e.setCanceled(true);
             return; // stops actions running for 'Action On Totem Use'
         }
 
         // Action On Totem Use ability
         for (AbilityInstance<ActionOnTotemUseAbility> instance : AbilityUtil.getEnabledInstances(entity, KryptoniteAbilitySerializers.ACTION_ON_TOTEM_USE.get())) {
-            if (instance.getAbility().doesApply(source, damage, hand)) {
-                instance.getAbility().runActions(entity);
+            if (instance.getAbility().doesApply(context, hand)) {
+                instance.getAbility().runActions(context);
             }
         }
     }

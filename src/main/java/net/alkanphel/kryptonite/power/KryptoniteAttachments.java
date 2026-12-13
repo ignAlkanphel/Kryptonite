@@ -6,6 +6,7 @@ import net.alkanphel.kryptonite.power.ability.UmbrellaAbility;
 import net.alkanphel.kryptonite.util.player.LastLocation;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -28,7 +29,7 @@ public class KryptoniteAttachments {
         public static final Identifier IMMEDIATE_RESPAWN = Kryptonite.id("immediate_respawn");
     }
 
-    public record PendingKnockbackModifier(LivingEntity attacker, AbilityInstance<ModifyKnockbackAbility> instance) {}
+    public record PendingKnockbackModifier(LivingEntity attacker, AbilityInstance<ModifyKnockbackAbility> instance, DamageSource damageSource, float damageAmount) {}
     public static final Supplier<AttachmentType<List<PendingKnockbackModifier>>> PENDING_KNOCKBACK_MODIFIER = ATTACHMENT_TYPES.register("pending_knockback_modifier", () -> AttachmentType.builder((Supplier<List<PendingKnockbackModifier>>) ArrayList::new).build());
 
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Optional<LastLocation>>> LAST_LOCATION = ATTACHMENT_TYPES.register("last_location", () -> AttachmentType.builder(Optional::<LastLocation>empty)

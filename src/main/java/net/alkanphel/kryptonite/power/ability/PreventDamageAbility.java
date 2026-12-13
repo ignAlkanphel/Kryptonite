@@ -9,8 +9,6 @@ import net.alkanphel.kryptonite.power.logic.condition.damage.internal.DamageCond
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.logic.context.DataContext;
@@ -40,11 +38,11 @@ public class PreventDamageAbility extends Ability {
         this.preventFreeze = preventFreeze;
     }
 
-    public static boolean isImmuneAgainst(AbilityInstance<PreventDamageAbility> ability, DamageSource source, float amount, Entity self) {
-        if (!ability.isEnabled()) return false;
+    public static boolean isImmuneAgainst(AbilityInstance<PreventDamageAbility> instance, DataContext context) {
+        if (!instance.isEnabled()) return false;
 
-        var damageConditions = ability.getAbility().damageCondition;
-        return damageConditions.isEmpty() || DamageCondition.checkConditions(damageConditions, source, amount);
+        var damageConditions = instance.getAbility().damageCondition;
+        return damageConditions.isEmpty() || DamageCondition.checkConditions(damageConditions, context);
     }
 
     public static boolean preventsFire(LivingEntity entity) {

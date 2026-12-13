@@ -14,7 +14,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.logic.action.Action;
@@ -49,23 +48,23 @@ public class PreventTotemUseAbility extends Ability {
         this.hands = hands;
     }
 
-    public boolean doesApply(DamageSource source, float amount, InteractionHand hand) {
-        return hands.contains(hand) && DamageCondition.checkConditions(damageCondition, source, amount);
+    public boolean doesApply(DataContext context, InteractionHand hand) {
+        return hands.contains(hand) && DamageCondition.checkConditions(damageCondition, context);
     }
 
-    public void runActions(LivingEntity entity) {
-        if (!action.isEmpty()) Action.runList(action, DataContext.forEntity(entity));
+    public void runActions(DataContext context) {
+        if (!action.isEmpty()) Action.runList(action, context);
     }
 
-    public static boolean doesPrevent(LivingEntity entity, DamageSource source, float amount, InteractionHand hand) {
+    public static boolean doesPrevent(LivingEntity entity, DataContext context, InteractionHand hand) {
         boolean prevented = false;
 
         for (AbilityInstance<PreventTotemUseAbility> instance : AbilityUtil.getEnabledInstances(entity, KryptoniteAbilitySerializers.PREVENT_TOTEM_USE.get())) {
-            if (!instance.getAbility().doesApply(source, amount, hand)) {
+            if (!instance.getAbility().doesApply(context, hand)) {
                 continue;
             }
 
-            instance.getAbility().runActions(entity);
+            instance.getAbility().runActions(context);
             prevented = true;
         }
 

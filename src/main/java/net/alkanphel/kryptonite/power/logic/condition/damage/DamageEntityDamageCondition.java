@@ -6,9 +6,10 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.logic.condition.damage.internal.DamageCondition;
 import net.alkanphel.kryptonite.power.logic.condition.damage.internal.DamageConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.damage.internal.DamageConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.DamageConditionContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContextKeys;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.documentation.SettingType;
@@ -27,13 +28,15 @@ public record DamageEntityDamageCondition(EntitySource source, Condition conditi
     ).apply(instance, DamageEntityDamageCondition::new));
 
     @Override
-    public boolean test(DamageConditionContext context) {
-        Entity entity = switch (this.source) {
-            case DIRECT -> context.source().getDirectEntity();
-            case CAUSING -> context.source().getEntity();
+    public boolean test(DataContext context) {
+        DamageSource damageSource = context.get(KryptoniteDataContextKeys.DAMAGE_SOURCE);
+
+        Entity entity = switch (source) {
+            case DIRECT -> damageSource.getDirectEntity();
+            case CAUSING -> damageSource.getEntity();
         };
 
-        return entity != null && condition.test(DataContext.forEntity(entity));
+        return entity != null && condition.test(context.asEntity(entity));
     }
 
     @Override

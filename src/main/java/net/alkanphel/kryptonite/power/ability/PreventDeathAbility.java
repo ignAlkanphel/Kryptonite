@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.KryptoniteAbilitySerializers;
 import net.alkanphel.kryptonite.power.logic.condition.damage.DamageEntityDamageCondition;
 import net.alkanphel.kryptonite.power.logic.condition.damage.internal.DamageCondition;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
@@ -41,23 +42,24 @@ public class PreventDeathAbility extends Ability {
         this.damageCondition = damageCondition;
     }
 
-    public boolean doesApply(DamageSource source, float amount) {
-        return DamageCondition.checkConditions(damageCondition, source, amount);
+    public boolean doesApply(DataContext context) {
+        return DamageCondition.checkConditions(damageCondition, context);
     }
 
-    public void runActions(LivingEntity entity) {
-        if (!action.isEmpty()) Action.runList(action, DataContext.forEntity(entity));
+    public void runActions(DataContext context) {
+        if (!action.isEmpty()) Action.runList(action, context);
     }
 
     public static boolean tryPreventDeath(LivingEntity entity, DamageSource source, float amount) {
         boolean prevented = false;
 
         for (AbilityInstance<PreventDeathAbility> instance : AbilityUtil.getEnabledInstances(entity, KryptoniteAbilitySerializers.PREVENT_DEATH.get())) {
-            if (!instance.getAbility().doesApply(source, amount)) {
+            DataContext context = KryptoniteDataContext.withDamage(DataContext.forAbility(entity, instance), source, amount);
+            if (!instance.getAbility().doesApply(context)) {
                 continue;
             }
 
-            instance.getAbility().runActions(entity);
+            instance.getAbility().runActions(context);
             prevented = true;
         }
 

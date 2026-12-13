@@ -5,12 +5,13 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.logic.condition.damage.internal.DamageCondition;
 import net.alkanphel.kryptonite.power.logic.condition.damage.internal.DamageConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.damage.internal.DamageConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.DamageConditionContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContextKeys;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageType;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 import net.threetag.palladium.util.PalladiumHolderSet;
 
 public record DamageTypeDamageCondition(PalladiumHolderSet<DamageType> damageType) implements DamageCondition {
@@ -20,8 +21,8 @@ public record DamageTypeDamageCondition(PalladiumHolderSet<DamageType> damageTyp
     ).apply(instance, DamageTypeDamageCondition::new));
 
     @Override
-    public boolean test(DamageConditionContext context) {
-        return damageType.contains(context.source().typeHolder());
+    public boolean test(DataContext context) {
+        return damageType.contains(context.get(KryptoniteDataContextKeys.DAMAGE_SOURCE).typeHolder());
     }
 
     @Override

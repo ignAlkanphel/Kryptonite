@@ -1,10 +1,11 @@
 package net.alkanphel.kryptonite.power.logic;
 
-import net.alkanphel.kryptonite.power.logic.context.DamageConditionContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContextKeys;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.threetag.palladium.addonpack.log.AddonPackLog;
+import net.threetag.palladium.logic.context.DataContext;
 
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -17,11 +18,12 @@ public enum DamageLogicEnvironment {
 
     private static final Set<Identifier> WARNED = ConcurrentHashMap.newKeySet();
 
-    public boolean matches(DamageConditionContext context) {
-        Entity entity = context.source().getEntity();
+    public boolean matches(DataContext context) {
+        var damageSource = context.get(KryptoniteDataContextKeys.DAMAGE_SOURCE);
+        Entity entity = damageSource.getEntity();
 
         if (entity == null) {
-            entity = context.source().getDirectEntity();
+            entity = damageSource.getDirectEntity();
         }
 
         return entity == null || matches(entity.level());

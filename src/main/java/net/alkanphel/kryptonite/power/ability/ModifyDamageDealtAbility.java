@@ -11,9 +11,6 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.logic.action.Action;
 import net.threetag.palladium.logic.condition.*;
@@ -48,18 +45,17 @@ public class ModifyDamageDealtAbility extends Ability {
         this.damageCondition = damageCondition;
     }
 
-    public boolean doesApply(DamageSource damageSource, float damageAmount, Entity source, Entity target, AbilityInstance<?> instance) {
-        return DamageCondition.checkConditions(damageCondition, damageSource, damageAmount)
-                && targetCondition.test(DataContext.forAffected(target, source, instance));
+    public boolean doesApply(DataContext context) {
+        return DamageCondition.checkConditions(damageCondition, context) && targetCondition.test(context);
     }
 
-    public void runActions(Entity source, Entity target, AbilityInstance<?> instance) {
-        if (!targetAction.isEmpty()) Action.runList(targetAction, DataContext.forAffected(target, source, instance));
+    public void runActions(DataContext context) {
+        if (!targetAction.isEmpty()) Action.runList(targetAction, context);
     }
 
-    public float applyModifiers(float damage, AbilityInstance<?> instance, LivingEntity source) {
+    public float applyModifiers(float damage, DataContext context) {
         if (modifiers.isEmpty()) return damage;
-        return Math.max(0F, KryptoniteModifiers.applyModifiers(damage, modifiers, DataContext.forAbility(source, instance)));
+        return Math.max(0F, KryptoniteModifiers.applyModifiers(damage, modifiers, context));
     }
 
     @Override

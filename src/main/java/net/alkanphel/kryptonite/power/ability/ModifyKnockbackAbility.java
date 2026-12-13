@@ -9,8 +9,6 @@ import net.alkanphel.kryptonite.power.logic.condition.damage.internal.DamageCond
 import net.alkanphel.kryptonite.util.KryptoniteModifiers;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.documentation.SettingType;
@@ -63,14 +61,12 @@ public class ModifyKnockbackAbility extends Ability {
         return applyTo == ApplyTo.SELF;
     }
 
-    public boolean doesApplyToTarget(LivingEntity source, LivingEntity target, DamageSource damageSource, float amount, AbilityInstance<?> instance) {
-        if (this.applyTo != ApplyTo.OTHER) return false;
-        if (!damageCondition.isEmpty() && !DamageCondition.checkConditions(damageCondition, damageSource, amount)) return false;
-        return targetCondition.test(DataContext.forAffected(target, source, instance));
+    public boolean doesApplyToTarget(DataContext context) {
+        return applyTo == ApplyTo.OTHER && DamageCondition.checkConditions(damageCondition, context) && targetCondition.test(context);
     }
 
-    public void runTargetActions(Entity source, LivingEntity target, AbilityInstance<?> instance) {
-        if (!targetAction.isEmpty()) Action.runList(targetAction, DataContext.forAffected(target, source, instance));
+    public void runTargetActions(DataContext context) {
+        if (!targetAction.isEmpty()) Action.runList(targetAction, context);
     }
 
     public float applyStrength(float value, LivingEntity owner, AbilityInstance<?> instance) {

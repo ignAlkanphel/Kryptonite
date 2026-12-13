@@ -9,8 +9,6 @@ import net.alkanphel.kryptonite.power.logic.condition.damage.internal.DamageCond
 import net.alkanphel.kryptonite.util.KryptoniteCodecs;
 import net.alkanphel.kryptonite.util.apoli.Space;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.logic.action.Action;
 import net.threetag.palladium.logic.action.AsSourceAction;
@@ -48,16 +46,12 @@ public class ActionOnHitAbility extends Ability {
         this.damageCondition = damageCondition;
     }
 
-    public boolean doesApply(Entity source, Entity target, DamageSource damageSource, float amount, AbilityInstance<?> instance) {
-        if (!damageCondition.isEmpty() && !DamageCondition.checkConditions(damageCondition, damageSource, amount)) {
-            return false;
-        }
-
-        return targetCondition.test(DataContext.forAffected(target, source, instance));
+    public boolean doesApply(DataContext context) {
+        return DamageCondition.checkConditions(damageCondition, context) && targetCondition.test(context);
     }
 
-    public void runActions(Entity source, Entity target, AbilityInstance<?> instance) {
-        if (!targetAction.isEmpty()) Action.runList(targetAction, DataContext.forAffected(target, source, instance));
+    public void runActions(DataContext context) {
+        if (!targetAction.isEmpty()) Action.runList(targetAction, context);
     }
 
     @Override

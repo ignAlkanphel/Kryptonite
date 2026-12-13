@@ -13,8 +13,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Items;
@@ -75,21 +73,17 @@ public class ModifyDamageTakenAbility extends Ability {
         return armorDurabilityConditions.test(DataContext.forEntity(target));
     }
 
-    public boolean doesApply(DamageSource damageSource, float damageAmount, Entity target, AbilityInstance<?> instance) {
-        Entity source = damageSource.getEntity();
-
-        return DamageCondition.checkConditions(damageConditions, damageSource, damageAmount)
-                && (source == null || targetConditions.test(DataContext.forAffected(target, source, instance)));
+    public boolean doesApply(DataContext context, boolean hasSource) {
+        return DamageCondition.checkConditions(damageConditions, context) && (!hasSource || targetConditions.test(context));
     }
 
-    public void runActions(Entity source, Entity target, AbilityInstance<?> instance) {
-        if (!targetActions.isEmpty()) Action.runList(targetActions, DataContext.forAffected(target, source, instance));
+    public void runActions(DataContext context) {
+        if (!targetActions.isEmpty()) Action.runList(targetActions, context);
     }
 
-    public float applyModifiers(float damage, AbilityInstance<?> instance, LivingEntity target) {
+    public float applyModifiers(float damage, DataContext context) {
         if (modifiers.isEmpty()) return damage;
-
-        return Math.max(0F, KryptoniteModifiers.applyModifiers(damage, modifiers, DataContext.forAbility(target, instance)));
+        return Math.max(0F, KryptoniteModifiers.applyModifiers(damage, modifiers, context));
     }
 
     @Override

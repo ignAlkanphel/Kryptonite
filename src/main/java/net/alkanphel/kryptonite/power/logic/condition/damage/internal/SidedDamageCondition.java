@@ -1,9 +1,9 @@
 package net.alkanphel.kryptonite.power.logic.condition.damage.internal;
 
 import net.alkanphel.kryptonite.power.logic.DamageLogicEnvironment;
-import net.alkanphel.kryptonite.power.logic.context.DamageConditionContext;
 import net.alkanphel.kryptonite.registry.KryptoniteRegistries;
 import net.minecraft.resources.Identifier;
+import net.threetag.palladium.logic.context.DataContext;
 
 public record SidedDamageCondition(DamageCondition condition, DamageLogicEnvironment environment, Identifier typeId) implements DamageCondition {
 
@@ -23,17 +23,17 @@ public record SidedDamageCondition(DamageCondition condition, DamageLogicEnviron
     }
 
     @Override
-    public boolean test(DamageConditionContext context) {
-        if (!environment.matches(context)) {
-            environment.warnMismatch(typeId);
+    public boolean test(DataContext context) {
+        if (!this.environment.matches(context)) {
+            this.environment.warnMismatch(this.typeId);
         }
 
-        return condition.test(context);
+        return this.condition.test(context);
     }
 
     @Override
     public DamageConditionSerializer<?> getSerializer() {
-        return condition.getSerializer();
+        return this.condition.getSerializer();
     }
 
 }

@@ -1,5 +1,6 @@
 package net.alkanphel.kryptonite.power.logic.context;
 
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -9,6 +10,22 @@ import org.jetbrains.annotations.Nullable;
 
 public class KryptoniteDataContext {
     private KryptoniteDataContext() {}
+
+    // ------------------------------------------------------------------------------------------------------------------------
+
+    public static DataContext forDamage(DamageSource source, float amount) {
+        return withDamage(DataContext.create(), source, amount);
+    }
+
+    public static DataContext forDamage(Entity entity, DamageSource source, float amount) {
+        return withDamage(DataContext.forEntity(entity), source, amount);
+    }
+
+    public static DataContext withDamage(DataContext context, DamageSource source, float amount) {
+        return context.copy()
+                .with(KryptoniteDataContextKeys.DAMAGE_SOURCE, source)
+                .with(KryptoniteDataContextKeys.DAMAGE_AMOUNT, amount);
+    }
 
     // ------------------------------------------------------------------------------------------------------------------------
 

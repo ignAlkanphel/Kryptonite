@@ -5,12 +5,13 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.logic.condition.damage.internal.DamageCondition;
 import net.alkanphel.kryptonite.power.logic.condition.damage.internal.DamageConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.damage.internal.DamageConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.DamageConditionContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContextKeys;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 import net.threetag.palladium.logic.value.holder.FloatValueHolder;
 import net.threetag.palladium.util.NumberComparator;
 
@@ -28,8 +29,8 @@ public record AmountDamageCondition(NumberComparator comparator, FloatValueHolde
     );
 
     @Override
-    public boolean test(DamageConditionContext context) {
-        return comparator.compare(context.amount(), compareTo.get(null));
+    public boolean test(DataContext context) {
+        return comparator.compare(context.get(KryptoniteDataContextKeys.DAMAGE_AMOUNT), compareTo.get(context));
     }
 
     @Override
