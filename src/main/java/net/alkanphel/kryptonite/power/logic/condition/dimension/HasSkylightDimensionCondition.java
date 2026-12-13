@@ -4,11 +4,12 @@ import com.mojang.serialization.MapCodec;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionCondition;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.DimensionConditionContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContextKeys;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 
 public record HasSkylightDimensionCondition() implements DimensionCondition {
 
@@ -16,8 +17,8 @@ public record HasSkylightDimensionCondition() implements DimensionCondition {
     public static final StreamCodec<RegistryFriendlyByteBuf, HasSkylightDimensionCondition> STREAM_CODEC = StreamCodec.unit(new HasSkylightDimensionCondition());
 
     @Override
-    public boolean test(DimensionConditionContext context) {
-        return context.dimensionType().hasSkyLight();
+    public boolean test(DataContext context) {
+        return context.get(KryptoniteDataContextKeys.DIMENSION_TYPE).hasSkyLight();
     }
 
     @Override

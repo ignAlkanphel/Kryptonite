@@ -4,11 +4,12 @@ import com.mojang.serialization.MapCodec;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionCondition;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.DimensionConditionContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContextKeys;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 
 public record HasEnderDragonFightDimensionCondition() implements DimensionCondition {
 
@@ -16,8 +17,8 @@ public record HasEnderDragonFightDimensionCondition() implements DimensionCondit
     public static final StreamCodec<RegistryFriendlyByteBuf, HasEnderDragonFightDimensionCondition> STREAM_CODEC = StreamCodec.unit(new HasEnderDragonFightDimensionCondition());
 
     @Override
-    public boolean test(DimensionConditionContext context) {
-        return context.dimensionType().hasEnderDragonFight();
+    public boolean test(DataContext context) {
+        return context.get(KryptoniteDataContextKeys.DIMENSION_TYPE).hasEnderDragonFight();
     }
 
     @Override

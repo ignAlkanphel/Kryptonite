@@ -5,13 +5,14 @@ import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionCondition;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.DimensionConditionContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContextKeys;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 
 public record SkyboxDimensionCondition(DimensionType.Skybox skybox) implements DimensionCondition {
 
@@ -23,8 +24,8 @@ public record SkyboxDimensionCondition(DimensionType.Skybox skybox) implements D
     );
 
     @Override
-    public boolean test(DimensionConditionContext context) {
-        return context.dimensionType().skybox() == skybox;
+    public boolean test(DataContext context) {
+        return context.get(KryptoniteDataContextKeys.DIMENSION_TYPE).skybox() == skybox;
     }
 
     @Override

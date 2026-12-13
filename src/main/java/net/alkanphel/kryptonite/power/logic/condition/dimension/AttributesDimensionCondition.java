@@ -6,11 +6,11 @@ import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionCondition;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.DimensionConditionContext;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.attribute.*;
 import net.minecraft.world.phys.Vec3;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 
 import javax.annotation.Nullable;
 import java.util.Objects;
@@ -23,11 +23,11 @@ public record AttributesDimensionCondition(@Nullable EnvironmentAttributeMap att
     ).apply(instance, opt -> new AttributesDimensionCondition(opt.orElse(null))));
 
     @Override
-    public boolean test(DimensionConditionContext context) {
+    public boolean test(DataContext context) {
         if (attributes == null) return true;
 
-        var level = context.level();
-        var entity = context.entity();
+        var level = context.getLevel();
+        var entity = context.getEntity();
         if (level == null || entity == null) return false;
 
         EnvironmentAttributeSystem system = level.environmentAttributes();

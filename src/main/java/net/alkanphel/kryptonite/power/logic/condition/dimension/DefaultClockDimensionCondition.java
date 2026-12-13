@@ -5,7 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionCondition;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.DimensionConditionContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContextKeys;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -14,6 +14,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.clock.WorldClock;
 import net.minecraft.world.clock.WorldClocks;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 
 public record DefaultClockDimensionCondition(Holder<WorldClock> defaultClock) implements DimensionCondition {
 
@@ -27,9 +28,13 @@ public record DefaultClockDimensionCondition(Holder<WorldClock> defaultClock) im
     );
 
     @Override
-    public boolean test(DimensionConditionContext context) {
-        if (context.level() == null) return false;
-        return context.dimensionType().defaultClock().isPresent() && context.dimensionType().defaultClock().get().equals(defaultClock);
+    public boolean test(DataContext context) {
+        if (context.getLevel() == null) return false;
+
+        var dimensionType = context.get(KryptoniteDataContextKeys.DIMENSION_TYPE);
+        if (dimensionType == null) return false;
+
+        return dimensionType.defaultClock().isPresent() && dimensionType.defaultClock().get().equals(defaultClock);
     }
 
     @Override

@@ -5,7 +5,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionCondition;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.DimensionConditionContext;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -13,6 +12,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 
 public record DimensionDimensionCondition(ResourceKey<Level> dimension) implements DimensionCondition {
 
@@ -26,8 +26,8 @@ public record DimensionDimensionCondition(ResourceKey<Level> dimension) implemen
     );
 
     @Override
-    public boolean test(DimensionConditionContext context) {
-        return context.level() != null && context.level().dimension().equals(this.dimension);
+    public boolean test(DataContext context) {
+        return context.getLevel() != null && context.getLevel().dimension().equals(this.dimension);
     }
 
     @Override

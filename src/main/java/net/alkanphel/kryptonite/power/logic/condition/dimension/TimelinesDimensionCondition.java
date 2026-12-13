@@ -6,7 +6,7 @@ import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionCondition;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.DimensionConditionContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContextKeys;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.RegistryCodecs;
@@ -17,6 +17,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.tags.TimelineTags;
 import net.minecraft.world.timeline.Timeline;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 
 public record TimelinesDimensionCondition(HolderSet<Timeline> timelines) implements DimensionCondition {
 
@@ -30,10 +31,13 @@ public record TimelinesDimensionCondition(HolderSet<Timeline> timelines) impleme
     );
 
     @Override
-    public boolean test(DimensionConditionContext context) {
-        if (context.level() == null) return false;
+    public boolean test(DataContext context) {
+        if (context.getLevel() == null) return false;
 
-        HolderSet<Timeline> dimensionTimelines = context.dimensionType().timelines();
+        var dimensionType = context.get(KryptoniteDataContextKeys.DIMENSION_TYPE);
+        if (dimensionType == null) return false;
+
+        HolderSet<Timeline> dimensionTimelines = dimensionType.timelines();
         if (dimensionTimelines instanceof HolderSet.Named<Timeline> dimTag && timelines instanceof HolderSet.Named<Timeline> conditionTag) {
             return dimTag.key().equals(conditionTag.key());
         }

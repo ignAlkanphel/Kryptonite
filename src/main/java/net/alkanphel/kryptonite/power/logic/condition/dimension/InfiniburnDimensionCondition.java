@@ -5,7 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionCondition;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.DimensionConditionContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContextKeys;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -14,6 +14,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 
 public record InfiniburnDimensionCondition(TagKey<Block> infiniburn) implements DimensionCondition {
 
@@ -27,9 +28,9 @@ public record InfiniburnDimensionCondition(TagKey<Block> infiniburn) implements 
     );
 
     @Override
-    public boolean test(DimensionConditionContext context) {
-        if (context.level() == null) return false;
-        return context.dimensionType().infiniburn().equals(infiniburn);
+    public boolean test(DataContext context) {
+        if (context.getLevel() == null) return false;
+        return context.get(KryptoniteDataContextKeys.DIMENSION_TYPE).infiniburn().equals(infiniburn);
     }
 
     @Override

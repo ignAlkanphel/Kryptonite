@@ -7,7 +7,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionCondition;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.DimensionConditionContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContextKeys;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -18,6 +18,7 @@ import net.minecraft.util.valueproviders.IntProviders;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.documentation.SettingType;
+import net.threetag.palladium.logic.context.DataContext;
 
 import javax.annotation.Nullable;
 import java.util.Optional;
@@ -47,8 +48,8 @@ public record MonsterSettingsDimensionCondition(@Nullable Integer monsterSpawnBl
     );
 
     @Override
-    public boolean test(DimensionConditionContext context) {
-        var type = context.dimensionType();
+    public boolean test(DataContext context) {
+        var type = context.get(KryptoniteDataContextKeys.DIMENSION_TYPE);
         if (type == null) return false;
 
         var settings = type.monsterSettings();

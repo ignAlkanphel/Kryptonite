@@ -5,13 +5,14 @@ import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionCondition;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.DimensionConditionContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContextKeys;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.level.CardinalLighting;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 
 public record CardinalLightDimensionCondition(CardinalLighting.Type cardinalLight) implements DimensionCondition {
 
@@ -23,9 +24,9 @@ public record CardinalLightDimensionCondition(CardinalLighting.Type cardinalLigh
     );
 
     @Override
-    public boolean test(DimensionConditionContext context) {
-        if (context.level() == null) return false;
-        return context.dimensionType().cardinalLightType() == cardinalLight;
+    public boolean test(DataContext context) {
+        if (context.getLevel() == null) return false;
+        return context.get(KryptoniteDataContextKeys.DIMENSION_TYPE).cardinalLightType() == cardinalLight;
     }
 
     @Override

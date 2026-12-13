@@ -1,9 +1,9 @@
 package net.alkanphel.kryptonite.power.logic.condition.dimension.internal;
 
 import net.alkanphel.kryptonite.power.logic.DimensionLogicEnvironment;
-import net.alkanphel.kryptonite.power.logic.context.DimensionConditionContext;
 import net.alkanphel.kryptonite.registry.KryptoniteRegistries;
 import net.minecraft.resources.Identifier;
+import net.threetag.palladium.logic.context.DataContext;
 
 public record SidedDimensionCondition(DimensionCondition condition, DimensionLogicEnvironment environment, Identifier typeId) implements DimensionCondition {
 
@@ -23,12 +23,12 @@ public record SidedDimensionCondition(DimensionCondition condition, DimensionLog
     }
 
     @Override
-    public boolean test(DimensionConditionContext context) {
-        if (!environment.matches(context)) {
-            environment.warnMismatch(typeId);
+    public boolean test(DataContext context) {
+        if (!this.environment.matches(context)) {
+            this.environment.warnMismatch(this.typeId);
         }
 
-        return condition.test(context);
+        return this.condition.test(context);
     }
 
     @Override

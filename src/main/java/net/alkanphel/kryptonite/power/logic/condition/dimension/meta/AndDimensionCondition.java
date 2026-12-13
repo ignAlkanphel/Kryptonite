@@ -8,12 +8,12 @@ import net.alkanphel.kryptonite.power.logic.condition.dimension.HasEnderDragonFi
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionCondition;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.dimension.internal.DimensionConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.DimensionConditionContext;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.attribute.BedRule;
 import net.minecraft.world.attribute.EnvironmentAttributeMap;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 
 import java.util.Arrays;
 import java.util.List;
@@ -29,7 +29,7 @@ public record AndDimensionCondition(List<DimensionCondition> dimensionConditions
     ));
 
     @Override
-    public boolean test(DimensionConditionContext context) {
+    public boolean test(DataContext context) {
         for (DimensionCondition dimensionCondition : this.dimensionConditions) {
             if (!dimensionCondition.test(context)) {
                 return false;
