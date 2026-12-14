@@ -46,7 +46,7 @@ public class FoodSaturationValue extends FloatValue {
         @Override
         public void addDocumentation(CodecDocumentationBuilder<Value, FoodSaturationValue> builder, HolderLookup.Provider provider) {
             builder.setName("Food Saturation")
-                    .setDescription("Returns how much saturation the food item restores, or 0 if the item isn't food.")
+                    .setDescription("Returns the saturation amount of the food item, or 0 if the item isn't food.")
                     .addExampleObject(new FoodSaturationValue("this * 2"));
         }
     }

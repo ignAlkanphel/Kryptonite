@@ -46,7 +46,7 @@ public class FoodNutritionValue extends IntegerValue {
         @Override
         public void addDocumentation(CodecDocumentationBuilder<Value, FoodNutritionValue> builder, HolderLookup.Provider provider) {
             builder.setName("Food Nutrition")
-                    .setDescription("Returns how much nutrition (hunger) the food item restores, or 0 if the item isn't food.")
+                    .setDescription("Returns the nutrition amount of the food item, or 0 if the item isn't food.")
                     .addExampleObject(new FoodNutritionValue("this * 2"));
         }
     }
