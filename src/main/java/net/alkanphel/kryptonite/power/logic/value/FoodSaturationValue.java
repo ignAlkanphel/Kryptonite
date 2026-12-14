@@ -9,11 +9,11 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.logic.context.DataContext;
-import net.threetag.palladium.logic.value.IntegerValue;
+import net.threetag.palladium.logic.value.FloatValue;
 import net.threetag.palladium.logic.value.Value;
 import net.threetag.palladium.logic.value.ValueSerializer;
 
-public class FoodSaturationValue extends IntegerValue {
+public class FoodSaturationValue extends FloatValue {
 
     public static final MapCodec<FoodSaturationValue> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             modifyFunctionCodec()
@@ -24,11 +24,11 @@ public class FoodSaturationValue extends IntegerValue {
     }
 
     @Override
-    public int getInteger(DataContext context) {
+    public float getFloat(DataContext context) {
         ItemStack stack = context.getItem();
         FoodProperties food = stack.get(DataComponents.FOOD);
 
-        return food != null ? food.nutrition() : 0;
+        return food != null ? food.saturation() : 0;
     }
 
     @Override
@@ -36,7 +36,7 @@ public class FoodSaturationValue extends IntegerValue {
         return KryptoniteValueSerializers.FOOD_SATURATION.get();
     }
 
-    public static class Serializer extends IntSerializer<FoodSaturationValue> {
+    public static class Serializer extends FloatSerializer<FoodSaturationValue> {
 
         @Override
         public MapCodec<FoodSaturationValue> codec() {
