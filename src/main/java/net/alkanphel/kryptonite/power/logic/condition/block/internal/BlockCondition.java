@@ -3,10 +3,11 @@ package net.alkanphel.kryptonite.power.logic.condition.block.internal;
 import com.mojang.serialization.Codec;
 import net.alkanphel.kryptonite.power.logic.condition.block.meta.AndBlockCondition;
 import net.alkanphel.kryptonite.power.logic.context.BlockConditionContext;
-import net.alkanphel.kryptonite.util.apoli.SavedBlockPosition;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.Level;
+import net.threetag.palladium.logic.context.DataContext;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -18,25 +19,9 @@ public interface BlockCondition {
     Codec<List<BlockCondition>> LIST_CODEC = ExtraCodecs.compactListCodec(DIRECT_CODEC);
     Codec<BlockCondition> CODEC = LIST_CODEC.xmap(AndBlockCondition::new, condition -> condition instanceof AndBlockCondition(List<BlockCondition> conditions) ? conditions : Collections.singletonList(condition));
 
-    boolean test(BlockConditionContext context);
+    boolean test(DataContext context);
 
-    default boolean test(SavedBlockPosition savedBlock) {
-        return test(new BlockConditionContext(savedBlock));
-    }
-
-    default boolean test(Level level, BlockPos pos) {
-        return test(new BlockConditionContext(level, pos));
-    }
-
-    static boolean checkConditions(Collection<BlockCondition> conditions, SavedBlockPosition savedBlock) {
-        return checkConditions(conditions, new BlockConditionContext(savedBlock));
-    }
-
-    static boolean checkConditions(Collection<BlockCondition> conditions, Level level, BlockPos pos) {
-        return checkConditions(conditions, new BlockConditionContext(level, pos));
-    }
-
-    static boolean checkConditions(Collection<BlockCondition> conditions, BlockConditionContext context) {
+    static boolean checkConditions(Collection<BlockCondition> conditions, DataContext context) {
         for (BlockCondition condition : conditions) {
             if (!condition.test(context)) {
                 return false;
@@ -44,6 +29,18 @@ public interface BlockCondition {
         }
 
         return true;
+    }
+
+    // legacy
+
+    @Deprecated(forRemoval = true)
+    static boolean checkConditions(Collection<BlockCondition> conditions, Level level, BlockPos pos) {
+        return checkConditions(conditions, KryptoniteDataContext.forSavedBlockPosition(level, pos));
+    }
+
+    @Deprecated(forRemoval = true)
+    static boolean checkConditions(Collection<BlockCondition> conditions, BlockConditionContext context) {
+        return checkConditions(conditions, KryptoniteDataContext.forSavedBlockPosition(context.level(), context.pos()));
     }
 
     BlockConditionSerializer<?> getSerializer();

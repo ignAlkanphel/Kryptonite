@@ -6,7 +6,7 @@ import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.BlockConditionContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -19,6 +19,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 import net.threetag.palladium.logic.value.StaticValue;
 import net.threetag.palladium.logic.value.Value;
 import net.threetag.palladium.util.NumberComparator;
@@ -40,19 +41,20 @@ public record AdjacentBlockCondition(BlockCondition blockCondition, NumberCompar
     );
 
     @Override
-    public boolean test(BlockConditionContext context) {
-        Level level = context.level();
-        BlockPos pos = context.pos();
+    public boolean test(DataContext context) {
+        Level level = context.getLevel();
+        BlockPos pos = context.getBlockPos();
+        if (pos == null) return false;
 
         int matches = 0;
         for (Direction direction : Direction.values()) {
             BlockPos offsetPos = pos.relative(direction);
-            if (level.hasChunkAt(offsetPos) && blockCondition.test(level, offsetPos)) {
+            if (level.hasChunkAt(offsetPos) && blockCondition.test(KryptoniteDataContext.withSavedBlockPosition(context, level, offsetPos))) {
                 matches++;
             }
         }
 
-        return comparator.compare(matches, compareTo.getAsFloat(null));
+        return comparator.compare(matches, compareTo.getAsFloat(context));
     }
 
     @Override

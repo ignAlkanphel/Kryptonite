@@ -5,10 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.KryptoniteAbilitySerializers;
 import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.Level;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.logic.action.Action;
 import net.threetag.palladium.logic.context.DataContext;
@@ -34,12 +31,12 @@ public class PreventFarmlandTrampleAbility extends Ability {
         this.blockCondition = blockCondition;
     }
 
-    public boolean doesPrevent(Level level, BlockPos pos) {
-        return blockCondition.isEmpty() || BlockCondition.checkConditions(blockCondition, level, pos);
+    public boolean doesPrevent(DataContext context) {
+        return blockCondition.isEmpty() || BlockCondition.checkConditions(blockCondition, context);
     }
 
-    public void runActions(LivingEntity entity) {
-        if (!action.isEmpty()) Action.runList(action, DataContext.forEntity(entity));
+    public void runActions(DataContext context) {
+        if (!action.isEmpty()) Action.runList(action, context);
     }
 
     @Override

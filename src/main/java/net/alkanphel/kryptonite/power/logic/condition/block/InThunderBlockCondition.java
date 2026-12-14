@@ -4,13 +4,13 @@ import com.mojang.serialization.MapCodec;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.BlockConditionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.level.Level;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 
 public record InThunderBlockCondition() implements BlockCondition {
 
@@ -18,8 +18,12 @@ public record InThunderBlockCondition() implements BlockCondition {
     public static final StreamCodec<RegistryFriendlyByteBuf, InThunderBlockCondition> STREAM_CODEC = StreamCodec.unit(new InThunderBlockCondition());
 
     @Override
-    public boolean test(BlockConditionContext context) {
-        return inThunderstorm(context.level(), context.pos().above());
+    public boolean test(DataContext context) {
+        Level level = context.getLevel();
+        BlockPos pos = context.getBlockPos();
+        if (level == null || pos == null) return false;
+
+        return inThunderstorm(level, pos.above());
     }
 
     public static boolean inThunderstorm(Level level, BlockPos pos) {

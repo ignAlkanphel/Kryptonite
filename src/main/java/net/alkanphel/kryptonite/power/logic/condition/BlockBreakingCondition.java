@@ -8,6 +8,7 @@ import net.alkanphel.kryptonite.power.KryptoniteConditionSerializers;
 import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.condition.block.BlockBlockCondition;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
@@ -55,7 +56,8 @@ public record BlockBreakingCondition(List<BlockCondition> blockCondition, Option
             if (correctTool != usingCorrectTool.get().get(context)) return false;
         }
 
-        return blockCondition.isEmpty() || BlockCondition.checkConditions(blockCondition, player.level(), breakingPos);
+        DataContext blockContext = KryptoniteDataContext.withSavedBlockPosition(context, player.level(), breakingPos);
+        return blockCondition.isEmpty() || BlockCondition.checkConditions(blockCondition, blockContext);
     }
 
     private static BlockPos getBreakingPos(Player player) {

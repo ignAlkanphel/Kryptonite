@@ -1,10 +1,12 @@
 package net.alkanphel.kryptonite.mixin.client;
 
 import net.alkanphel.kryptonite.power.ability.ModifyBlockRenderAbility;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.chunk.RenderSectionRegion;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
+import net.threetag.palladium.logic.context.DataContext;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -16,10 +18,12 @@ public class RenderSectionRegionMixin {
     @Inject(method = "getBlockState", at = @At("HEAD"), cancellable = true)
     private void kryptonite$modifyBlockRender(BlockPos pos, CallbackInfoReturnable<BlockState> cir) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null) return;
+        if (mc.level == null || mc.player == null) return;
+
+        DataContext blockContext = KryptoniteDataContext.withSavedBlockPosition(DataContext.forEntity(mc.player), mc.level, pos);
 
         for (ModifyBlockRenderAbility ability : ModifyBlockRenderAbility.Cache.get()) {
-            if (ability.doesApply(mc.level, pos)) {
+            if (ability.doesApply(blockContext)) {
                 cir.setReturnValue(ability.getBlockState());
                 return;
             }

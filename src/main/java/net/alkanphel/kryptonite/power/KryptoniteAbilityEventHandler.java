@@ -3,8 +3,8 @@ package net.alkanphel.kryptonite.power;
 import net.alkanphel.kryptonite.Kryptonite;
 import net.alkanphel.kryptonite.power.ability.*;
 import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContextKeys;
 import net.alkanphel.kryptonite.util.apoli.BlockUsePhase;
-import net.alkanphel.kryptonite.util.apoli.SavedBlockPosition;
 import net.alkanphel.kryptonite.util.apoli.ability.Prioritized;
 import net.alkanphel.kryptonite.util.apoli.ability.PriorityPhase;
 import net.alkanphel.kryptonite.util.apoli.StackClickPhase;
@@ -540,9 +540,11 @@ public class KryptoniteAbilityEventHandler {
     @SubscribeEvent // Modify Block Harvest ability
     public static void onPlayerHarvestCheck(PlayerEvent.HarvestCheck e) {
         LivingEntity living = e.getEntity();
+        Level level = living.level();
+        BlockPos blockPos = e.getPos();
 
-        var savedBlockPosition = new SavedBlockPosition(living.level(), e.getPos(), e.getTargetBlock(), living.level().getBlockEntity(e.getPos()));
-        ModifyBlockHarvestAbility.resolve(living, savedBlockPosition).ifPresent(e::setCanHarvest);
+        DataContext blockContext = KryptoniteDataContext.withSavedBlockPosition(DataContext.forEntity(living), level, blockPos, e.getTargetBlock(), level.getBlockEntity(blockPos));
+        ModifyBlockHarvestAbility.resolve(living, blockContext).ifPresent(e::setCanHarvest);
     }
 
     @SubscribeEvent // Prevent Block Use ability
@@ -607,7 +609,6 @@ public class KryptoniteAbilityEventHandler {
         BlockPos pos = e.getPos();
         BlockState state = e.getState();
 
-        SavedBlockPosition saved = new SavedBlockPosition(level, pos, state, level.getBlockEntity(pos));
         boolean harvested = state.canHarvestBlock(level, pos, player);
         Direction direction = Direction.UP; // fallback
 
@@ -617,10 +618,13 @@ public class KryptoniteAbilityEventHandler {
         }
 
         for (AbilityInstance<ActionOnBlockBreakAbility> instance : instances) {
-            DataContext context = DataContext.forAbility(player, instance);
-            if (!instance.getAbility().doesApply(context, saved, harvested)) continue;
+            DataContext blockContext = KryptoniteDataContext
+                    .withSavedBlockPosition(DataContext.forAbility(player, instance), level, pos, state, level.getBlockEntity(pos))
+                    .copy().with(KryptoniteDataContextKeys.DIRECTION, Optional.of(direction));
 
-            instance.getAbility().runActions(player, pos, direction);
+            if (!instance.getAbility().doesApply(blockContext, harvested)) continue;
+
+            instance.getAbility().runActions(blockContext);
         }
     }
 
@@ -629,10 +633,12 @@ public class KryptoniteAbilityEventHandler {
         if (!(e.getEntity() instanceof LivingEntity living)) return;
         if (!(e.getLevel() instanceof Level level)) return;
 
+        DataContext blockContext = KryptoniteDataContext.withSavedBlockPosition(DataContext.forEntity(living), level, e.getPos());
+
         // Prevent Farmland Trample ability
         for (AbilityInstance<PreventFarmlandTrampleAbility> instance : AbilityUtil.getEnabledInstances(living, KryptoniteAbilitySerializers.PREVENT_FARMLAND_TRAMPLE.get())) {
-            if (instance.getAbility().doesPrevent(level, e.getPos())) {
-                instance.getAbility().runActions(living);
+            if (instance.getAbility().doesPrevent(blockContext)) {
+                instance.getAbility().runActions(blockContext);
                 e.setCanceled(true);
                 return; // stops actions running for 'Action On Farmland Trample'
             }
@@ -640,13 +646,13 @@ public class KryptoniteAbilityEventHandler {
 
         // Action On Farmland Trample ability
         for (AbilityInstance<ActionOnFarmlandTrampleAbility> instance : AbilityUtil.getEnabledInstances(living, KryptoniteAbilitySerializers.ACTION_ON_FARMLAND_TRAMPLE.get())) {
-            if (instance.getAbility().doesApply(level, e.getPos())) {
-                instance.getAbility().runActions(living, level, e.getPos());
+            if (instance.getAbility().doesApply(blockContext)) {
+                instance.getAbility().runActions(blockContext);
             }
         }
     }
 
-    @SubscribeEvent // Acton On Bone Meal ability
+    @SubscribeEvent // Action On Bone Meal ability
     public static void onBlockBoneMeal(BonemealEvent e) {
         if (!(e.getPlayer() instanceof LivingEntity living) || !e.isValidBonemealTarget()) return;
 
@@ -654,8 +660,12 @@ public class KryptoniteAbilityEventHandler {
         if (level.isClientSide()) return;
 
         for (AbilityInstance<ActionOnBoneMealAbility> instance : AbilityUtil.getEnabledInstances(living, KryptoniteAbilitySerializers.ACTION_ON_BONE_MEAL.get())) {
-            if (instance.getAbility().doesApply(level, e.getPos())) {
-                instance.getAbility().runActions(living, level, e.getPos());
+            DataContext blockContext = KryptoniteDataContext
+                    .withSavedBlockPosition(DataContext.forAbility(living, instance), level, e.getPos())
+                    .copy().with(KryptoniteDataContextKeys.DIRECTION, Optional.empty());
+
+            if (instance.getAbility().doesApply(blockContext)) {
+                instance.getAbility().runActions(living, blockContext);
             }
         }
     }
@@ -874,15 +884,17 @@ public class KryptoniteAbilityEventHandler {
         if (!(e.getEntity() instanceof ServerPlayer player)) return;
         if (!(e.wakeImmediately() || e.updateLevel())) return;
 
-        var sleepingPos = player.getSleepingPos();
+        Optional<BlockPos> sleepingPos = player.getSleepingPos();
         if (sleepingPos.isEmpty()) return;
 
-        BlockPos pos = sleepingPos.get();
-
         for (AbilityInstance<ActionOnWakeUpAbility> instance : AbilityUtil.getEnabledInstances(player, KryptoniteAbilitySerializers.ACTION_ON_WAKE_UP.get())) {
-            if (!instance.getAbility().doesApply(pos, player)) continue;
+            DataContext blockContext = KryptoniteDataContext
+                    .withSavedBlockPosition(DataContext.forAbility(player, instance), player.level(), sleepingPos.get())
+                    .copy().with(KryptoniteDataContextKeys.DIRECTION, Optional.of(Direction.DOWN));
 
-            instance.getAbility().runActions(pos, Direction.DOWN, player);
+            if (!instance.getAbility().doesApply(blockContext)) continue;
+
+            instance.getAbility().runActions(blockContext);
         }
     }
 

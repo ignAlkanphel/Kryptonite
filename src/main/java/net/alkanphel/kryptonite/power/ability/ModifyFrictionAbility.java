@@ -5,8 +5,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.KryptoniteAbilitySerializers;
 import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.alkanphel.kryptonite.util.KryptoniteModifiers;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.entity.LivingEntity;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
@@ -34,8 +34,8 @@ public class ModifyFrictionAbility extends Ability {
         this.blockCondition = blockCondition;
     }
 
-    public boolean doesApply(LivingEntity entity, BlockPos pos) {
-        return blockCondition.isEmpty() || BlockCondition.checkConditions(blockCondition, entity.level(), pos);
+    public boolean doesApply(DataContext context) {
+        return blockCondition.isEmpty() || BlockCondition.checkConditions(blockCondition, context);
     }
 
     public float applyModifiers(float friction, AbilityInstance<?> instance, LivingEntity entity) {
@@ -46,10 +46,13 @@ public class ModifyFrictionAbility extends Ability {
         return KryptoniteModifiers.applyModifiers(friction, modifiers, DataContext.forAbility(entity, instance));
     }
 
-    public static float modifyFriction(LivingEntity entity, BlockPos pos, float originalFriction) {
+    public static float modifyFriction(LivingEntity entity, DataContext context, float originalFriction) {
         float friction = originalFriction;
+
         for (AbilityInstance<ModifyFrictionAbility> instance : AbilityUtil.getEnabledInstances(entity, KryptoniteAbilitySerializers.MODIFY_FRICTION.get())) {
-            if (instance.getAbility().doesApply(entity, pos)) {
+            DataContext abilityContext = KryptoniteDataContext.withSavedBlockPosition(DataContext.forAbility(entity, instance), context.getLevel(), context.getBlockPos());
+
+            if (instance.getAbility().doesApply(abilityContext)) {
                 friction = instance.getAbility().applyModifiers(friction, instance, entity);
             }
         }

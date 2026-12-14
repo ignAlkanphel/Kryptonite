@@ -6,7 +6,7 @@ import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.BlockConditionContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -14,6 +14,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.level.Level;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 import net.threetag.palladium.logic.value.holder.IntValueHolder;
 
 public record OffsetBlockCondition(BlockCondition blockCondition, IntValueHolder x, IntValueHolder y, IntValueHolder z) implements BlockCondition {
@@ -34,11 +35,15 @@ public record OffsetBlockCondition(BlockCondition blockCondition, IntValueHolder
     );
 
     @Override
-    public boolean test(BlockConditionContext context) {
-        Level level = context.level();
-        BlockPos offsetBlockPos = context.pos().offset(x.get(null), y.get(null), z.get(null));
+    public boolean test(DataContext context) {
+        Level level = context.getLevel();
+        BlockPos pos = context.getBlockPos();
+        if (level == null || pos == null) return false;
 
-        return level.hasChunkAt(offsetBlockPos) && blockCondition.test(level, offsetBlockPos);
+        BlockPos posOffset = pos.offset(x.get(context), y.get(context), z.get(context));
+        DataContext posContext = KryptoniteDataContext.withSavedBlockPosition(context, level, posOffset);
+
+        return context.getLevel().hasChunkAt(posOffset) && blockCondition.test(posContext);
     }
 
     @Override

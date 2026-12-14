@@ -6,6 +6,8 @@ import net.alkanphel.kryptonite.power.KryptoniteActionSerializers;
 import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.action.block.BoneMealBlockAction;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockAction;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContextKeys;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.server.level.ServerLevel;
@@ -13,6 +15,7 @@ import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.logic.action.Action;
 import net.threetag.palladium.logic.action.ActionSerializer;
 import net.threetag.palladium.logic.context.DataContext;
+import net.threetag.palladium.logic.context.DataContextKeys;
 import net.threetag.palladium.logic.value.holder.BooleanValueHolder;
 
 import java.util.List;
@@ -36,7 +39,13 @@ public class BlockActionAtAction extends Action {
         if (entity == null || !(entity.level() instanceof ServerLevel level)) return false;
 
         BlockPos pos = BlockPos.containing(entity.position());
-        BlockAction.runList(blockAction, level, pos, Optional.empty());
+
+        DataContext blockContext = KryptoniteDataContext
+                .withBlockPos(context, pos)
+                .with(DataContextKeys.LEVEL, level)
+                .with(KryptoniteDataContextKeys.DIRECTION, Optional.empty());
+
+        BlockAction.runList(blockAction, blockContext);
         return true;
     }
 

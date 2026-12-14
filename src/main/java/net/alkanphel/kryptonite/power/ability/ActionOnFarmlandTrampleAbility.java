@@ -7,14 +7,11 @@ import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.action.block.SummonBlockAction;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockAction;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.Level;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.logic.action.Action;
 import net.threetag.palladium.logic.action.RunCommandAction;
@@ -27,7 +24,6 @@ import net.threetag.palladium.power.energybar.EnergyBarUsage;
 import net.threetag.palladium.util.ParsedCommands;
 
 import java.util.List;
-import java.util.Optional;
 
 public class ActionOnFarmlandTrampleAbility extends Ability {
 
@@ -49,13 +45,13 @@ public class ActionOnFarmlandTrampleAbility extends Ability {
         this.blockCondition = blockCondition;
     }
 
-    public boolean doesApply(Level level, BlockPos pos) {
-        return blockCondition.isEmpty() || BlockCondition.checkConditions(blockCondition, level, pos);
+    public boolean doesApply(DataContext context) {
+        return blockCondition.isEmpty() || BlockCondition.checkConditions(blockCondition, context);
     }
 
-    public void runActions(LivingEntity entity, Level level, BlockPos pos) {
-        if (!action.isEmpty()) Action.runList(action, DataContext.forEntity(entity));
-        if (!blockAction.isEmpty()) BlockAction.runList(blockAction, level, pos, Optional.empty());
+    public void runActions(DataContext context) {
+        if (!action.isEmpty()) Action.runList(action, context);
+        if (!blockAction.isEmpty()) BlockAction.runList(blockAction, context);
     }
 
     @Override

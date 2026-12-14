@@ -1,5 +1,6 @@
 package net.alkanphel.kryptonite.power.logic.context;
 
+import net.alkanphel.kryptonite.util.apoli.SavedBlockPosition;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.damagesource.DamageSource;
@@ -7,6 +8,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.threetag.palladium.logic.context.DataContext;
 import net.threetag.palladium.logic.context.DataContextKeys;
@@ -29,6 +33,37 @@ public class KryptoniteDataContext {
     public static DataContext withBlockPos(DataContext context, BlockPos pos) {
         return context.copy()
                 .with(DataContextKeys.BLOCK_POS, pos);
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------------
+
+    public static DataContext forSavedBlockPosition(SavedBlockPosition savedBlockPosition) {
+        return withSavedBlockPosition(DataContext.create(), savedBlockPosition);
+    }
+
+    public static DataContext forSavedBlockPosition(Level level, BlockPos pos) {
+        return forSavedBlockPosition(new SavedBlockPosition(level, pos));
+    }
+
+    public static DataContext withSavedBlockPosition(DataContext context, Level level, BlockPos pos) {
+        return withSavedBlockPosition(context, new SavedBlockPosition(level, pos));
+    }
+
+    public static DataContext withSavedBlockPosition(DataContext context, Level level, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity) {
+        return withSavedBlockPosition(context, new SavedBlockPosition(level, pos, state, blockEntity));
+    }
+
+    public static DataContext withSavedBlockPosition(DataContext context, LevelReader level, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity) {
+        return withSavedBlockPosition(context, new SavedBlockPosition(level, pos, state, blockEntity));
+    }
+
+    public static DataContext withSavedBlockPosition(DataContext context, SavedBlockPosition savedBlockPosition) {
+        return context.copy()
+                .with(KryptoniteDataContextKeys.SAVED_BLOCK_POSITION, savedBlockPosition)
+                .with(DataContextKeys.LEVEL, (Level) savedBlockPosition.getLevel())
+                .with(DataContextKeys.BLOCK_POS, savedBlockPosition.getPos())
+                .with(KryptoniteDataContextKeys.BLOCK_STATE, savedBlockPosition.getState())
+                .with(KryptoniteDataContextKeys.BLOCK_ENTITY, savedBlockPosition.getEntity());
     }
 
     // ------------------------------------------------------------------------------------------------------------------------

@@ -1,12 +1,10 @@
 package net.alkanphel.kryptonite.power.logic.condition.block;
 
-import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.MapCodec;
 import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.BlockConditionContext;
 import net.alkanphel.kryptonite.util.KryptoniteCodecs;
 import net.alkanphel.kryptonite.util.apoli.Shape;
 import net.alkanphel.kryptonite.util.apoli.ability.DistanceFromCoordinates;
@@ -15,6 +13,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.documentation.SettingType;
+import net.threetag.palladium.logic.context.DataContext;
 import net.threetag.palladium.logic.value.holder.BooleanValueHolder;
 import net.threetag.palladium.logic.value.holder.DoubleValueHolder;
 import net.threetag.palladium.util.NumberComparator;
@@ -28,8 +27,8 @@ public record DistanceFromCoordinatesBlockCondition(Reference reference, Shape s
     public static final StreamCodec<RegistryFriendlyByteBuf, DistanceFromCoordinatesBlockCondition> STREAM_CODEC = DistanceFromCoordinates.streamCodec(DistanceFromCoordinatesBlockCondition::new);
 
     @Override
-    public boolean test(BlockConditionContext context) {
-        return testCondition(Either.left(context));
+    public boolean test(DataContext context) {
+        return testCondition(context);
     }
 
     @Override

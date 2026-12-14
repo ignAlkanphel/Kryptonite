@@ -7,6 +7,7 @@ import net.alkanphel.kryptonite.power.KryptoniteAbilitySerializers;
 import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.condition.block.BlockBlockCondition;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -59,7 +60,8 @@ public class IntangibilityAbility extends Ability {
     }
 
     public boolean doesApply(LivingEntity entity, AbilityInstance<IntangibilityAbility> instance, BlockPos pos) {
-        return blockCondition.isEmpty() || blacklist.get(DataContext.forAbility(entity, instance)) != BlockCondition.checkConditions(blockCondition, entity.level(), pos);
+        DataContext blockContext = KryptoniteDataContext.withSavedBlockPosition(DataContext.forAbility(entity, instance), entity.level(), pos);
+        return blockCondition.isEmpty() || blacklist.get(DataContext.forAbility(entity, instance)) != BlockCondition.checkConditions(blockCondition, blockContext);
     }
 
     public boolean shouldPhase(LivingEntity entity, AbilityInstance<IntangibilityAbility> instance, VoxelShape shape, BlockPos pos) {

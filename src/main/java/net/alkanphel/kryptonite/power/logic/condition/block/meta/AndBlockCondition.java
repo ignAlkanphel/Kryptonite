@@ -8,13 +8,13 @@ import net.alkanphel.kryptonite.power.logic.condition.block.FrictionBlockConditi
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.BlockConditionContext;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 import net.threetag.palladium.logic.value.StaticValue;
 import net.threetag.palladium.util.NumberComparator;
 import net.threetag.palladium.util.PalladiumHolderSet;
@@ -33,7 +33,7 @@ public record AndBlockCondition(List<BlockCondition> blockConditions) implements
     ));
 
     @Override
-    public boolean test(BlockConditionContext context) {
+    public boolean test(DataContext context) {
         for (BlockCondition blockCondition : this.blockConditions) {
             if (!blockCondition.test(context)) {
                 return false;

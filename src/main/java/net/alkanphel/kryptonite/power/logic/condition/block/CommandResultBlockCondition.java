@@ -6,7 +6,7 @@ import net.alkanphel.kryptonite.power.logic.BlockLogicEnvironment;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.BlockConditionContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContextKeys;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 import net.threetag.palladium.logic.value.StaticValue;
 import net.threetag.palladium.logic.value.Value;
 import net.threetag.palladium.logic.value.holder.StringValueHolder;
@@ -45,11 +46,13 @@ public record CommandResultBlockCondition(StringValueHolder command, NumberCompa
     );
 
     @Override
-    public boolean test(BlockConditionContext context) {
-        BlockState blockState = context.blockState();
-        BlockPos pos = context.pos();
+    public boolean test(DataContext context) {
+        if (!(context.getLevel() instanceof ServerLevel serverLevel)) return false;
 
-        if (!(context.level() instanceof ServerLevel serverLevel)) return false;
+        BlockState blockState = context.get(KryptoniteDataContextKeys.BLOCK_STATE);
+
+        BlockPos blockPos = context.getBlockPos();
+        if (blockPos == null) return false;
 
         MinecraftServer server = serverLevel.getServer();
         AtomicInteger result = new AtomicInteger();
@@ -58,7 +61,7 @@ public record CommandResultBlockCondition(StringValueHolder command, NumberCompa
 
         CommandSourceStack source = new CommandSourceStack(
                 CommandSource.NULL,
-                Vec3.atCenterOf(pos),
+                Vec3.atCenterOf(blockPos),
                 Vec2.ZERO,
                 serverLevel,
                 PermissionSet.ALL_PERMISSIONS,
@@ -69,9 +72,9 @@ public record CommandResultBlockCondition(StringValueHolder command, NumberCompa
         );
 
         source = source.withCallback((success, returnValue) -> result.set(returnValue));
-        server.getCommands().performPrefixedCommand(source, command.get(null));
+        server.getCommands().performPrefixedCommand(source, command.get(context));
 
-        return comparator.compare(result.get(), compareTo.getAsInt(null));
+        return comparator.compare(result.get(), compareTo.getAsInt(context));
     }
 
     @Override

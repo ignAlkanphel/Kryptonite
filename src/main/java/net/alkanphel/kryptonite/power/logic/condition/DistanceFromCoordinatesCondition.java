@@ -1,6 +1,5 @@
 package net.alkanphel.kryptonite.power.logic.condition;
 
-import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.MapCodec;
 import net.alkanphel.kryptonite.power.KryptoniteConditionSerializers;
 import net.alkanphel.kryptonite.power.KryptoniteDocumented;
@@ -32,7 +31,7 @@ public record DistanceFromCoordinatesCondition(Reference reference, Shape shape,
         var entity = context.getEntity();
         if (entity == null) return false;
 
-        return testCondition(Either.right(context));
+        return testCondition(context);
     }
 
     @Override

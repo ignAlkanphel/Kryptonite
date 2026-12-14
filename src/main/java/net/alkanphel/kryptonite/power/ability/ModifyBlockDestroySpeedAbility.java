@@ -6,6 +6,7 @@ import net.alkanphel.kryptonite.power.KryptoniteAbilitySerializers;
 import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.condition.block.BlockBlockCondition;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.alkanphel.kryptonite.util.KryptoniteModifiers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -42,8 +43,8 @@ public class ModifyBlockDestroySpeedAbility extends Ability {
         this.blockCondition = blockCondition;
     }
 
-    public boolean doesApply(LivingEntity entity, BlockPos pos) {
-        return blockCondition.isEmpty() || BlockCondition.checkConditions(blockCondition, entity.level(), pos);
+    public boolean doesApply(DataContext context) {
+        return blockCondition.isEmpty() || BlockCondition.checkConditions(blockCondition, context);
     }
 
     public float applySpeedModifiers(float value, AbilityInstance<?> instance, LivingEntity entity) {
@@ -57,9 +58,11 @@ public class ModifyBlockDestroySpeedAbility extends Ability {
     }
 
     public static float applySpeedModifiers(float value, LivingEntity entity, BlockPos pos) {
+        DataContext blockContext = KryptoniteDataContext.withSavedBlockPosition(DataContext.forEntity(entity), entity.level(), pos);
+
         for (AbilityInstance<ModifyBlockDestroySpeedAbility> instance : AbilityUtil.getEnabledInstances(entity, KryptoniteAbilitySerializers.MODIFY_BLOCK_DESTROY_SPEED.get())) {
             var ability = instance.getAbility();
-            if (!ability.doesApply(entity, pos)) continue;
+            if (!ability.doesApply(blockContext)) continue;
 
             value = ability.applySpeedModifiers(value, instance, entity);
         }
@@ -68,9 +71,11 @@ public class ModifyBlockDestroySpeedAbility extends Ability {
     }
 
     public static float applyHardnessModifiers(float value, LivingEntity entity, BlockPos pos) {
+        DataContext blockContext = KryptoniteDataContext.withSavedBlockPosition(DataContext.forEntity(entity), entity.level(), pos);
+
         for (AbilityInstance<ModifyBlockDestroySpeedAbility> instance : AbilityUtil.getEnabledInstances(entity, KryptoniteAbilitySerializers.MODIFY_BLOCK_DESTROY_SPEED.get())) {
             var ability = instance.getAbility();
-            if (!ability.doesApply(entity, pos)) continue;
+            if (!ability.doesApply(blockContext)) continue;
 
             value = ability.applyHardnessModifiers(value, instance, entity);
         }

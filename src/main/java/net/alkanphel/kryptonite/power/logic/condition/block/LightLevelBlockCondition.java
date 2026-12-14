@@ -6,7 +6,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.BlockConditionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.util.StringRepresentable;
@@ -14,6 +13,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.documentation.SettingType;
+import net.threetag.palladium.logic.context.DataContext;
 import net.threetag.palladium.logic.value.StaticValue;
 import net.threetag.palladium.logic.value.Value;
 import net.threetag.palladium.util.NumberComparator;
@@ -31,16 +31,17 @@ public record LightLevelBlockCondition(Optional<LightType> lightType, NumberComp
     ).apply(instance, LightLevelBlockCondition::new));
 
     @Override
-    public boolean test(BlockConditionContext context) {
-        Level level = context.level();
-        BlockPos pos = context.pos();
+    public boolean test(DataContext context) {
+        Level level = context.getLevel();
+        BlockPos pos = context.getBlockPos();
+        if (level == null || pos == null) return false;
 
         int lightLevel = lightType.map(type -> switch (type) {
             case SKY -> level.getBrightness(LightLayer.SKY, pos);
             case BLOCK -> level.getBrightness(LightLayer.BLOCK, pos);
         }).orElseGet(() -> level.getLightEngine().getRawBrightness(pos, level.getSkyDarken()));
 
-        int comparedValue = compareTo.getAsInt(null);
+        int comparedValue = compareTo.getAsInt(context);
 
         return comparator.compare(lightLevel, comparedValue);
     }

@@ -6,15 +6,17 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.BlockConditionContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContextKeys;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.documentation.SettingType;
+import net.threetag.palladium.logic.context.DataContext;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
@@ -31,8 +33,8 @@ public record BlockInstanceofBlockCondition(Type type) implements BlockCondition
     );
 
     @Override
-    public boolean test(BlockConditionContext context) {
-        var state = context.blockState();
+    public boolean test(DataContext context) {
+        BlockState state = context.get(KryptoniteDataContextKeys.BLOCK_STATE);
 
         return switch (type()) {
             case AIR -> state.isAir();

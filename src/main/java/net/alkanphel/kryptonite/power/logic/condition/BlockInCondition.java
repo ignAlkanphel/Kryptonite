@@ -6,6 +6,7 @@ import net.alkanphel.kryptonite.power.KryptoniteConditionSerializers;
 import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.condition.block.BlockBlockCondition;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
@@ -38,7 +39,8 @@ public record BlockInCondition(List<BlockCondition> blockCondition) implements C
         var entity = context.getEntity();
         if (entity == null) return false;
 
-        return blockCondition.isEmpty() || BlockCondition.checkConditions(blockCondition, entity.level(), entity.blockPosition());
+        DataContext blockContext = KryptoniteDataContext.withSavedBlockPosition(context, entity.level(), entity.blockPosition());
+        return blockCondition.isEmpty() || BlockCondition.checkConditions(blockCondition, blockContext);
     }
 
     @Override

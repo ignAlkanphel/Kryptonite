@@ -1,9 +1,9 @@
 package net.alkanphel.kryptonite.power.logic.condition.block.internal;
 
 import net.alkanphel.kryptonite.power.logic.BlockLogicEnvironment;
-import net.alkanphel.kryptonite.power.logic.context.BlockConditionContext;
 import net.alkanphel.kryptonite.registry.KryptoniteRegistries;
 import net.minecraft.resources.Identifier;
+import net.threetag.palladium.logic.context.DataContext;
 
 public record SidedBlockCondition(BlockCondition condition, BlockLogicEnvironment environment, Identifier typeId) implements BlockCondition {
 
@@ -23,7 +23,7 @@ public record SidedBlockCondition(BlockCondition condition, BlockLogicEnvironmen
     }
 
     @Override
-    public boolean test(BlockConditionContext context) {
+    public boolean test(DataContext context) {
         if (!this.environment.matches(context)) {
             this.environment.warnMismatch(this.typeId);
         }

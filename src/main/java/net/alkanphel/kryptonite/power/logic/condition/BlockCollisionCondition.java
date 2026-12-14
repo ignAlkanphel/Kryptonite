@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.KryptoniteConditionSerializers;
 import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -52,7 +53,9 @@ public record BlockCollisionCondition(Value offsetX, Value offsetY, Value offset
         for (BlockPos pos : BlockPos.betweenClosed(min, max)) {
             BlockState state = level.getBlockState(pos);
             if (state.getCollisionShape(level, pos).isEmpty()) continue;
-            if (blockCondition.isEmpty() || BlockCondition.checkConditions(blockCondition, level, pos)) return true;
+
+            DataContext blockContext = KryptoniteDataContext.withSavedBlockPosition(context, level, pos);
+            if (blockCondition.isEmpty() || BlockCondition.checkConditions(blockCondition, blockContext)) return true;
         }
 
         return false;

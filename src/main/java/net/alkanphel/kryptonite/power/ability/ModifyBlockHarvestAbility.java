@@ -7,7 +7,6 @@ import net.alkanphel.kryptonite.power.KryptoniteAbilitySerializers;
 import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.condition.block.BlockBlockCondition;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
-import net.alkanphel.kryptonite.util.apoli.SavedBlockPosition;
 import net.alkanphel.kryptonite.util.apoli.ability.Prioritized;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
@@ -55,17 +54,15 @@ public class ModifyBlockHarvestAbility extends Ability implements Prioritized {
         return allow.get(context);
     }
 
-    public boolean doesApply(SavedBlockPosition savedBlockPosition) {
-        return blockCondition.isEmpty() || BlockCondition.checkConditions(blockCondition, savedBlockPosition);
+    public boolean doesApply(DataContext context) {
+        return blockCondition.isEmpty() || BlockCondition.checkConditions(blockCondition, context);
     }
 
-    public static Optional<Boolean> resolve(LivingEntity entity, SavedBlockPosition savedBlock) {
-        DataContext context = DataContext.forEntity(entity);
-
+    public static Optional<Boolean> resolve(LivingEntity entity, DataContext context) {
         return AbilityUtil.getEnabledInstances(entity, KryptoniteAbilitySerializers.MODIFY_BLOCK_HARVEST.get())
                 .stream()
                 .map(AbilityInstance::getAbility)
-                .filter(ability -> ability.doesApply(savedBlock))
+                .filter(ability -> ability.doesApply(context))
                 .max(Comparator.comparingInt(ModifyBlockHarvestAbility::getPriority).thenComparing(ability -> ability.isAllowed(context)))
                 .map(ability -> ability.isAllowed(context));
     }

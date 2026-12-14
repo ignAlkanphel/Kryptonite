@@ -5,7 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.BlockConditionContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContextKeys;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -13,7 +13,10 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 
 public record NbtBlockCondition(CompoundTag nbt) implements BlockCondition {
 
@@ -27,11 +30,12 @@ public record NbtBlockCondition(CompoundTag nbt) implements BlockCondition {
     );
 
     @Override
-    public boolean test(BlockConditionContext context) {
-        return context.blockEntity()
-                .map(be -> be.saveWithoutMetadata(context.level().registryAccess()))
-                .map(beNbt -> NbtUtils.compareNbt(nbt, beNbt, true))
-                .orElse(false);
+    public boolean test(DataContext context) {
+        Level level = context.getLevel();
+        if (level == null) return false;
+
+        BlockEntity blockEntity = context.get(KryptoniteDataContextKeys.BLOCK_ENTITY);
+        return blockEntity != null && NbtUtils.compareNbt(nbt, blockEntity.saveWithoutMetadata(level.registryAccess()), true);
     }
 
     @Override

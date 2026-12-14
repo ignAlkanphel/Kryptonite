@@ -8,16 +8,12 @@ import net.alkanphel.kryptonite.power.logic.action.block.ReplaceBlockAction;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockAction;
 import net.alkanphel.kryptonite.power.logic.condition.block.BlockBlockCondition;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
-import net.alkanphel.kryptonite.util.apoli.SavedBlockPosition;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.logic.action.Action;
@@ -33,7 +29,6 @@ import net.threetag.palladium.util.PalladiumHolderSet;
 import net.threetag.palladium.util.ParsedCommands;
 
 import java.util.List;
-import java.util.Optional;
 
 public class ActionOnBlockBreakAbility extends Ability {
 
@@ -58,17 +53,17 @@ public class ActionOnBlockBreakAbility extends Ability {
         this.onlyWhenHarvested = onlyWhenHarvested;
     }
 
-    public boolean doesApply(DataContext context, SavedBlockPosition savedBlock, boolean harvestedSuccessfully) {
+    public boolean doesApply(DataContext context, boolean harvestedSuccessfully) {
         if (onlyWhenHarvested.get(context) && !harvestedSuccessfully) return false;
 
-        return blockCondition.isEmpty() || BlockCondition.checkConditions(blockCondition, savedBlock);
+        return blockCondition.isEmpty() || BlockCondition.checkConditions(blockCondition, context);
     }
 
-    public void runActions(Player player, BlockPos pos, Direction direction) {
-        if (!blockAction.isEmpty()) BlockAction.runList(blockAction, player.level(), pos, Optional.of(direction));
+    public void runActions(DataContext context) {
+        if (!blockAction.isEmpty()) BlockAction.runList(blockAction, context);
 
-        if (!action.isEmpty() && player.level() instanceof ServerLevel) {
-            Action.runList(action, DataContext.forEntity(player));
+        if (!action.isEmpty() && context.getLevel() instanceof ServerLevel) {
+            Action.runList(action, context);
         }
     }
 

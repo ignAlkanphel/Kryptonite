@@ -4,11 +4,11 @@ import com.mojang.serialization.MapCodec;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.BlockConditionContext;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 
 public record InRainBlockCondition() implements BlockCondition {
 
@@ -16,8 +16,12 @@ public record InRainBlockCondition() implements BlockCondition {
     public static final StreamCodec<RegistryFriendlyByteBuf, InRainBlockCondition> STREAM_CODEC = StreamCodec.unit(new InRainBlockCondition());
 
     @Override
-    public boolean test(BlockConditionContext context) {
-        return context.level().isRainingAt(context.pos().above());
+    public boolean test(DataContext context) {
+        var level = context.getLevel();
+        var pos = context.getBlockPos();
+        if (level == null || pos == null) return false;
+
+        return level.isRainingAt(pos.above());
     }
 
     @Override

@@ -4,12 +4,13 @@ import com.mojang.serialization.MapCodec;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.BlockConditionContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContextKeys;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 
 public record WaterLoggableBlockCondition() implements BlockCondition {
 
@@ -17,8 +18,8 @@ public record WaterLoggableBlockCondition() implements BlockCondition {
     public static final StreamCodec<RegistryFriendlyByteBuf, WaterLoggableBlockCondition> STREAM_CODEC = StreamCodec.unit(new WaterLoggableBlockCondition());
 
     @Override
-    public boolean test(BlockConditionContext context) {
-        return context.blockState().getBlock() instanceof SimpleWaterloggedBlock;
+    public boolean test(DataContext context) {
+        return context.get(KryptoniteDataContextKeys.BLOCK_STATE).getBlock() instanceof SimpleWaterloggedBlock;
     }
 
     @Override

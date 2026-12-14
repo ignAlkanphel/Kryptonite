@@ -6,6 +6,7 @@ import net.alkanphel.kryptonite.power.KryptoniteConditionSerializers;
 import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.condition.block.BlockBlockCondition;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -65,7 +66,8 @@ public record BlockInAnywhereCondition(List<BlockCondition> blockCondition, Numb
                 for (int z = minPos.getZ(); z <= maxPos.getZ() && matches < threshold; z++) {
                     mutablePos.set(x, y, z);
 
-                    if (blockCondition.isEmpty() || BlockCondition.checkConditions(blockCondition, entity.level(), mutablePos)) {
+                    DataContext blockContext = KryptoniteDataContext.withSavedBlockPosition(context, entity.level(), mutablePos);
+                    if (blockCondition.isEmpty() || BlockCondition.checkConditions(blockCondition, blockContext)) {
                         matches++;
                     }
                 }

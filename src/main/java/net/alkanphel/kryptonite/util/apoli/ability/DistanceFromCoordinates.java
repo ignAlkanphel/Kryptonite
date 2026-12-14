@@ -1,10 +1,8 @@
 package net.alkanphel.kryptonite.util.apoli.ability;
 
-import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.alkanphel.kryptonite.power.logic.context.BlockConditionContext;
 import net.alkanphel.kryptonite.util.KryptoniteCodecs;
 import net.alkanphel.kryptonite.util.apoli.Shape;
 import net.minecraft.core.BlockPos;
@@ -15,7 +13,6 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 import net.threetag.palladium.logic.context.DataContext;
-import net.threetag.palladium.logic.context.DataContextKeys;
 import net.threetag.palladium.logic.value.holder.BooleanValueHolder;
 import net.threetag.palladium.logic.value.holder.DoubleValueHolder;
 import net.threetag.palladium.util.NumberComparator;
@@ -86,16 +83,10 @@ public interface DistanceFromCoordinates {
         T create(Reference reference, Shape shape, Optional<Integer> roundToDigit, Optional<KryptoniteCodecs.Vec3dValue> offset, NumberComparator comparator, DoubleValueHolder compareTo, BooleanValueHolder scaleReferenceToDimension, BooleanValueHolder scaleDistanceToDimension, BooleanValueHolder ignoreX, BooleanValueHolder ignoreY, BooleanValueHolder ignoreZ);
     }
 
-    default boolean testCondition(Either<BlockConditionContext, DataContext> context) {
-        Level level = context.map(BlockConditionContext::level, DataContext::getLevel);
-        BlockPos pos = context.map(BlockConditionContext::pos, DataContext::getBlockPos);
-
-        DataContext dataContext = context.map(
-                blockContext -> DataContext.create()
-                        .with(DataContextKeys.LEVEL, blockContext.level())
-                        .with(DataContextKeys.BLOCK_POS, blockContext.pos()),
-                existingContext -> existingContext
-        );
+    default boolean testCondition(DataContext context) {
+        Level level = context.getLevel();
+        BlockPos pos = context.getBlockPos();
+        if (level == null || pos == null) return false;
 
         double coordinateScale = level.dimensionType().coordinateScale();
 
@@ -130,13 +121,13 @@ public interface DistanceFromCoordinates {
         }
 
         if (offset().isPresent()) {
-            var offset = offset().get().get(dataContext);
+            var offset = offset().get().get(context);
             x += offset.x;
             y += offset.y;
             z += offset.z;
         }
 
-        if (scaleReferenceToDimension().get(dataContext) && (x != 0 || z != 0)) {
+        if (scaleReferenceToDimension().get(context) && (x != 0 || z != 0)) {
 
             //	Upon further investigation, a dimension cannot have a coordinate scale of absolute 0 as its value is bound from
             //	1.0E-5F (0.00001) to 3.0E7 (30000000), meaning that this section may be unnecessary?	-eggohito
@@ -153,11 +144,11 @@ public interface DistanceFromCoordinates {
 
         }
 
-        double xDistance = ignoreX().get(dataContext) ? 0 : Math.abs(pos.getX() - x);
-        double yDistance = ignoreY().get(dataContext) ? 0 : Math.abs(pos.getY() - y);
-        double zDistance = ignoreZ().get(dataContext) ? 0 : Math.abs(pos.getZ() - z);
+        double xDistance = ignoreX().get(context) ? 0 : Math.abs(pos.getX() - x);
+        double yDistance = ignoreY().get(context) ? 0 : Math.abs(pos.getY() - y);
+        double zDistance = ignoreZ().get(context) ? 0 : Math.abs(pos.getZ() - z);
 
-        if (scaleDistanceToDimension().get(dataContext)) {
+        if (scaleDistanceToDimension().get(context)) {
             xDistance *= coordinateScale;
             zDistance *= coordinateScale;
         }
@@ -167,7 +158,7 @@ public interface DistanceFromCoordinates {
                 .map(scale -> new BigDecimal(distance).setScale(scale, RoundingMode.HALF_UP).doubleValue())
                 .orElse(distance);
 
-        return comparator().compare(scaledDistance, compareTo().get(dataContext));
+        return comparator().compare(scaledDistance, compareTo().get(context));
     }
 
     enum Reference implements StringRepresentable {

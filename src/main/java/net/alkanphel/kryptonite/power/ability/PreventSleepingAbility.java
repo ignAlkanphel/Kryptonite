@@ -7,12 +7,12 @@ import net.alkanphel.kryptonite.power.KryptoniteAbilitySerializers;
 import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.condition.block.BlockBlockCondition;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.level.Level;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.logic.context.DataContext;
 import net.threetag.palladium.logic.value.holder.BooleanValueHolder;
@@ -31,7 +31,7 @@ public class PreventSleepingAbility extends Ability {
     public static final MapCodec<PreventSleepingAbility> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             BlockCondition.LIST_CODEC.optionalFieldOf("block_conditions", List.of()).forGetter(ab -> ab.blockCondition),
             BooleanValueHolder.CODEC.optionalFieldOf("set_spawn", BooleanValueHolder.FALSE).forGetter(ab -> ab.setSpawn),
-            StringValueHolder.CODEC.optionalFieldOf("message", new StringValueHolder("Sleep is being prevented via ability!")).forGetter(ab -> ab.message),
+            StringValueHolder.CODEC.optionalFieldOf("message", new StringValueHolder(DEFAULT_MESSAGE)).forGetter(ab -> ab.message),
             Codec.intRange(0, Integer.MAX_VALUE).optionalFieldOf("priority", 0).forGetter(ab -> ab.priority),
             propertiesCodec(), stateCodec(), energyBarUsagesCodec()
     ).apply(instance, PreventSleepingAbility::new));
@@ -49,34 +49,38 @@ public class PreventSleepingAbility extends Ability {
         this.priority = priority;
     }
 
-    public boolean doesPrevent(Level level, BlockPos pos) {
-        return blockCondition.isEmpty() || BlockCondition.checkConditions(blockCondition, level, pos);
+    public boolean doesPrevent(DataContext context) {
+        return blockCondition.isEmpty() || BlockCondition.checkConditions(blockCondition, context);
     }
 
-    private static List<AbilityInstance<PreventSleepingAbility>> getSortedAbilities(ServerPlayer player) {
+    private static DataContext getContext(ServerPlayer player, AbilityInstance<PreventSleepingAbility> instance, BlockPos bedPos) {
+        return KryptoniteDataContext.withSavedBlockPosition(DataContext.forAbility(player, instance), player.level(), bedPos);
+    }
+
+    private static List<AbilityInstance<PreventSleepingAbility>> getSortedAbilities(ServerPlayer player, BlockPos bedPos) {
         return AbilityUtil.getEnabledInstances(player, KryptoniteAbilitySerializers.PREVENT_SLEEPING.get())
                 .stream()
-                .sorted(Comparator.comparingInt((AbilityInstance<PreventSleepingAbility> instance) -> instance.getAbility().priority).reversed().thenComparing(Comparator.comparingInt((AbilityInstance<PreventSleepingAbility> instance) -> instance.getAbility().setSpawn.get(DataContext.forAbility(player, instance)) ? 1 : 0).reversed()))
+                .sorted(Comparator.comparingInt((AbilityInstance<PreventSleepingAbility> instance) -> instance.getAbility().priority).reversed().thenComparing(Comparator.comparingInt((AbilityInstance<PreventSleepingAbility> instance) -> instance.getAbility().setSpawn.get(getContext(player, instance, bedPos)) ? 1 : 0).reversed()))
                 .toList();
     }
 
     public static boolean isSleepPrevented(ServerPlayer player, BlockPos bedPos) {
-        return getSortedAbilities(player).stream().anyMatch(instance -> instance.getAbility().doesPrevent(player.level(), bedPos));
+        return getSortedAbilities(player, bedPos).stream().anyMatch(instance -> instance.getAbility().doesPrevent(getContext(player, instance, bedPos)));
     }
 
     public static boolean isSpawnPrevented(ServerPlayer player, BlockPos bedPos) {
-        return getSortedAbilities(player).stream()
-                .filter(instance -> instance.getAbility().doesPrevent(player.level(), bedPos))
+        return getSortedAbilities(player, bedPos).stream()
+                .filter(instance -> instance.getAbility().doesPrevent(getContext(player, instance, bedPos)))
                 .findFirst()
-                .map(instance -> !instance.getAbility().setSpawn.get(DataContext.forAbility(player, instance)))
+                .map(instance -> !instance.getAbility().setSpawn.get(getContext(player, instance, bedPos)))
                 .orElse(false);
     }
 
     public static String getSleepMessage(ServerPlayer player, BlockPos bedPos) {
-        return getSortedAbilities(player).stream()
-                .filter(instance -> instance.getAbility().doesPrevent(player.level(), bedPos))
+        return getSortedAbilities(player, bedPos).stream()
+                .filter(instance -> instance.getAbility().doesPrevent(getContext(player, instance, bedPos)))
                 .findFirst()
-                .map(instance -> instance.getAbility().message.get(DataContext.forAbility(player, instance)))
+                .map(instance -> instance.getAbility().message.get(getContext(player, instance, bedPos)))
                 .orElse(DEFAULT_MESSAGE);
     }
 

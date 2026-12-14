@@ -8,6 +8,8 @@ import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockAction;
 import net.alkanphel.kryptonite.power.logic.condition.block.BlockBlockCondition;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContextKeys;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -92,7 +94,11 @@ public class GameEventListenerAbility extends Ability {
             return;
         }
 
-        if (!BlockCondition.checkConditions(blockCondition, living.level(), blockPos)) {
+        DataContext blockContext = KryptoniteDataContext
+                .withSavedBlockPosition(DataContext.forAbility(living, instance), living.level(), blockPos)
+                .copy().with(KryptoniteDataContextKeys.DIRECTION, Optional.empty());
+
+        if (!BlockCondition.checkConditions(blockCondition, blockContext)) {
             return;
         }
 
@@ -101,7 +107,7 @@ public class GameEventListenerAbility extends Ability {
         }
 
         if (!blockAction.isEmpty()) {
-            BlockAction.runList(blockAction, living.level(), blockPos, Optional.empty());
+            BlockAction.runList(blockAction, blockContext);
         }
     }
 

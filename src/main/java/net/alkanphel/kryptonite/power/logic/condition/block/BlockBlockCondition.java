@@ -6,7 +6,7 @@ import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.BlockConditionContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContextKeys;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
@@ -17,6 +17,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.registries.holdersets.OrHolderSet;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 import net.threetag.palladium.util.PalladiumHolderSet;
 
 import java.util.List;
@@ -28,8 +29,8 @@ public record BlockBlockCondition(PalladiumHolderSet<Block> block) implements Bl
     ).apply(instance, BlockBlockCondition::new));
 
     @Override
-    public boolean test(BlockConditionContext context) {
-        Holder<Block> holder = context.blockState().typeHolder();
+    public boolean test(DataContext context) {
+        Holder<Block> holder = context.get(KryptoniteDataContextKeys.BLOCK_STATE).typeHolder();
         return block.contains(holder);
     }
 

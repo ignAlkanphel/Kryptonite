@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.alkanphel.kryptonite.network.p2c.S2CSyncAttacker;
 import net.alkanphel.kryptonite.power.KryptoniteAbilitySerializers;
 import net.alkanphel.kryptonite.power.ability.*;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.alkanphel.kryptonite.util.apoli.InventoryUtil;
 import net.alkanphel.kryptonite.util.apoli.access.ArmorOverrideHolder;
 import net.alkanphel.kryptonite.util.apoli.access.EntityLinkedItemStack;
@@ -17,10 +18,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.network.PacketDistributor;
+import net.threetag.palladium.logic.context.DataContext;
 import net.threetag.palladium.power.ability.AbilityUtil;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -106,10 +109,12 @@ public abstract class LivingEntityMixin extends Entity implements ArmorOverrideH
 
     // Modify Friction ability
     @Redirect(method = "travelInAir", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getFriction(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/Entity;)F"))
-    private float kryptonite$modifyFriction(BlockState state, net.minecraft.world.level.LevelReader level, BlockPos pos, net.minecraft.world.entity.Entity entity) {
+    private float kryptonite$modifyFriction(BlockState state, LevelReader level, BlockPos pos, Entity entity) {
         float original = state.getFriction(level, pos, entity);
         if (!(entity instanceof LivingEntity living)) return original;
-        return ModifyFrictionAbility.modifyFriction(living, pos, original);
+
+        DataContext context = KryptoniteDataContext.withSavedBlockPosition(DataContext.forEntity(living), level, pos, state, level.getBlockEntity(pos));
+        return ModifyFrictionAbility.modifyFriction(living, context, original);
     }
 
     // Modify Effects ability

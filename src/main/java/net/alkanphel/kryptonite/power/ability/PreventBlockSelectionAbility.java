@@ -6,13 +6,13 @@ import net.alkanphel.kryptonite.power.KryptoniteAbilitySerializers;
 import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.condition.block.BlockBlockCondition;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.logic.context.DataContext;
 import net.threetag.palladium.logic.value.holder.BooleanValueHolder;
@@ -39,18 +39,30 @@ public class PreventBlockSelectionAbility extends Ability {
         this.visualOnly = visualOnly;
     }
 
-    public boolean doesPrevent(Level level, BlockPos pos) {
-        return blockCondition.isEmpty() || BlockCondition.checkConditions(blockCondition, level, pos);
+    public boolean doesPrevent(DataContext context) {
+        return blockCondition.isEmpty() || BlockCondition.checkConditions(blockCondition, context);
+    }
+
+    private static DataContext getContext(LivingEntity living, AbilityInstance<PreventBlockSelectionAbility> instance, BlockPos pos) {
+        return KryptoniteDataContext.withSavedBlockPosition(DataContext.forAbility(living, instance), living.level(), pos);
     }
 
     public static boolean doesPrevent(LivingEntity living, BlockPos pos) {
         if (living == null) return false;
-        return AbilityUtil.getEnabledInstances(living, KryptoniteAbilitySerializers.PREVENT_BLOCK_SELECTION.get()).stream().anyMatch(instance -> !instance.getAbility().visualOnly.get(DataContext.forAbility(living, instance)) && instance.getAbility().doesPrevent(living.level(), pos));
+        return AbilityUtil.getEnabledInstances(living, KryptoniteAbilitySerializers.PREVENT_BLOCK_SELECTION.get())
+                .stream()
+                .anyMatch(instance -> {
+                    DataContext context = getContext(living, instance, pos);
+                    return !instance.getAbility().visualOnly.get(context) && instance.getAbility().doesPrevent(context);
+                });
     }
 
     public static boolean doesPreventOutline(Player player, BlockPos pos) {
         if (player == null) return false;
-        return AbilityUtil.getEnabledInstances(player, KryptoniteAbilitySerializers.PREVENT_BLOCK_SELECTION.get()).stream().anyMatch(instance -> instance.getAbility().doesPrevent(player.level(), pos));
+
+        return AbilityUtil.getEnabledInstances(player, KryptoniteAbilitySerializers.PREVENT_BLOCK_SELECTION.get())
+                .stream()
+                .anyMatch(instance -> instance.getAbility().doesPrevent(getContext(player, instance, pos)));
     }
 
     @Override

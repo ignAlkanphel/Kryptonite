@@ -5,12 +5,16 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockConditionSerializer;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockConditionSerializers;
-import net.alkanphel.kryptonite.power.logic.context.BlockConditionContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContextKeys;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
+import net.threetag.palladium.logic.context.DataContext;
 import net.threetag.palladium.logic.value.StaticValue;
 import net.threetag.palladium.logic.value.Value;
 import net.threetag.palladium.util.NumberComparator;
@@ -29,9 +33,15 @@ public record DestroySpeedBlockCondition(NumberComparator comparator, Value comp
     );
 
     @Override
-    public boolean test(BlockConditionContext context) {
-        float destroySpeed = context.blockState().getDestroySpeed(context.level(), context.pos());
-        float comparedValue = compareTo.getAsFloat(null);
+    public boolean test(DataContext context) {
+        Level level = context.getLevel();
+        BlockPos blockPos = context.getBlockPos();
+        if (level == null || blockPos == null) return false;
+
+        BlockState blockState = context.get(KryptoniteDataContextKeys.BLOCK_STATE);
+
+        float destroySpeed = blockState.getDestroySpeed(level, context.getBlockPos());
+        float comparedValue = compareTo.getAsFloat(context);
 
         return comparator.compare(destroySpeed, comparedValue);
     }

@@ -6,6 +6,7 @@ import net.alkanphel.kryptonite.power.KryptoniteConditionSerializers;
 import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.logic.condition.block.FrictionBlockCondition;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -35,7 +36,8 @@ public record BlockOnCondition(List<BlockCondition> blockCondition) implements C
         var entity = context.getEntity();
         if (entity == null || !entity.onGround()) return false;
 
-        return blockCondition.isEmpty() || BlockCondition.checkConditions(blockCondition, entity.level(), entity.getOnPos());
+        DataContext blockContext = KryptoniteDataContext.withSavedBlockPosition(context, entity.level(), entity.getOnPos());
+        return blockCondition.isEmpty() || BlockCondition.checkConditions(blockCondition, blockContext);
     }
 
     @Override

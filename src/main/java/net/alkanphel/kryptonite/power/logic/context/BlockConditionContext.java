@@ -9,6 +9,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
+@Deprecated(forRemoval = true)
 public record BlockConditionContext(SavedBlockPosition savedBlockPosition) {
 
     public BlockConditionContext(Level level, BlockPos pos, BlockState blockState, Optional<BlockEntity> blockEntity) {
