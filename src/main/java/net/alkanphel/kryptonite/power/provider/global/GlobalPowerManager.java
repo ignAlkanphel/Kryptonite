@@ -29,7 +29,7 @@ public class GlobalPowerManager extends SimpleJsonResourceReloadListener<GlobalP
     private static final ResourceKey<Registry<GlobalPowerSet>> KEY = ResourceKey.createRegistryKey(Kryptonite.id("global_powers"));
     private static final FileToIdConverter LISTER = FileToIdConverter.registry(KEY);
 
-    private static Map<Identifier, GlobalPowerSet> SETS = Map.of();
+    private static volatile Map<Identifier, GlobalPowerSet> SETS = Map.of();
 
     public GlobalPowerManager() {
         super(GlobalPowerSet.CODEC, LISTER);
@@ -74,6 +74,8 @@ public class GlobalPowerManager extends SimpleJsonResourceReloadListener<GlobalP
     @Override
     protected void apply(Map<Identifier, GlobalPowerSet> prepared, ResourceManager manager, ProfilerFiller profiler) {
         SETS = Map.copyOf(prepared);
+        GlobalPowerProvider.clearMissingPowers();
+
         Kryptonite.LOGGER.info("Loaded {} Global Power sets: {}", SETS.size(), SETS.keySet());
     }
 
