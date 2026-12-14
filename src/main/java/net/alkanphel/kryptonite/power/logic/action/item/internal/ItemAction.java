@@ -2,14 +2,10 @@ package net.alkanphel.kryptonite.power.logic.action.item.internal;
 
 import com.mojang.serialization.Codec;
 import net.alkanphel.kryptonite.power.logic.ItemLogicEnvironment;
-import net.alkanphel.kryptonite.power.logic.context.ItemActionContext;
-import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContextKeys;
 import net.alkanphel.kryptonite.registry.KryptoniteRegistries;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.SlotAccess;
-import net.minecraft.world.level.Level;
 import net.threetag.palladium.logic.context.DataContext;
 
 import java.util.List;
@@ -57,19 +53,6 @@ public abstract class ItemAction {
             result |= action.run(context);
         }
         return result;
-    }
-
-    @Deprecated(forRemoval = true)
-    public static boolean runList(List<ItemAction> actions, Level level, SlotAccess slotAccess) {
-        if (!(level instanceof ServerLevel serverLevel)) return false;
-
-        ItemActionContext legacyContext = new ItemActionContext(serverLevel, slotAccess);
-        if (legacyContext.slotAccess() == null || legacyContext.slotAccess().get().isEmpty()) {
-            return false;
-        }
-
-        DataContext context = KryptoniteDataContext.forItemAction(legacyContext);
-        return runList(actions, context);
     }
 
 }

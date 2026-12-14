@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.logic.action.item.internal.ItemAction;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemCondition;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.alkanphel.kryptonite.util.KryptoniteCodecs;
 import net.alkanphel.kryptonite.util.apoli.InventoryUtil;
 import net.minecraft.world.InteractionHand;
@@ -15,6 +16,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.threetag.palladium.logic.context.DataContext;
 import net.threetag.palladium.power.ability.Ability;
 import net.threetag.palladium.power.ability.AbilityProperties;
 import net.threetag.palladium.power.ability.AbilitySerializer;
@@ -54,45 +56,53 @@ public class InteractionAbility extends Ability {
         this.interactionResult = interactionResult;
     }
 
-    public boolean shouldRun(InteractionHand hand, ItemStack heldStack) {
-        return doesApplyToHand(hand) && doesApplyToItem(heldStack);
+    public boolean shouldRun(InteractionHand hand, DataContext context) {
+        return doesApplyToHand(hand) && doesApplyToItem(context);
     }
 
     public boolean doesApplyToHand(InteractionHand hand) {
         return hands.contains(hand);
     }
 
-    public boolean doesApplyToItem(ItemStack heldStack) {
-        if (heldItemCondition.isEmpty()) return true;
-        return ItemCondition.checkConditions(heldItemCondition, null, heldStack);
+    public boolean doesApplyToItem(DataContext context) {
+        return heldItemCondition.isEmpty() || ItemCondition.checkConditions(heldItemCondition, context);
     }
 
     public InteractionResult getInteractionResult() {
         return interactionResult;
     }
 
+    // legacy
+    @Deprecated(forRemoval = true)
+    public boolean shouldRun(InteractionHand hand, ItemStack heldStack) {
+        return doesApplyToHand(hand) && doesApplyToItem(heldStack);
+    }
+
+    // legacy
+    @Deprecated(forRemoval = true)
+    public boolean doesApplyToItem(ItemStack heldStack) {
+        if (heldItemCondition.isEmpty()) return true;
+        return ItemCondition.checkConditions(heldItemCondition, null, heldStack);
+    }
+
     protected void performSourceItemStuff(Player actor, InteractionHand hand) {
         SlotAccess heldStackAccess = getHeldSlotAccess(actor, hand);
         Level level = actor.level();
 
-        if (!heldItemAction.isEmpty()) {
-            ItemAction.runList(heldItemAction, level, heldStackAccess);
-        }
+        DataContext heldItemContext = KryptoniteDataContext.forItemAction(level, heldStackAccess);
+        if (!heldItemAction.isEmpty()) ItemAction.runList(heldItemAction, heldItemContext);
 
         ItemStack resultStack = this.resultStack.map(ItemStack::copy).orElseGet(() -> heldStackAccess.get().copy());
         SlotAccess resultStackAccess = InventoryUtil.createSlotAccess(resultStack);
-
         boolean modified = this.resultStack.isPresent() || !resultItemAction.isEmpty();
 
-        if (!resultItemAction.isEmpty()) {
-            ItemAction.runList(resultItemAction, level, resultStackAccess);
-        }
+        DataContext resultItemContext = KryptoniteDataContext.forItemAction(level, resultStackAccess);
+        if (!resultItemAction.isEmpty()) ItemAction.runList(resultItemAction, resultItemContext);
 
         if (modified) {
             if (heldStackAccess.get().isEmpty()) {
                 actor.setItemInHand(hand, resultStackAccess.get());
-            }
-            else {
+            } else {
                 actor.getInventory().placeItemBackInInventory(resultStackAccess.get());
             }
         }

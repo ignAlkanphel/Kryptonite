@@ -105,11 +105,6 @@ public class KryptoniteDataContext {
         return context;
     }
 
-    @Deprecated(forRemoval = true)
-    public static DataContext forItemAction(ItemActionContext context) {
-        return forItemAction(context.level(), context.slotAccess());
-    }
-
     // ------------------------------------------------------------------------------------------------------------------------
 
     public static DataContext forDamage(DamageSource source, float amount) {
