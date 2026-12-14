@@ -10,6 +10,8 @@ import net.alkanphel.kryptonite.power.logic.condition.block.BlockBlockCondition;
 import net.alkanphel.kryptonite.power.logic.condition.block.NbtBlockCondition;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemCondition;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContextKeys;
 import net.alkanphel.kryptonite.util.apoli.BlockUsePhase;
 import net.alkanphel.kryptonite.util.apoli.ability.InteractionPrioritizedAbility;
 import net.alkanphel.kryptonite.util.apoli.ability.InteractionResultUtil;
@@ -24,6 +26,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.logic.action.Action;
@@ -71,19 +74,31 @@ public class PreventBlockUseAbility extends InteractionPrioritizedAbility {
         this.directions = directions;
     }
 
-    public void runActions(LivingEntity holder, BlockHitResult hitResult, InteractionHand hand) {
-        if (!blockAction.isEmpty()) BlockAction.runList(blockAction, holder.level(), hitResult.getBlockPos(), Optional.of(hitResult.getDirection()));
-        if (!action.isEmpty()) Action.runList(action, DataContext.forEntity(holder));
+    public void runActions(DataContext context, BlockHitResult hitResult, InteractionHand hand) {
+        LivingEntity holder = context.getLivingEntity();
+        Level level = holder.level();
+
+        if (!blockAction.isEmpty()) {
+            DataContext blockContext = KryptoniteDataContext.withSavedBlockPosition(context, level, hitResult.getBlockPos()).copy().with(KryptoniteDataContextKeys.DIRECTION, Optional.of(hitResult.getDirection()));
+            BlockAction.runList(blockAction, blockContext);
+        }
+
+        if (!action.isEmpty()) {
+            Action.runList(action, DataContext.forEntity(holder));
+        }
 
         if (holder instanceof Player player) {
-            this.performSourceItemStuff(player, hand);
+            performSourceItemStuff(player, hand);
         }
     }
 
-    public boolean doesPrevent(LivingEntity holder, BlockUsePhase usePhase, BlockHitResult hitResult, ItemStack heldStack, InteractionHand hand) {
-        if (!usePhases.contains(usePhase) || !directions.contains(hitResult.getDirection()) || !super.shouldRun(hand, heldStack)) return false;
+    public boolean doesPrevent(DataContext context, BlockUsePhase usePhase, BlockHitResult hitResult, InteractionHand hand) {
+        if (!usePhases.contains(usePhase) || !directions.contains(hitResult.getDirection()) || !super.shouldRun(hand, context)) {
+            return false;
+        }
 
-        return blockCondition.isEmpty() || BlockCondition.checkConditions(blockCondition, holder.level(), hitResult.getBlockPos());
+        DataContext blockContext = KryptoniteDataContext.withSavedBlockPosition(context, context.getLivingEntity().level(), hitResult.getBlockPos());
+        return blockCondition.isEmpty() || BlockCondition.checkConditions(blockCondition, blockContext);
     }
 
     @Override

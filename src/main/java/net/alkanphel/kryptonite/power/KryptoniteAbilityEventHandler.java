@@ -554,11 +554,13 @@ public class KryptoniteAbilityEventHandler {
         ItemStack stack = player.getItemInHand(hand);
         BlockHitResult hitResult = e.getHitVec();
 
+        DataContext context = KryptoniteDataContext.forItem(player, player.level(), stack);
         BlockUsePhase phase = (e.getUseBlock() == TriState.FALSE) ? BlockUsePhase.ITEM : BlockUsePhase.BLOCK;
-        List<PreventBlockUseAbility> abilities = Prioritized.collect(player, PreventBlockUseAbility.class, a -> a.doesPrevent(player, phase, hitResult, stack, hand));
+
+        List<PreventBlockUseAbility> abilities = Prioritized.collect(player, PreventBlockUseAbility.class, a -> a.doesPrevent(context, phase, hitResult, hand));
         if (abilities.isEmpty()) return;
 
-        abilities.getFirst().runActions(player, hitResult, hand);
+        abilities.getFirst().runActions(context, hitResult, hand);
 
         e.setUseBlock(TriState.FALSE);
         e.setUseItem(TriState.FALSE);
@@ -569,17 +571,17 @@ public class KryptoniteAbilityEventHandler {
     @SubscribeEvent // Action On Block Use ability
     public static void onBlockRightClick(PlayerInteractEvent.RightClickBlock e) {
         Player player = e.getEntity();
-
         InteractionHand hand = e.getHand();
         ItemStack heldStack = player.getItemInHand(hand);
         BlockHitResult hitResult = e.getHitVec();
-        DataContext context = DataContext.forEntity(player);
+
+        DataContext context = KryptoniteDataContext.forItem(player, player.level(), heldStack);
         BlockUsePhase usePhase = (e.getUseBlock() != TriState.FALSE) ? BlockUsePhase.BLOCK : BlockUsePhase.ITEM;
 
         // before phase
-        List<ActionOnBlockUseAbility> beforeAbilities = Prioritized.collect(player, ActionOnBlockUseAbility.class, a -> a.shouldRun(context, usePhase, PriorityPhase.BEFORE, hand, heldStack, hitResult));
-
+        List<ActionOnBlockUseAbility> beforeAbilities = Prioritized.collect(player, ActionOnBlockUseAbility.class, a -> a.shouldRun(context, usePhase, PriorityPhase.BEFORE, hand, hitResult));
         InteractionResult beforeResult = ActionOnBlockUseAbility.interactionResultHelper(beforeAbilities, context, hitResult, hand, player);
+
         if (beforeResult != InteractionResult.PASS) {
             e.setCancellationResult(beforeResult);
             e.setCanceled(true);
@@ -588,9 +590,9 @@ public class KryptoniteAbilityEventHandler {
 
         // after phase
         if (e.getUseBlock() == TriState.DEFAULT && e.getUseItem() == TriState.DEFAULT) {
-            List<ActionOnBlockUseAbility> afterAbilities = Prioritized.collect(player, ActionOnBlockUseAbility.class, a -> a.shouldRun(context, usePhase, PriorityPhase.AFTER, hand, heldStack, hitResult));
-
+            List<ActionOnBlockUseAbility> afterAbilities = Prioritized.collect(player, ActionOnBlockUseAbility.class, a -> a.shouldRun(context, usePhase, PriorityPhase.AFTER, hand, hitResult));
             InteractionResult afterResult = ActionOnBlockUseAbility.interactionResultHelper(afterAbilities, context, hitResult, hand, player);
+
             if (afterResult != InteractionResult.PASS) {
                 e.setCancellationResult(afterResult);
                 e.setCanceled(true);

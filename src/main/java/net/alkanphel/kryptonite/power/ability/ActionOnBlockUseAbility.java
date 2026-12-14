@@ -13,6 +13,8 @@ import net.alkanphel.kryptonite.power.logic.condition.block.BlockStateBlockCondi
 import net.alkanphel.kryptonite.power.logic.condition.block.NbtBlockCondition;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemCondition;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContextKeys;
 import net.alkanphel.kryptonite.util.apoli.BlockUsePhase;
 import net.alkanphel.kryptonite.util.apoli.ability.InteractionPrioritizedAbility;
 import net.alkanphel.kryptonite.util.apoli.ability.InteractionResultUtil;
@@ -26,8 +28,10 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
@@ -77,23 +81,23 @@ public class ActionOnBlockUseAbility extends InteractionPrioritizedAbility {
         this.directions = directions;
     }
 
-    public boolean shouldRun(DataContext context, BlockUsePhase usePhase, PriorityPhase priorityPhase, InteractionHand hand, ItemStack heldStack, BlockHitResult hitResult) {
-        if (!priorityPhase.test(this.getPriority()) || !usePhases.contains(usePhase) || !directions.contains(hitResult.getDirection()) || !super.shouldRun(hand, heldStack)) {
+    public boolean shouldRun(DataContext context, BlockUsePhase usePhase, PriorityPhase priorityPhase, InteractionHand hand, BlockHitResult hitResult) {
+        if (!priorityPhase.test(this.getPriority()) || !usePhases.contains(usePhase) || !directions.contains(hitResult.getDirection()) || !super.shouldRun(hand, context)) {
             return false;
         }
 
-        if (!blockCondition.isEmpty() && !BlockCondition.checkConditions(blockCondition, context.getLivingEntity().level(), hitResult.getBlockPos())) {
-            return false;
-        }
-
-        return true;
+        DataContext blockContext = KryptoniteDataContext.withSavedBlockPosition(context, context.getLivingEntity().level(), hitResult.getBlockPos());
+        return blockCondition.isEmpty() || BlockCondition.checkConditions(blockCondition, blockContext);
     }
 
     public InteractionResult runActions(DataContext context, BlockHitResult hitResult, InteractionHand hand) {
-        var entity = context.getLivingEntity();
-        var level = entity.level();
+        LivingEntity entity = context.getLivingEntity();
+        Level level = entity.level();
 
-        if (!blockAction.isEmpty()) BlockAction.runList(blockAction, level, hitResult.getBlockPos(), Optional.of(hitResult.getDirection()));
+        if (!blockAction.isEmpty()) {
+            DataContext blockContext = KryptoniteDataContext.withSavedBlockPosition(context, level, hitResult.getBlockPos()).copy().with(KryptoniteDataContextKeys.DIRECTION, Optional.of(hitResult.getDirection()));
+            BlockAction.runList(blockAction, blockContext);
+        }
 
         if (!action.isEmpty() && level instanceof ServerLevel) {
             Action.runList(action, DataContext.forEntity(entity));

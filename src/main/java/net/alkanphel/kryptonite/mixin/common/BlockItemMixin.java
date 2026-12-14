@@ -65,10 +65,12 @@ public class BlockItemMixin {
         BlockPos toPos = placeContext.getClickedPos();
         BlockPos onPos = ((UseOnContextAccessor) placeContext).kryptonite$callGetHitResult().getBlockPos();
 
-        List<PreventBlockPlaceAbility> abilities = Prioritized.collect(player, PreventBlockPlaceAbility.class, ability -> ability.doesPrevent(player, stack, hand, toPos, onPos, direction));
+        DataContext context = KryptoniteDataContext.forItem(player, player.level(), stack);
+
+        List<PreventBlockPlaceAbility> abilities = Prioritized.collect(player, PreventBlockPlaceAbility.class, ability -> ability.doesPrevent(context, hand, toPos, onPos, direction));
         if (abilities.isEmpty()) return original;
 
-        abilities.forEach(ability -> ability.runActions(player, hand, toPos, onPos, direction));
+        abilities.forEach(ability -> ability.runActions(context, hand, toPos, onPos, direction));
         return false;
     }
 
@@ -81,9 +83,10 @@ public class BlockItemMixin {
         BlockPos onPos = ((UseOnContextAccessor) placeContext).kryptonite$callGetHitResult().getBlockPos();
         InteractionHand hand = placeContext.getHand();
 
-        var dataContext = DataContext.forEntity(player);
-        List<ActionOnBlockPlaceAbility> abilities = Prioritized.collect(player, ActionOnBlockPlaceAbility.class, ability -> ability.shouldRun(dataContext, itemStack, hand, pos, onPos, direction) && PriorityPhase.BEFORE.test(ability.getPriority()));
-        abilities.forEach(ability -> ability.runOtherActions(dataContext, pos, onPos, direction));
+        DataContext context = KryptoniteDataContext.forItem(player, player.level(), itemStack);
+
+        List<ActionOnBlockPlaceAbility> abilities = Prioritized.collect(player, ActionOnBlockPlaceAbility.class,ability -> ability.shouldRun(context, hand, pos, onPos, direction) && PriorityPhase.BEFORE.test(ability.getPriority()));
+        abilities.forEach(ability -> ability.runOtherActions(context, pos, onPos, direction));
 
         abilitiesRef.set(abilities);
     }

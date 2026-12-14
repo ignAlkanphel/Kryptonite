@@ -86,11 +86,6 @@ public class KryptoniteDataContext {
                 .with(DataContextKeys.ITEM, stack);
     }
 
-    public static DataContext withSlotAccess(DataContext context, SlotAccess slotAccess) {
-        return context.copy()
-                .with(KryptoniteDataContextKeys.SLOT_ACCESS, slotAccess);
-    }
-
     // ------------------------------------------------------------------------------------------------------------------------
 
     public static DataContext forItemAction(Level level, SlotAccess slotAccess) {
@@ -103,6 +98,11 @@ public class KryptoniteDataContext {
         }
 
         return context;
+    }
+
+    public static DataContext withSlotAccess(DataContext context, SlotAccess slotAccess) {
+        return context.copy()
+                .with(KryptoniteDataContextKeys.SLOT_ACCESS, slotAccess);
     }
 
     // ------------------------------------------------------------------------------------------------------------------------

@@ -9,6 +9,7 @@ import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import net.alkanphel.kryptonite.power.KryptoniteAbilitySerializers;
 import net.alkanphel.kryptonite.power.KryptoniteAttachments;
 import net.alkanphel.kryptonite.power.ability.*;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.alkanphel.kryptonite.util.AttachmentUtil;
 import net.alkanphel.kryptonite.util.apoli.ability.*;
 import net.minecraft.core.particles.ParticleOptions;
@@ -76,12 +77,13 @@ public abstract class PlayerMixin extends LivingEntity {
     @WrapOperation(method = "interactOn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;interact(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/InteractionResult;"))
     private InteractionResult kryptonite$beforeEntityUse(Entity entity, Player player, InteractionHand hand, Vec3 location, Operation<InteractionResult> original, @Share("zeroPriority$onEntity") LocalRef<InteractionResult> sharedZeroPriority$onEntity) {
         ItemStack stackInHand = player.getItemInHand(hand);
+        DataContext itemContext = KryptoniteDataContext.forItem(player.level(), stackInHand);
 
         // Prevent Entity Use ability
-        List<PreventEntityUseAbility> preventEntityUseAbilities = new ArrayList<>(Prioritized.collect(player, PreventEntityUseAbility.class, a -> a.doesApply(PreventEntityUseAbility.TargetUsed.SOURCE, player, entity, hand, stackInHand)));
+        List<PreventEntityUseAbility> preventEntityUseAbilities = new ArrayList<>(Prioritized.collect(player, PreventEntityUseAbility.class, a -> a.doesApply(PreventEntityUseAbility.TargetUsed.SOURCE, player, entity, hand, itemContext)));
 
         if (entity instanceof LivingEntity living) {
-            preventEntityUseAbilities.addAll(Prioritized.collect(living, PreventEntityUseAbility.class, a -> a.doesApply(PreventEntityUseAbility.TargetUsed.TARGET, player, entity, hand, stackInHand)));
+            preventEntityUseAbilities.addAll(Prioritized.collect(living, PreventEntityUseAbility.class, a -> a.doesApply(PreventEntityUseAbility.TargetUsed.TARGET, player, entity, hand, itemContext)));
             preventEntityUseAbilities.sort(Comparator.comparingInt(PreventEntityUseAbility::getPriority).reversed());
         }
 
@@ -91,10 +93,10 @@ public abstract class PlayerMixin extends LivingEntity {
         }
 
         // Action On Entity Use ability
-        List<ActionOnEntityUseAbility> abilities = new ArrayList<>(Prioritized.collect(player, ActionOnEntityUseAbility.class, a -> a.shouldRun(ActionOnEntityUseAbility.TargetUsed.SOURCE, player, entity, hand, stackInHand, PriorityPhase.BEFORE)));
+        List<ActionOnEntityUseAbility> abilities = new ArrayList<>(Prioritized.collect(player, ActionOnEntityUseAbility.class, a -> a.shouldRun(ActionOnEntityUseAbility.TargetUsed.SOURCE, player, entity, hand, itemContext, PriorityPhase.BEFORE)));
 
         if (entity instanceof LivingEntity livingEntity) {
-            abilities.addAll(Prioritized.collect(livingEntity, ActionOnEntityUseAbility.class, a -> a.shouldRun(ActionOnEntityUseAbility.TargetUsed.TARGET, player, entity, hand, stackInHand, PriorityPhase.BEFORE)));
+            abilities.addAll(Prioritized.collect(livingEntity, ActionOnEntityUseAbility.class, a -> a.shouldRun(ActionOnEntityUseAbility.TargetUsed.TARGET, player, entity, hand, itemContext, PriorityPhase.BEFORE)));
             abilities.sort(Comparator.comparingInt(ActionOnEntityUseAbility::getPriority).reversed());
         }
 
@@ -136,13 +138,14 @@ public abstract class PlayerMixin extends LivingEntity {
         }
 
         else if (original == InteractionResult.PASS) {
-            ItemStack stackInHand = this.getItemInHand(hand);
             Player player = (Player) (Object) this;
+            ItemStack stackInHand = this.getItemInHand(hand);
+            DataContext itemContext = KryptoniteDataContext.forItem(player.level(), stackInHand);
 
-            List<ActionOnEntityUseAbility> abilities = new ArrayList<>(Prioritized.collect(player, ActionOnEntityUseAbility.class, a -> a.shouldRun(ActionOnEntityUseAbility.TargetUsed.SOURCE, player, entity, hand, stackInHand, PriorityPhase.AFTER)));
+            List<ActionOnEntityUseAbility> abilities = new ArrayList<>(Prioritized.collect(player, ActionOnEntityUseAbility.class, a -> a.shouldRun(ActionOnEntityUseAbility.TargetUsed.SOURCE, player, entity, hand, itemContext, PriorityPhase.AFTER)));
 
             if (entity instanceof LivingEntity livingEntity) {
-                abilities.addAll(Prioritized.collect(livingEntity, ActionOnEntityUseAbility.class, a -> a.shouldRun(ActionOnEntityUseAbility.TargetUsed.TARGET, player, entity, hand, stackInHand, PriorityPhase.AFTER)));
+                abilities.addAll(Prioritized.collect(livingEntity, ActionOnEntityUseAbility.class, a -> a.shouldRun(ActionOnEntityUseAbility.TargetUsed.TARGET, player, entity, hand, itemContext, PriorityPhase.AFTER)));
                 abilities.sort(Comparator.comparingInt(ActionOnEntityUseAbility::getPriority).reversed());
             }
 

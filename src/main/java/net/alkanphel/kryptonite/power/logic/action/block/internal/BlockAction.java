@@ -2,17 +2,11 @@ package net.alkanphel.kryptonite.power.logic.action.block.internal;
 
 import com.mojang.serialization.Codec;
 import net.alkanphel.kryptonite.power.logic.BlockLogicEnvironment;
-import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.alkanphel.kryptonite.registry.KryptoniteRegistries;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ExtraCodecs;
-import net.minecraft.world.level.Level;
 import net.threetag.palladium.logic.context.DataContext;
 
 import java.util.List;
-import java.util.Optional;
 
 public abstract class BlockAction {
 
@@ -55,17 +49,6 @@ public abstract class BlockAction {
             result |= action.run(context);
         }
         return result;
-    }
-
-    // ------------------------------------------------------------------------------------------------------------------------
-    // Legacy
-
-    @Deprecated(forRemoval = true)
-    public static boolean runList(List<BlockAction> actions, Level level, BlockPos pos, Optional<Direction> direction) {
-        if (!(level instanceof ServerLevel)) return false;
-
-        DataContext context = KryptoniteDataContext.forBlock(level, pos, direction);
-        return runList(actions, context);
     }
 
 }

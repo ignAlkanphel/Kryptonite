@@ -55,8 +55,8 @@ public class PreventEntityUseAbility extends InteractionPrioritizedAbility {
         this.condition = condition;
     }
 
-    public boolean doesApply(TargetUsed role, Entity source, Entity target, InteractionHand hand, ItemStack heldStack) {
-        if (this.targetUsed != role || !shouldRun(hand, heldStack)) {
+    public boolean doesApply(TargetUsed role, Entity source, Entity target, InteractionHand hand, DataContext itemContext) {
+        if (this.targetUsed != role || !shouldRun(hand, itemContext)) {
             return false;
         }
 

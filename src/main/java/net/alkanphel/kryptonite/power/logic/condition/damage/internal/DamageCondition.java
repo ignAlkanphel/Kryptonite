@@ -27,5 +27,4 @@ public interface DamageCondition {
     }
 
     DamageConditionSerializer<?> getSerializer();
-
 }

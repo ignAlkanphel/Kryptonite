@@ -2,10 +2,7 @@ package net.alkanphel.kryptonite.power.logic.condition.block.internal;
 
 import com.mojang.serialization.Codec;
 import net.alkanphel.kryptonite.power.logic.condition.block.meta.AndBlockCondition;
-import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
-import net.minecraft.core.BlockPos;
 import net.minecraft.util.ExtraCodecs;
-import net.minecraft.world.level.Level;
 import net.threetag.palladium.logic.context.DataContext;
 
 import java.util.Collection;
@@ -26,17 +23,8 @@ public interface BlockCondition {
                 return false;
             }
         }
-
         return true;
     }
 
-    // legacy
-
-    @Deprecated(forRemoval = true)
-    static boolean checkConditions(Collection<BlockCondition> conditions, Level level, BlockPos pos) {
-        return checkConditions(conditions, KryptoniteDataContext.forSavedBlockPosition(level, pos));
-    }
-
     BlockConditionSerializer<?> getSerializer();
-
 }

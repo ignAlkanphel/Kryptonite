@@ -61,8 +61,8 @@ public class ActionOnEntityUseAbility extends InteractionPrioritizedAbility {
         this.targetCondition = targetCondition;
     }
 
-    public boolean shouldRun(TargetUsed role, Player source, Entity target, InteractionHand hand, ItemStack heldStack, PriorityPhase priorityPhase) {
-        if (this.targetUsed != role || !priorityPhase.test(this.getPriority()) || !super.shouldRun(hand, heldStack)) {
+    public boolean shouldRun(TargetUsed role, Player source, Entity target, InteractionHand hand, DataContext itemContext, PriorityPhase priorityPhase) {
+        if (this.targetUsed != role || !priorityPhase.test(this.getPriority()) || !super.shouldRun(hand, itemContext)) {
             return false;
         }
 

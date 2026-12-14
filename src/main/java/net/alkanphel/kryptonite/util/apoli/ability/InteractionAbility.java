@@ -72,19 +72,6 @@ public class InteractionAbility extends Ability {
         return interactionResult;
     }
 
-    // legacy
-    @Deprecated(forRemoval = true)
-    public boolean shouldRun(InteractionHand hand, ItemStack heldStack) {
-        return doesApplyToHand(hand) && doesApplyToItem(heldStack);
-    }
-
-    // legacy
-    @Deprecated(forRemoval = true)
-    public boolean doesApplyToItem(ItemStack heldStack) {
-        if (heldItemCondition.isEmpty()) return true;
-        return ItemCondition.checkConditions(heldItemCondition, null, heldStack);
-    }
-
     protected void performSourceItemStuff(Player actor, InteractionHand hand) {
         SlotAccess heldStackAccess = getHeldSlotAccess(actor, hand);
         Level level = actor.level();

@@ -2,10 +2,7 @@ package net.alkanphel.kryptonite.power.logic.condition.item.internal;
 
 import com.mojang.serialization.Codec;
 import net.alkanphel.kryptonite.power.logic.condition.item.meta.AndItemCondition;
-import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.minecraft.util.ExtraCodecs;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.threetag.palladium.logic.context.DataContext;
 
 import java.util.Collection;
@@ -29,11 +26,5 @@ public interface ItemCondition {
         return true;
     }
 
-    @Deprecated(forRemoval = true)
-    static boolean checkConditions(Collection<ItemCondition> conditions, Level level, ItemStack stack) {
-        return checkConditions(conditions, KryptoniteDataContext.forItem(level, stack));
-    }
-
     ItemConditionSerializer<?> getSerializer();
-
 }

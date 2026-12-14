@@ -9,6 +9,8 @@ import net.alkanphel.kryptonite.power.logic.action.item.internal.ItemAction;
 import net.alkanphel.kryptonite.power.logic.condition.block.BlockBlockCondition;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
 import net.alkanphel.kryptonite.power.logic.condition.item.internal.ItemCondition;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContextKeys;
 import net.alkanphel.kryptonite.util.apoli.ability.InteractionPrioritizedAbility;
 import net.alkanphel.kryptonite.util.apoli.ability.InteractionResultUtil;
 import net.minecraft.core.BlockPos;
@@ -21,8 +23,10 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.threetag.palladium.documentation.CodecDocumentationBuilder;
 import net.threetag.palladium.logic.action.Action;
 import net.threetag.palladium.logic.action.RunCommandAction;
@@ -71,15 +75,29 @@ public class ActionOnBlockPlaceAbility extends InteractionPrioritizedAbility {
         this.directions = directions;
     }
 
-    public boolean shouldRun(DataContext context, ItemStack heldStack, InteractionHand hand, BlockPos toPos, BlockPos onPos, Direction direction) {
-        if (!super.shouldRun(hand, heldStack) || !directions.contains(direction)) return false;
-        var level = context.getLivingEntity().level();
-
-        if (!placeOnCondition.isEmpty() && !BlockCondition.checkConditions(placeOnCondition, level, onPos)) {
+    public boolean shouldRun(DataContext context, InteractionHand hand, BlockPos toPos, BlockPos onPos, Direction direction) {
+        if (!super.shouldRun(hand, context) || !directions.contains(direction)) {
             return false;
         }
 
-        if (!placeToCondition.isEmpty() && !BlockCondition.checkConditions(placeToCondition, level, toPos)) {
+        LivingEntity entity = context.getLivingEntity();
+        Level level = entity.level();
+
+        Optional<Direction> optDirection = Optional.of(direction);
+
+        DataContext placeOnContext = KryptoniteDataContext
+                .withSavedBlockPosition(context, level, onPos)
+                .copy().with(KryptoniteDataContextKeys.DIRECTION, optDirection);
+
+        if (!placeOnCondition.isEmpty() && !BlockCondition.checkConditions(placeOnCondition, placeOnContext)) {
+            return false;
+        }
+
+        DataContext placeToContext = KryptoniteDataContext
+                .withSavedBlockPosition(context, level, toPos)
+                .copy().with(KryptoniteDataContextKeys.DIRECTION, optDirection);
+
+        if (!placeToCondition.isEmpty() && !BlockCondition.checkConditions(placeToCondition, placeToContext)) {
             return false;
         }
 
@@ -87,13 +105,20 @@ public class ActionOnBlockPlaceAbility extends InteractionPrioritizedAbility {
     }
 
     public void runOtherActions(DataContext context, BlockPos toPos, BlockPos onPos, Direction direction) {
-        var entity = context.getLivingEntity();
-        var level = entity.level();
+        LivingEntity entity = context.getLivingEntity();
+        Level level = entity.level();
 
         Optional<Direction> optDirection = Optional.of(direction);
 
-        if (!placeOnAction.isEmpty()) BlockAction.runList(placeOnAction, level, onPos, optDirection);
-        if (!placeToAction.isEmpty()) BlockAction.runList(placeToAction, level, toPos, optDirection);
+        if (!placeOnAction.isEmpty()) {
+            DataContext placeOnContext = KryptoniteDataContext.withSavedBlockPosition(context, level, onPos).copy().with(KryptoniteDataContextKeys.DIRECTION, optDirection);
+            BlockAction.runList(placeOnAction, placeOnContext);
+        }
+
+        if (!placeToAction.isEmpty()) {
+            DataContext placeToContext = KryptoniteDataContext.withSavedBlockPosition(context, level, toPos).copy().with(KryptoniteDataContextKeys.DIRECTION, optDirection);
+            BlockAction.runList(placeToAction, placeToContext);
+        }
 
         if (!action.isEmpty() && level instanceof ServerLevel) {
             Action.runList(action, DataContext.forEntity(entity));
