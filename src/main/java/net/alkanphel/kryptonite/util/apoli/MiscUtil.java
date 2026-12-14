@@ -1,6 +1,6 @@
 package net.alkanphel.kryptonite.util.apoli;
 
-import net.alkanphel.kryptonite.power.logic.context.BlockConditionContext;
+import net.alkanphel.kryptonite.power.logic.context.KryptoniteDataContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ExplosionParticleInfo;
@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
+import net.threetag.palladium.logic.context.DataContext;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -41,6 +42,11 @@ public class MiscUtil {
 
     public static void createExplosion(Level level, @Nullable Entity entity, @Nullable DamageSource damageSource, double x, double y, double z, float power, boolean createFire, Level.ExplosionInteraction interaction, @Nullable ExplosionDamageCalculator damageCalculator) {
         level.explode(entity, damageSource, damageCalculator, x, y, z, power, createFire, interaction, ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER, DEFAULT_EXPLOSION_BLOCK_PARTICLES, SoundEvents.GENERIC_EXPLODE);
+    }
+
+    @Nullable
+    public static ExplosionDamageCalculator createExplosionDamageCalculator(DataContext context, @Nullable Predicate<DataContext> indestructibleCondition, float resistance) {
+        return createExplosionDamageCalculator(context, indestructibleCondition, resistance, null);
     }
 
     @Nullable
@@ -65,31 +71,15 @@ public class MiscUtil {
     }
 
     @Nullable
-    public static ExplosionDamageCalculator createExplosionDamageCalculator(@Nullable Predicate<BlockConditionContext> indestructibleCondition, float resistance) {
-        return indestructibleCondition == null ? null : new ExplosionDamageCalculator() {
-
-            @Override
-            public Optional<Float> getBlockExplosionResistance(Explosion explosion, BlockGetter level, BlockPos pos, BlockState block, FluidState fluid) {
-                Optional<Float> defaultValue = super.getBlockExplosionResistance(explosion, level, pos, block, fluid);
-                Optional<Float> newValue = indestructibleCondition.test(new BlockConditionContext((Level) level, pos)) ? Optional.of(resistance) : Optional.empty();
-
-                return defaultValue.flatMap(defVal -> newValue.map(newVal -> defVal > newVal ? defVal : newVal));
-            }
-
-            @Override
-            public boolean shouldBlockExplode(Explosion explosion, BlockGetter level, BlockPos pos, BlockState state, float power) {
-                return !indestructibleCondition.test(new BlockConditionContext((Level) level, pos));
-            }
-        };
-    }
-
-    @Nullable
-    public static ExplosionDamageCalculator createExplosionDamageCalculator(@Nullable Predicate<BlockConditionContext> indestructibleCondition, float resistance, @Nullable Predicate<Entity> damageEntityCondition) {
-        if (indestructibleCondition == null && damageEntityCondition == null) {
-            return null;
-        }
+    public static ExplosionDamageCalculator createExplosionDamageCalculator(DataContext context, @Nullable Predicate<DataContext> indestructibleCondition, float resistance, @Nullable Predicate<Entity> damageEntityCondition) {
+        if (indestructibleCondition == null && damageEntityCondition == null) return null;
 
         return new ExplosionDamageCalculator() {
+
+            private DataContext getBlockContext(BlockGetter level, BlockPos pos, BlockState state) {
+                Level blockLevel = (Level) level;
+                return KryptoniteDataContext.withSavedBlockPosition(context, blockLevel, pos, state, blockLevel.getBlockEntity(pos));
+            }
 
             @Override
             public Optional<Float> getBlockExplosionResistance(Explosion explosion, BlockGetter level, BlockPos pos, BlockState block, FluidState fluid) {
@@ -98,14 +88,16 @@ public class MiscUtil {
                 }
 
                 Optional<Float> defaultValue = super.getBlockExplosionResistance(explosion, level, pos, block, fluid);
-                Optional<Float> newValue = indestructibleCondition.test(new BlockConditionContext((Level) level, pos)) ? Optional.of(resistance) : Optional.empty();
+                Optional<Float> newValue = indestructibleCondition.test(getBlockContext(level, pos, block))
+                        ? Optional.of(resistance)
+                        : Optional.empty();
 
                 return defaultValue.flatMap(defVal -> newValue.map(newVal -> defVal > newVal ? defVal : newVal));
             }
 
             @Override
             public boolean shouldBlockExplode(Explosion explosion, BlockGetter level, BlockPos pos, BlockState state, float power) {
-                return indestructibleCondition == null || !indestructibleCondition.test(new BlockConditionContext((Level) level, pos));
+                return indestructibleCondition == null || !indestructibleCondition.test(getBlockContext(level, pos, state));
             }
 
             @Override

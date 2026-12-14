@@ -1,6 +1,5 @@
 package net.alkanphel.kryptonite.power.logic;
 
-import net.alkanphel.kryptonite.power.logic.context.BlockConditionContext;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.threetag.palladium.addonpack.log.AddonPackLog;
@@ -17,11 +16,6 @@ public enum BlockLogicEnvironment {
     CLIENT;
 
     private static final Set<Identifier> WARNED = ConcurrentHashMap.newKeySet();
-
-    @Deprecated(forRemoval = true)
-    public boolean matches(BlockConditionContext context) {
-        return matches(context.level());
-    }
 
     public boolean matches(DataContext context) {
         if (this == BOTH) {

@@ -6,7 +6,6 @@ import net.alkanphel.kryptonite.power.KryptoniteActionSerializers;
 import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.power.KryptoniteSettingType;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
-import net.alkanphel.kryptonite.power.logic.context.BlockConditionContext;
 import net.alkanphel.kryptonite.util.apoli.MiscUtil;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.server.level.ServerLevel;
@@ -66,14 +65,14 @@ public class ExplodeAction extends Action {
 
         boolean griefing = PalladiumGameRules.allowsPowerGriefing(level);
 
-        Predicate<BlockConditionContext> behaviorCondition = ctx -> false;
+        Predicate<DataContext> behaviorCondition = ctx -> false;
 
         if (!indestructibleConditions.isEmpty()) {
             behaviorCondition = ctx -> BlockCondition.checkConditions(indestructibleConditions, ctx);
         }
 
         if (!destructibleConditions.isEmpty()) {
-            Predicate<BlockConditionContext> destructible = ctx -> BlockCondition.checkConditions(destructibleConditions, ctx);
+            Predicate<DataContext> destructible = ctx -> BlockCondition.checkConditions(destructibleConditions, ctx);
             behaviorCondition = Util.anyOf(destructible.negate(), behaviorCondition);
         }
 
@@ -96,7 +95,7 @@ public class ExplodeAction extends Action {
                 Math.max(0, power.getAsFloat(context)),
                 griefing && createFire.get(context),
                 griefing ? destructionType : Level.ExplosionInteraction.NONE,
-                MiscUtil.createExplosionDamageCalculator(behaviorCondition, Math.max(0, indestructibleResistance.getAsFloat(context)), damageEntityCondition)
+                MiscUtil.createExplosionDamageCalculator(context, behaviorCondition, Math.max(0, indestructibleResistance.getAsFloat(context)), damageEntityCondition)
         );
 
         return true;
