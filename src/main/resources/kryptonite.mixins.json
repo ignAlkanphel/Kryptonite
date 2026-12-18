@@ -16,6 +16,7 @@
     "common.ItemEntityAccessor",
     "common.ItemEntityMixin",
     "common.ItemStackMixin",
+    "common.LivingEntityAccessor",
     "common.LivingEntityMixin",
     "common.LootContextParamSetsAccessor",
     "common.MobMixin",

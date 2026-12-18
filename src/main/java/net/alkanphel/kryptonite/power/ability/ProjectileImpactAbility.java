@@ -91,8 +91,7 @@ public class ProjectileImpactAbility extends Ability {
 
         @Override
         public void addDocumentation(CodecDocumentationBuilder<Ability, ProjectileImpactAbility> builder, HolderLookup.Provider provider) {
-            builder.setName("Projectile Impact")
-                    .setDescription("Performs actions when a projectile impacts the entity. For this ability, the \"source\" is the entity being hit & the \"target\" is the projectile or its shooter.")
+            builder.setDescription("Performs actions when a projectile impacts the entity. For this ability, the \"source\" is the entity being hit & the \"target\" is the projectile or its shooter.")
                     .addOptional("shooter_actions", TYPE_ACTION_LIST, "Action(s) that are performed on the projectile's shooter.")
                     .addOptional("shooter_conditions", TYPE_CONDITION_LIST, "Condition(s) the projectile's shooter must meet for the ability to run.")
                     .addOptional("projectile_actions", TYPE_ACTION_LIST, "Action(s) that are performed on the projectile.")
