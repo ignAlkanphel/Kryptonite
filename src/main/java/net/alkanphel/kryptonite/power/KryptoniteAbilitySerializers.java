@@ -46,6 +46,7 @@ public class KryptoniteAbilitySerializers {
     public static final DeferredHolder<AbilitySerializer<?>, IntangibilityAbility.Serializer> INTANGIBILITY = ABILITIES_SERIALIZERS.register("intangibility", IntangibilityAbility.Serializer::new);
     public static final DeferredHolder<AbilitySerializer<?>, ItemOnItemAbility.Serializer> ITEM_ON_ITEM = ABILITIES_SERIALIZERS.register("item_on_item", ItemOnItemAbility.Serializer::new);
     public static final DeferredHolder<AbilitySerializer<?>, KeepInventoryAbility.Serializer> KEEP_INVENTORY = ABILITIES_SERIALIZERS.register("keep_inventory", KeepInventoryAbility.Serializer::new);
+    public static final DeferredHolder<AbilitySerializer<?>, ModifyAirSpeedAbility.Serializer> MODIFY_AIR_SPEED = ABILITIES_SERIALIZERS.register("modify_air_speed", ModifyAirSpeedAbility.Serializer::new);
     public static final DeferredHolder<AbilitySerializer<?>, ModifyBlockDestroySpeedAbility.Serializer> MODIFY_BLOCK_DESTROY_SPEED = ABILITIES_SERIALIZERS.register("modify_block_destroy_speed", ModifyBlockDestroySpeedAbility.Serializer::new);
     public static final DeferredHolder<AbilitySerializer<?>, ModifyBlockHarvestAbility.Serializer> MODIFY_BLOCK_HARVEST = ABILITIES_SERIALIZERS.register("modify_block_harvest", ModifyBlockHarvestAbility.Serializer::new);
     public static final DeferredHolder<AbilitySerializer<?>, ModifyBlockRenderAbility.Serializer> MODIFY_BLOCK_RENDER = ABILITIES_SERIALIZERS.register("modify_block_render", ModifyBlockRenderAbility.Serializer::new);

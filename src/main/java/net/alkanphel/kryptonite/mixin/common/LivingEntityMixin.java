@@ -1,6 +1,7 @@
 package net.alkanphel.kryptonite.mixin.common;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.alkanphel.kryptonite.network.p2c.S2CSyncAttacker;
 import net.alkanphel.kryptonite.power.KryptoniteAbilitySerializers;
@@ -29,10 +30,7 @@ import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -48,7 +46,7 @@ public abstract class LivingEntityMixin extends Entity implements ArmorOverrideH
     @Shadow @Nullable private LivingEntity lastHurtMob;
 
     // EntityLinkedItemStack tick
-    @Inject(method = "baseTick", at = @At("TAIL"))
+    @Inject(method = "travelInAir", at = @At("TAIL"))
     private void kryptonite$updateItemStackHolder(CallbackInfo ci) {
         InventoryUtil.forEachStack(this, stack -> ((EntityLinkedItemStack) (Object) stack).kryptonite$setEntity(this));
     }
@@ -106,6 +104,13 @@ public abstract class LivingEntityMixin extends Entity implements ArmorOverrideH
     }
 
     // -------------------------------------------------------------------------------------------------------------------------------
+
+    // Modify Air Speed ability
+    @ModifyReturnValue(method = "getFlyingSpeed", at = @At("RETURN"))
+    private float kryptonite$modifyAirSpeed(float original) {
+        LivingEntity living = (LivingEntity) (Object) this;
+        return ModifyAirSpeedAbility.modifyAirSpeed(living, original);
+    }
 
     // Modify Friction ability
     @Redirect(method = "travelInAir", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getFriction(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/Entity;)F"))

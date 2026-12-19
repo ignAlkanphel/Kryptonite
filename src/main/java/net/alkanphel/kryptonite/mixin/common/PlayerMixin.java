@@ -73,6 +73,13 @@ public abstract class PlayerMixin extends LivingEntity {
         return original || AttachmentUtil.getBoolean((Player) (Object) this, KryptoniteAttachments.Addon.KEEP_INVENTORY);
     }
 
+    // Modify Air Speed ability
+    @ModifyReturnValue(method = "getFlyingSpeed", at = @At("RETURN"))
+    private float kryptonite$modifyAirSpeed(float original) {
+        Player player = (Player) (Object) this;
+        return ModifyAirSpeedAbility.modifyAirSpeed(player, original);
+    }
+
     // Action On Entity Use & Prevent Entity Use ability
     @WrapOperation(method = "interactOn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;interact(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/InteractionResult;"))
     private InteractionResult kryptonite$beforeEntityUse(Entity entity, Player player, InteractionHand hand, Vec3 location, Operation<InteractionResult> original, @Share("zeroPriority$onEntity") LocalRef<InteractionResult> sharedZeroPriority$onEntity) {

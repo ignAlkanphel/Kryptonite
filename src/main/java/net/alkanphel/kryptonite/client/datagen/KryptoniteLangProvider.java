@@ -79,6 +79,7 @@ public abstract class KryptoniteLangProvider extends LanguageProvider {
             this.addAbility(KryptoniteAbilitySerializers.INTANGIBILITY, "Intangibility");
             this.addAbility(KryptoniteAbilitySerializers.ITEM_ON_ITEM, "Item On Item");
             this.addAbility(KryptoniteAbilitySerializers.KEEP_INVENTORY, "Keep Inventory");
+            this.addAbility(KryptoniteAbilitySerializers.MODIFY_AIR_SPEED, "Modify Air Speed");
             this.addAbility(KryptoniteAbilitySerializers.MODIFY_BLOCK_DESTROY_SPEED, "Modify Block Destroy Speed");
             this.addAbility(KryptoniteAbilitySerializers.MODIFY_BLOCK_HARVEST, "Modify Block Harvest");
             this.addAbility(KryptoniteAbilitySerializers.MODIFY_BLOCK_RENDER, "Modify Block Render");
