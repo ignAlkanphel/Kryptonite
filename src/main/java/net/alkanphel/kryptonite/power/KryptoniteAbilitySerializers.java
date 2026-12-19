@@ -54,6 +54,7 @@ public class KryptoniteAbilitySerializers {
     public static final DeferredHolder<AbilitySerializer<?>, ModifyDamageTintAbility.Serializer> MODIFY_DAMAGE_TINT = ABILITIES_SERIALIZERS.register("modify_damage_tint", ModifyDamageTintAbility.Serializer::new);
     public static final DeferredHolder<AbilitySerializer<?>, ModifyEffectsAbility.Serializer> MODIFY_EFFECTS = ABILITIES_SERIALIZERS.register("modify_effects", ModifyEffectsAbility.Serializer::new);
     public static final DeferredHolder<AbilitySerializer<?>, ModifyEntityTypeTagAbility.Serializer> MODIFY_ENTITY_TYPE_TAG = ABILITIES_SERIALIZERS.register("modify_entity_type_tag", ModifyEntityTypeTagAbility.Serializer::new);
+    public static final DeferredHolder<AbilitySerializer<?>, ModifyFallingAbility.Serializer> MODIFY_FALLING = ABILITIES_SERIALIZERS.register("modify_falling", ModifyFallingAbility.Serializer::new);
     public static final DeferredHolder<AbilitySerializer<?>, ModifyFogTypeAbility.Serializer> MODIFY_FOG_TYPE = ABILITIES_SERIALIZERS.register("modify_fog_type", ModifyFogTypeAbility.Serializer::new);
     public static final DeferredHolder<AbilitySerializer<?>, ModifyFrictionAbility.Serializer> MODIFY_FRICTION = ABILITIES_SERIALIZERS.register("modify_friction", ModifyFrictionAbility.Serializer::new);
     public static final DeferredHolder<AbilitySerializer<?>, ModifyHealingAbility.Serializer> MODIFY_HEALING = ABILITIES_SERIALIZERS.register("modify_healing", ModifyHealingAbility.Serializer::new);
