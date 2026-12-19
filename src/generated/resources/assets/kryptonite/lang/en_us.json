@@ -76,6 +76,7 @@
   "palladium.ability.kryptonite.projectile_impact": "Projectile Impact",
   "palladium.ability.kryptonite.shaking": "Shaking",
   "palladium.ability.kryptonite.shoulder_surfing": "Shoulder Surfing",
+  "palladium.ability.kryptonite.solid_hitbox": "Solid Hitbox",
   "palladium.ability.kryptonite.step_down": "Step Down",
   "palladium.ability.kryptonite.umbrella": "Umbrella",
   "tooltip.kryptonite.unusable.block.multiple": "Unblockable (%s)",

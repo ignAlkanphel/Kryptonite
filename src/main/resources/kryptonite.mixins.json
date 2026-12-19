@@ -22,6 +22,7 @@
     "common.MobMixin",
     "common.PlayerMixin",
     "common.PowerDampeningSourceMixin",
+    "common.ServerGamePacketListenerImplMixin",
     "common.ServerPlayerGameModeAccessor",
     "common.ServerPlayerGameModeMixin",
     "common.ServerPlayerMixin",
