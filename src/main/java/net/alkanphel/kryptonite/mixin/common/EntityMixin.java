@@ -5,17 +5,21 @@ import net.alkanphel.kryptonite.power.KryptoniteAbilitySerializers;
 import net.alkanphel.kryptonite.power.ability.*;
 import net.alkanphel.kryptonite.util.apoli.access.EntityLinkedType;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.threetag.palladium.power.ability.AbilityInstance;
 import net.threetag.palladium.power.ability.AbilityUtil;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -37,6 +41,20 @@ public abstract class EntityMixin {
         if ((Object) this instanceof LivingEntity living) {
             AbilityUtil.getEnabledInstances(living, KryptoniteAbilitySerializers.ACTION_ON_LAND.get()).forEach(instance -> instance.getAbility().runActions(living));
         }
+    }
+
+    // Modify Velocity ability
+    @ModifyVariable(method = "move", at = @At("HEAD"), argsOnly = true, name = "delta")
+    private Vec3 kryptonite$modifyMovementVelocity(Vec3 delta, MoverType moverType) {
+        if (moverType != MoverType.SELF || !((Entity) (Object) this instanceof LivingEntity living)) {
+            return delta;
+        }
+
+        return new Vec3(
+                ModifyVelocityAbility.modifyVelocity(living, Direction.Axis.X, delta.x),
+                ModifyVelocityAbility.modifyVelocity(living, Direction.Axis.Y, delta.y),
+                ModifyVelocityAbility.modifyVelocity(living, Direction.Axis.Z, delta.z)
+        );
     }
 
     // Prevent Damage ability (prevent fire)

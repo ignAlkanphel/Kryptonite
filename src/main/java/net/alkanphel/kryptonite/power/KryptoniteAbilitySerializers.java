@@ -62,6 +62,7 @@ public class KryptoniteAbilitySerializers {
     public static final DeferredHolder<AbilitySerializer<?>, ModifyInvulnerabilityTicksAbility.Serializer> MODIFY_INVULNERABILITY_TICKS = ABILITIES_SERIALIZERS.register("modify_invulnerability_ticks", ModifyInvulnerabilityTicksAbility.Serializer::new);
     public static final DeferredHolder<AbilitySerializer<?>, ModifyJumpDelayAbility.Serializer> MODIFY_JUMP_DELAY = ABILITIES_SERIALIZERS.register("modify_jump_delay", ModifyJumpDelayAbility.Serializer::new);
     public static final DeferredHolder<AbilitySerializer<?>, ModifyKnockbackAbility.Serializer> MODIFY_KNOCKBACK = ABILITIES_SERIALIZERS.register("modify_knockback", ModifyKnockbackAbility.Serializer::new);
+    public static final DeferredHolder<AbilitySerializer<?>, ModifyVelocityAbility.Serializer> MODIFY_VELOCITY = ABILITIES_SERIALIZERS.register("modify_velocity", ModifyVelocityAbility.Serializer::new);
     public static final DeferredHolder<AbilitySerializer<?>, PreventBlockPlaceAbility.Serializer> PREVENT_BLOCK_PLACE = ABILITIES_SERIALIZERS.register("prevent_block_place", PreventBlockPlaceAbility.Serializer::new);
     public static final DeferredHolder<AbilitySerializer<?>, PreventBlockSelectionAbility.Serializer> PREVENT_BLOCK_SELECTION = ABILITIES_SERIALIZERS.register("prevent_block_selection", PreventBlockSelectionAbility.Serializer::new);
     public static final DeferredHolder<AbilitySerializer<?>, PreventBlockUseAbility.Serializer> PREVENT_BLOCK_USE = ABILITIES_SERIALIZERS.register("prevent_block_use", PreventBlockUseAbility.Serializer::new);

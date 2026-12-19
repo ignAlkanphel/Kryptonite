@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.KryptoniteConditionSerializers;
+import net.alkanphel.kryptonite.power.KryptoniteDocumented;
 import net.alkanphel.kryptonite.util.KryptoniteCodecs;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -102,7 +103,7 @@ public record EntityRotationCondition(RotationType sourceRotationType, RotationT
                     .setDescription("Compares the rotation angle of the source entity to the target entity.")
                     .addOptional("source_rotation", SettingType.enumList(RotationType.values()), "Determines the initial point of the rotation for the source.", RotationType.HEAD)
                     .addOptional("target_rotation", SettingType.enumList(RotationType.values()), "Determines the initial point of the rotation for the target.", RotationType.BODY)
-                    .addOptional("axes", SettingType.enumList(Direction.Axis.values()), "The axes to get the angle values to calculate, and compare to.", EnumSet.allOf(Direction.Axis.class))
+                    .addOptional("axes", KryptoniteDocumented.TYPE_DIRECTION_AXES, "The axes to get the angle values to calculate, and compare to.", EnumSet.allOf(Direction.Axis.class))
                     .add("comparator", TYPE_NUMBER_COMPARATOR, "Determines how the calculated angle value should be compared to the specified value.")
                     .add("compare_to", TYPE_DOUBLE_VALUE, "The value at which the calculated angle value will be compared to.")
                     .addExampleObject(new EntityRotationCondition(RotationType.HEAD, RotationType.BODY, EnumSet.allOf(Direction.Axis.class), NumberComparator.GREATER_OR_EQUAL, new StaticValue(0.0D)));

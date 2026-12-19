@@ -56,6 +56,7 @@ public interface KryptoniteDocumented<T, R extends T> {
     SettingType TYPE_SLOT_RANGES = SettingType.enumList(SlotRanges.allNames().toList());
     SettingType TYPE_EXPLOSION_INTERACTION = SettingType.enumList(Level.ExplosionInteraction.values());
     SettingType TYPE_DIRECTION = SettingType.enumList(Direction.values());
+    SettingType TYPE_DIRECTION_AXES = SettingType.enumList(Direction.Axis.values());
     SettingType TYPE_BLOCK_USE_PHASE = SettingType.enumList(BlockUsePhase.values());
     SettingType TYPE_SHAPE = SettingType.enumList(Shape.values());
     SettingType TYPE_SPACE = SettingType.enumList(Space.values());

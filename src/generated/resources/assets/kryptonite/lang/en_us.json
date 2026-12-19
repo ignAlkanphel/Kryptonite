@@ -56,6 +56,7 @@
   "palladium.ability.kryptonite.modify_invulnerability_ticks": "Modify Invulnerability Ticks",
   "palladium.ability.kryptonite.modify_jump_delay": "Modify Jump Delay",
   "palladium.ability.kryptonite.modify_knockback": "Modify Knockback",
+  "palladium.ability.kryptonite.modify_velocity": "Modify Velocity",
   "palladium.ability.kryptonite.prevent_block_place": "Prevent Block Place",
   "palladium.ability.kryptonite.prevent_block_selection": "Prevent Block Selection",
   "palladium.ability.kryptonite.prevent_block_use": "Prevent Block Use",
