@@ -12,6 +12,7 @@ public class KryptoniteConditionSerializers {
     public static final DeferredRegister<ConditionSerializer<?>> CONDITIONS_SERIALIZERS = DeferredRegister.create(PalladiumRegistryKeys.CONDITION_SERIALIZER, Kryptonite.MOD_ID);
 
     public static final DeferredHolder<ConditionSerializer<?>, AirCondition.Serializer> AIR = CONDITIONS_SERIALIZERS.register("air", AirCondition.Serializer::new);
+    public static final DeferredHolder<ConditionSerializer<?>, AttackChargeCondition.Serializer> ATTACK_CHARGE = CONDITIONS_SERIALIZERS.register("attack_charge", AttackChargeCondition.Serializer::new);
     public static final DeferredHolder<ConditionSerializer<?>, BlockBreakingCondition.Serializer> BLOCK_BREAKING = CONDITIONS_SERIALIZERS.register("block_breaking", BlockBreakingCondition.Serializer::new);
     public static final DeferredHolder<ConditionSerializer<?>, BlockCollisionCondition.Serializer> BLOCK_COLLISION = CONDITIONS_SERIALIZERS.register("block_collision", BlockCollisionCondition.Serializer::new);
     public static final DeferredHolder<ConditionSerializer<?>, BlockCollisionHorizontalCondition.Serializer> BLOCK_COLLISION_HORIZONTAL = CONDITIONS_SERIALIZERS.register("block_collision_horizontal", BlockCollisionHorizontalCondition.Serializer::new);
