@@ -122,7 +122,11 @@ dependencies {
     implementation "maven.modrinth:palladium-previews:${palladium_version}"
 
     // Player Animation Library
-    implementation("com.zigythebird.playeranim:PlayerAnimationLibNeo:$player_animation_lib_version")
+    implementation("com.zigythebird.playeranim:PlayerAnimationLib:${player_animation_lib_version}") {
+        capabilities {
+            requireCapability("com.zigythebird.playeranim:PlayerAnimationLib-26.1-neoforge")
+        }
+    }
 
     // Curios
     compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
