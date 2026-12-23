@@ -28,17 +28,19 @@ public class PreventMobAggroAbility extends Ability {
             Condition.CODEC.optionalFieldOf("mob_conditions", TrueCondition.INSTANCE).forGetter(a -> a.mobConditions),
             BooleanValueHolder.CODEC.optionalFieldOf("mob_aggro_on_attack", BooleanValueHolder.TRUE).forGetter(a -> a.mobAggroOnAttack),
             BooleanValueHolder.CODEC.optionalFieldOf("mob_aggro_reset", BooleanValueHolder.FALSE).forGetter(a -> a.mobAggroReset),
+            BooleanValueHolder.CODEC.optionalFieldOf("allow_player_rest", BooleanValueHolder.TRUE).forGetter(a -> a.allowPlayerRest),
             propertiesCodec(), stateCodec(), energyBarUsagesCodec()
     ).apply(instance, PreventMobAggroAbility::new));
 
     public final Condition mobConditions;
-    public final BooleanValueHolder mobAggroOnAttack, mobAggroReset;
+    public final BooleanValueHolder mobAggroOnAttack, mobAggroReset, allowPlayerRest;
 
-    public PreventMobAggroAbility(Condition mobConditions, BooleanValueHolder mobAggroOnAttack, BooleanValueHolder mobAggroReset, AbilityProperties properties, AbilityStateManager conditions, List<EnergyBarUsage> energyBarUsages) {
+    public PreventMobAggroAbility(Condition mobConditions, BooleanValueHolder mobAggroOnAttack, BooleanValueHolder mobAggroReset, BooleanValueHolder allowPlayerRest, AbilityProperties properties, AbilityStateManager conditions, List<EnergyBarUsage> energyBarUsages) {
         super(properties, conditions, energyBarUsages);
         this.mobConditions = mobConditions;
         this.mobAggroOnAttack = mobAggroOnAttack;
         this.mobAggroReset = mobAggroReset;
+        this.allowPlayerRest = allowPlayerRest;
     }
 
     public boolean doesApply(LivingEntity source, LivingEntity target, AbilityInstance<?> abilityInstance) {
@@ -63,6 +65,12 @@ public class PreventMobAggroAbility extends Ability {
                 .anyMatch(instance -> instance.getAbility().mobAggroReset.get(DataContext.forAffected(source, target, instance)) && instance.getAbility().doesApply(source, target, instance));
     }
 
+    public static boolean shouldAllowRest(LivingEntity mob, LivingEntity player) {
+        return AbilityUtil.getEnabledInstances(player, KryptoniteAbilitySerializers.PREVENT_MOB_AGGRO.get())
+                .stream()
+                .anyMatch(instance -> instance.getAbility().allowPlayerRest.get(DataContext.forAffected(mob, player, instance)) && instance.getAbility().doesApply(mob, player, instance));
+    }
+
     @Override
     public AbilitySerializer<?> getSerializer() {
         return KryptoniteAbilitySerializers.PREVENT_MOB_AGGRO.get();
@@ -81,8 +89,9 @@ public class PreventMobAggroAbility extends Ability {
                     .addOptional("mob_conditions", TYPE_CONDITION_LIST, "Condition(s) the mobs must meet to be affected.")
                     .addOptional("mob_aggro_on_attack", TYPE_BOOLEAN_VALUE, "If true, mobs that are attacked will be able to fight back.", true)
                     .addOptional("mob_aggro_reset", TYPE_BOOLEAN_VALUE, "If true, mobs will have their aggro reset.", false)
-                    .addExampleObject(new PreventMobAggroAbility(TrueCondition.INSTANCE, BooleanValueHolder.TRUE, BooleanValueHolder.FALSE, AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()))
-                    .addExampleObject(new PreventMobAggroAbility((new EntityTypeCondition(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.withDefaultNamespace("bee"))))))), BooleanValueHolder.FALSE, BooleanValueHolder.TRUE, AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()));
+                    .addOptional("allow_player_rest", TYPE_BOOLEAN_VALUE, "If true, mobs won't prevent the player from sleeping.", true)
+                    .addExampleObject(new PreventMobAggroAbility(TrueCondition.INSTANCE, BooleanValueHolder.TRUE, BooleanValueHolder.FALSE, BooleanValueHolder.TRUE, AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()))
+                    .addExampleObject(new PreventMobAggroAbility((new EntityTypeCondition(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.withDefaultNamespace("bee"))))))), BooleanValueHolder.FALSE, BooleanValueHolder.TRUE, BooleanValueHolder.TRUE, AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()));
         }
     }
 

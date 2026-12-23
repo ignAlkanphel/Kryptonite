@@ -25,6 +25,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.inventory.ClickAction;
@@ -728,6 +729,23 @@ public class KryptoniteAbilityEventHandler {
         if (source.getTarget() != null && PreventMobAggroAbility.shouldAggroReset(source, target)) {
             source.setTarget(null);
             source.setLastHurtByMob(null);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOW) // Prevent Mob Aggro ability
+    public static void onCanPlayerSleep(CanPlayerSleepEvent e) {
+        if (e.getProblem() != Player.BedSleepingProblem.NOT_SAFE) return;
+
+        ServerPlayer player = e.getEntity();
+        Vec3 center = Vec3.atBottomCenterOf(e.getPos());
+        double horzRange = 8.0;
+        double vertRange = 5.0;
+
+        AABB area = new AABB(center.x - horzRange, center.y - vertRange, center.z - horzRange, center.x + horzRange, center.y + vertRange, center.z + horzRange);
+        List<Monster> preventing = player.level().getEntitiesOfClass(Monster.class, area, monster -> monster.isPreventingPlayerRest(player.level(), player) && !PreventMobAggroAbility.shouldAllowRest(monster, player));
+
+        if (preventing.isEmpty()) {
+            e.setProblem(null);
         }
     }
 
