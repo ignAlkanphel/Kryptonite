@@ -83,6 +83,7 @@ public class KryptoniteAbilitySerializers {
     public static final DeferredHolder<AbilitySerializer<?>, PreventTotemUseAbility.Serializer> PREVENT_TOTEM_USE = ABILITIES_SERIALIZERS.register("prevent_totem_use", PreventTotemUseAbility.Serializer::new);
     public static final DeferredHolder<AbilitySerializer<?>, ProjectileAccuracyAbility.Serializer> PROJECTILE_ACCURACY = ABILITIES_SERIALIZERS.register("projectile_accuracy", ProjectileAccuracyAbility.Serializer::new);
     public static final DeferredHolder<AbilitySerializer<?>, ProjectileImpactAbility.Serializer> PROJECTILE_IMPACT = ABILITIES_SERIALIZERS.register("projectile_impact", ProjectileImpactAbility.Serializer::new);
+    public static final DeferredHolder<AbilitySerializer<?>, ScareMobsAbility.Serializer> SCARE_MOBS = ABILITIES_SERIALIZERS.register("scare_mobs", ScareMobsAbility.Serializer::new);
     public static final DeferredHolder<AbilitySerializer<?>, ShakingAbility.Serializer> SHAKING = ABILITIES_SERIALIZERS.register("shaking", ShakingAbility.Serializer::new);
     public static final DeferredHolder<AbilitySerializer<?>, ShoulderSurfingAbility.Serializer> SHOULDER_SURFING = ABILITIES_SERIALIZERS.register("shoulder_surfing", ShoulderSurfingAbility.Serializer::new);
     public static final DeferredHolder<AbilitySerializer<?>, SolidHitboxAbility.Serializer> SOLID_HITBOX = ABILITIES_SERIALIZERS.register("solid_hitbox", SolidHitboxAbility.Serializer::new);

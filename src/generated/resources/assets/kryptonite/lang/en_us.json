@@ -1,4 +1,6 @@
 {
+  "config.kryptonite.abilities.scare_mobs_search_radius": "Scare Mobs (Search Radius)",
+  "config.kryptonite.category.abilities": "Abilities",
   "config.kryptonite.category.global_powers": "Global Powers",
   "config.kryptonite.category.tooltips": "Tooltips",
   "config.kryptonite.global_powers.tick_rate": "Tick Rate",
@@ -77,6 +79,7 @@
   "palladium.ability.kryptonite.prevent_totem_use": "Prevent Totem Use",
   "palladium.ability.kryptonite.projectile_accuracy": "Projectile Accuracy",
   "palladium.ability.kryptonite.projectile_impact": "Projectile Impact",
+  "palladium.ability.kryptonite.scare_mobs": "Scare Mobs",
   "palladium.ability.kryptonite.shaking": "Shaking",
   "palladium.ability.kryptonite.shoulder_surfing": "Shoulder Surfing",
   "palladium.ability.kryptonite.solid_hitbox": "Solid Hitbox",

@@ -38,6 +38,21 @@ public class KryptoniteConfig {
     public static class Server {
         private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
+        // Abilities
+
+        static {
+            BUILDER.translation("config.kryptonite.category.abilities").push("abilities");
+        }
+
+        public static final ModConfigSpec.DoubleValue SCARE_MOBS_SEARCH_RADIUS = BUILDER
+                .translation("config.kryptonite.abilities.scare_mobs_search_radius")
+                .comment("How far (in blocks) mobs look for entities with the \"kryptonite:scare_mobs\" ability.")
+                .defineInRange("scare_mobs_search_radius", 32.0, 1.0, 128.0);
+
+        static {
+            BUILDER.pop();
+        }
+
         // Global Powers
 
         static {

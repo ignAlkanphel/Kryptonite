@@ -116,6 +116,7 @@ public abstract class KryptoniteLangProvider extends LanguageProvider {
             this.addAbility(KryptoniteAbilitySerializers.PREVENT_TOTEM_USE, "Prevent Totem Use");
             this.addAbility(KryptoniteAbilitySerializers.PROJECTILE_ACCURACY, "Projectile Accuracy");
             this.addAbility(KryptoniteAbilitySerializers.PROJECTILE_IMPACT, "Projectile Impact");
+            this.addAbility(KryptoniteAbilitySerializers.SCARE_MOBS, "Scare Mobs");
             this.addAbility(KryptoniteAbilitySerializers.SHAKING, "Shaking");
             this.addAbility(KryptoniteAbilitySerializers.SHOULDER_SURFING, "Shoulder Surfing");
             this.addAbility(KryptoniteAbilitySerializers.SOLID_HITBOX, "Solid Hitbox");
@@ -123,6 +124,9 @@ public abstract class KryptoniteLangProvider extends LanguageProvider {
             this.addAbility(KryptoniteAbilitySerializers.UMBRELLA, "Umbrella");
 
             // Config
+            this.add("config.kryptonite.category.abilities", "Abilities");
+            this.addConfigEntry(KryptoniteConfig.Server.SCARE_MOBS_SEARCH_RADIUS, "Scare Mobs (Search Radius)");
+
             this.add("config.kryptonite.category.global_powers", "Global Powers");
             this.addConfigEntry(KryptoniteConfig.Server.GLOBAL_POWERS_TICK_RATE, "Tick Rate");
 

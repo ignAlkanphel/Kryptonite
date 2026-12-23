@@ -5,15 +5,21 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.alkanphel.kryptonite.power.ability.ActionOnItemPickupAbility;
 import net.alkanphel.kryptonite.power.ability.PreventItemPickupAbility;
+import net.alkanphel.kryptonite.power.ability.ScareMobsGoal;
 import net.alkanphel.kryptonite.util.apoli.InventoryUtil;
 import net.alkanphel.kryptonite.util.apoli.MiscUtil;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.Level;
 import net.threetag.palladium.logic.context.DataContext;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
 
@@ -22,6 +28,20 @@ public abstract class MobMixin extends LivingEntity {
 
     protected MobMixin(EntityType<? extends LivingEntity> type, Level level) {
         super(type, level);
+    }
+
+    @Shadow @Final
+    public GoalSelector goalSelector;
+
+    // Scare Mobs ability
+    @Inject(method = "<init>(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V", at = @At("TAIL"))
+    private void kryptonite$addScareMobsGoal(EntityType<? extends Mob> type, Level level, CallbackInfo ci) {
+        if (level.isClientSide()) return;
+
+        Mob mob = (Mob) (Object) this;
+        if (!(mob instanceof PathfinderMob pathfinder)) return;
+
+        this.goalSelector.addGoal(0, new ScareMobsGoal(pathfinder));
     }
 
     // Prevent Item Pickup ability
