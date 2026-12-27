@@ -2,10 +2,12 @@ package net.alkanphel.kryptonite.mixin.common;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.alkanphel.kryptonite.power.KryptoniteAbilitySerializers;
+import net.alkanphel.kryptonite.power.KryptoniteCriteriaTriggers;
 import net.alkanphel.kryptonite.power.ability.*;
 import net.alkanphel.kryptonite.util.apoli.access.EntityLinkedType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -35,9 +37,13 @@ public abstract class EntityMixin {
         return original;
     }
 
-    // Action On Land ability
+    // Action On Land ability & Player Landed trigger
     @Inject(method = "checkFallDamage", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/Block;fallOn(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/Entity;D)V"))
     private void kryptonite$actionOnLand(double ya, boolean onGround, BlockState onState, BlockPos pos, CallbackInfo ci) {
+        if ((Object) this instanceof ServerPlayer player) {
+            KryptoniteCriteriaTriggers.PLAYER_LANDED.get().trigger(player);
+        }
+
         if ((Object) this instanceof LivingEntity living) {
             AbilityUtil.getEnabledInstances(living, KryptoniteAbilitySerializers.ACTION_ON_LAND.get()).forEach(instance -> instance.getAbility().runActions(living));
         }

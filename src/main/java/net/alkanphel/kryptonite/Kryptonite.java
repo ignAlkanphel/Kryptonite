@@ -36,6 +36,7 @@ public class Kryptonite {
         modContainer.registerConfig(ModConfig.Type.SERVER, KryptoniteConfig.Server.SPEC);
 
         KryptoniteAttachments.ATTACHMENT_TYPES.register(modEventBus);
+        KryptoniteCriteriaTriggers.CRITERIA_TRIGGERS.register(modEventBus);
         KryptoniteActionSerializers.ACTION_SERIALIZERS.register(modEventBus);
         KryptoniteAbilitySerializers.ABILITIES_SERIALIZERS.register(modEventBus);
         KryptoniteConditionSerializers.CONDITIONS_SERIALIZERS.register(modEventBus);

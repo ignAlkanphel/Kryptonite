@@ -841,9 +841,13 @@ public class KryptoniteAbilityEventHandler {
         }
     }
 
-    @SubscribeEvent // Action On Jump ability
+    @SubscribeEvent // Action On Jump ability & Player Jumped trigger
     public static void onLivingJump(LivingEvent.LivingJumpEvent e) {
         LivingEntity living = e.getEntity();
+
+        if (living instanceof ServerPlayer player) {
+            KryptoniteCriteriaTriggers.PLAYER_JUMPED.get().trigger(player);
+        }
 
         for (AbilityInstance<ActionOnJumpAbility> instance : AbilityUtil.getEnabledInstances(living, KryptoniteAbilitySerializers.ACTION_ON_JUMP.get())) {
             instance.getAbility().runActions(living);
@@ -864,9 +868,10 @@ public class KryptoniteAbilityEventHandler {
         }
     }
 
-    @SubscribeEvent // Action On Respawn ability
+    @SubscribeEvent // Action On Respawn ability & Player Respawned trigger
     public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent e) {
         if (e.getEntity() instanceof ServerPlayer player) {
+            KryptoniteCriteriaTriggers.PLAYER_RESPAWNED.get().trigger(player);
             ActionOnRespawnAbility.flag(player);
         }
     }
