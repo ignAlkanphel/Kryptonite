@@ -340,8 +340,11 @@ public class KryptoniteAbilityEventHandler {
             return; // stops actions running for 'Action On Critical Hit'
         }
 
-        // Action On Critical Hit
+        // Action On Critical Hit & Critical Hit trigger
         if (!(player instanceof ServerPlayer serverPlayer) || !e.isCriticalHit()) return;
+
+        KryptoniteCriteriaTriggers.CRITICAL_HIT.get().trigger(serverPlayer, target);
+
         for (AbilityInstance<ActionOnCriticalHitAbility> instance : AbilityUtil.getEnabledInstances(player, KryptoniteAbilitySerializers.ACTION_ON_CRITICAL_HIT.get())) {
             if (instance.getAbility().doesApply(serverPlayer, target, instance)) {
                 instance.getAbility().runActions(serverPlayer, target, instance);
