@@ -23,7 +23,7 @@ public abstract class HolderReferenceMixin<T> {
         Entity entity = ((EntityLinkedType) entityType).kryptonite$getEntity();
         TagKey<EntityType<?>> entityTag = (TagKey<EntityType<?>>) tag;
 
-        return ModifyEntityTypeTagAbility.doesApply(entity, entityTag);
+        return ModifyEntityTypeTagAbility.isInTag(entity, entityTag);
     }
 
 }
