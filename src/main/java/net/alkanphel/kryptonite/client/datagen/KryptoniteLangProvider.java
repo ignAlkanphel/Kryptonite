@@ -73,6 +73,7 @@ public abstract class KryptoniteLangProvider extends LanguageProvider {
             this.addAbility(KryptoniteAbilitySerializers.ACTION_ON_WAKE_UP, "Action On Wake Up");
             this.addAbility(KryptoniteAbilitySerializers.ALLOW_ENDERMAN_STARE, "Allow Enderman Stare");
             this.addAbility(KryptoniteAbilitySerializers.DYNAMIC_LIGHTS, "Dynamic Lights");
+            this.addAbility(KryptoniteAbilitySerializers.FLUID_STRIDING, "Fluid Striding");
             this.addAbility(KryptoniteAbilitySerializers.FREEZE, "Freeze");
             this.addAbility(KryptoniteAbilitySerializers.GAME_EVENT_LISTENER, "Game Event Listener");
             this.addAbility(KryptoniteAbilitySerializers.GLOWING, "Glowing");

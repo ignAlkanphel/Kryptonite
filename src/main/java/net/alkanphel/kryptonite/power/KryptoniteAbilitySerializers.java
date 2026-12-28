@@ -40,6 +40,7 @@ public class KryptoniteAbilitySerializers {
     public static final DeferredHolder<AbilitySerializer<?>, ActionOnRespawnAbility.Serializer> ACTION_ON_RESPAWN = ABILITIES_SERIALIZERS.register("action_on_respawn", ActionOnRespawnAbility.Serializer::new);
     public static final DeferredHolder<AbilitySerializer<?>, AllowEndermanStareAbility.Serializer> ALLOW_ENDERMAN_STARE = ABILITIES_SERIALIZERS.register("allow_enderman_stare", AllowEndermanStareAbility.Serializer::new);
     public static final DeferredHolder<AbilitySerializer<?>, DynamicLightsAbility.Serializer> DYNAMIC_LIGHTS = ABILITIES_SERIALIZERS.register("dynamic_lights", DynamicLightsAbility.Serializer::new);
+    public static final DeferredHolder<AbilitySerializer<?>, FluidStridingAbility.Serializer> FLUID_STRIDING = ABILITIES_SERIALIZERS.register("fluid_striding", FluidStridingAbility.Serializer::new);
     public static final DeferredHolder<AbilitySerializer<?>, FreezeAbility.Serializer> FREEZE = ABILITIES_SERIALIZERS.register("freeze", FreezeAbility.Serializer::new);
     public static final DeferredHolder<AbilitySerializer<?>, GameEventListenerAbility.Serializer> GAME_EVENT_LISTENER = ABILITIES_SERIALIZERS.register("game_event_listener", GameEventListenerAbility.Serializer::new);
     public static final DeferredHolder<AbilitySerializer<?>, GlowingAbility.Serializer> GLOWING = ABILITIES_SERIALIZERS.register("glowing", GlowingAbility.Serializer::new);

@@ -22,6 +22,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.threetag.palladium.logic.context.DataContext;
@@ -204,6 +206,44 @@ public abstract class LivingEntityMixin extends Entity implements ArmorOverrideH
         LivingEntity self = (LivingEntity)(Object)this;
         if (PreventParticlesAbility.prevents(self, PreventParticlesAbility.EventParticle.DROWNING)) {
             ci.cancel();
+        }
+    }
+
+    // Fluid Striding ability
+    @Inject(method = "canStandOnFluid", at = @At("HEAD"), cancellable = true)
+    private void kryptonite$standOnFluid(FluidState fluid, CallbackInfoReturnable<Boolean> cir) {
+        LivingEntity self = (LivingEntity) (Object) this;
+
+        if (FluidStridingAbility.canWalkOn(self, fluid)) {
+            cir.setReturnValue(true);
+        }
+    }
+
+    @Inject(method = "getLiquidCollisionShape", at = @At("HEAD"), cancellable = true)
+    private void kryptonite$getLiquidCollisionShape(CallbackInfoReturnable<VoxelShape> cir) {
+        LivingEntity self = (LivingEntity) (Object) this;
+        FluidState fluid = self.level().getFluidState(self.blockPosition());
+
+        if (FluidStridingAbility.canWalkOn(self, fluid)) {
+            cir.setReturnValue(FluidStridingAbility.getLiquidCollisionShape(self, fluid));
+        }
+    }
+
+    @Inject(method = "tick", at = @At("TAIL"))
+    private void kryptonite$floatOnFluid(CallbackInfo ci) {
+        LivingEntity self = (LivingEntity) (Object) this;
+        if (!FluidStridingAbility.isFloating(self)) return;
+
+        FluidState fluid = self.level().getFluidState(self.blockPosition());
+        VoxelShape shape = FluidStridingAbility.getLiquidCollisionShape(self, fluid);
+        CollisionContext context = CollisionContext.of(self);
+
+        if (context.isAbove(shape, self.blockPosition(), true) && !FluidStridingAbility.isFluidAt(self, self.blockPosition().above())) {
+            self.setOnGround(true);
+        } else {
+            float speed = FluidStridingAbility.getFloatSpeed(self);
+            float strength = FluidStridingAbility.getFloatStrength(self);
+            self.setDeltaMovement(self.getDeltaMovement().scale(speed).add(0.0, strength, 0.0));
         }
     }
 
