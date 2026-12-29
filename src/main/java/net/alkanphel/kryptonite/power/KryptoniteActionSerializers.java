@@ -28,6 +28,7 @@ public class KryptoniteActionSerializers {
     public static final DeferredHolder<ActionSerializer<?>, RespawnResetAction.Serializer> RESPAWN_RESET = ACTION_SERIALIZERS.register("respawn_reset", RespawnResetAction.Serializer::new);
     public static final DeferredHolder<ActionSerializer<?>, RespawnTeleportAction.Serializer> RESPAWN_TELEPORT = ACTION_SERIALIZERS.register("respawn_teleport", RespawnTeleportAction.Serializer::new);
     public static final DeferredHolder<ActionSerializer<?>, ScreenDisplayItemAction.Serializer> SCREEN_DISPLAY_ITEM = ACTION_SERIALIZERS.register("screen_display_item", ScreenDisplayItemAction.Serializer::new);
+    public static final DeferredHolder<ActionSerializer<?>, SetHealthAction.Serializer> SET_HEALTH = ACTION_SERIALIZERS.register("set_health", SetHealthAction.Serializer::new);
     public static final DeferredHolder<ActionSerializer<?>, SetInLoveAction.Serializer> SET_IN_LOVE = ACTION_SERIALIZERS.register("set_in_love", SetInLoveAction.Serializer::new);
     public static final DeferredHolder<ActionSerializer<?>, SwitchHotbarSlotAction.Serializer> SWITCH_HOTBAR_SLOT = ACTION_SERIALIZERS.register("switch_hotbar_slot", SwitchHotbarSlotAction.Serializer::new);
     public static final DeferredHolder<ActionSerializer<?>, TameAction.Serializer> TAME = ACTION_SERIALIZERS.register("tame", TameAction.Serializer::new);
