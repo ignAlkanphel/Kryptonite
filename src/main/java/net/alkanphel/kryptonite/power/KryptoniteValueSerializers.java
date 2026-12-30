@@ -12,6 +12,7 @@ public class KryptoniteValueSerializers {
 
     public static final DeferredHolder<ValueSerializer<?>, AttackChargeValue.Serializer> ATTACK_CHARGE = VALUE_SERIALIZERS.register("attack_charge", AttackChargeValue.Serializer::new);
     public static final DeferredHolder<ValueSerializer<?>, DifficultyValue.Serializer> DIFFICULTY = VALUE_SERIALIZERS.register("difficulty", DifficultyValue.Serializer::new);
+    public static final DeferredHolder<ValueSerializer<?>, EntityTypeValue.Serializer> ENTITY_TYPE = VALUE_SERIALIZERS.register("entity_type", EntityTypeValue.Serializer::new);
     public static final DeferredHolder<ValueSerializer<?>, FoodNutritionValue.Serializer> FOOD_NUTRITION = VALUE_SERIALIZERS.register("food_nutrition", FoodNutritionValue.Serializer::new);
     public static final DeferredHolder<ValueSerializer<?>, FoodSaturationValue.Serializer> FOOD_SATURATION = VALUE_SERIALIZERS.register("food_saturation", FoodSaturationValue.Serializer::new);
 
