@@ -2,8 +2,6 @@ package net.alkanphel.kryptonite.power.logic.trigger;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.alkanphel.kryptonite.power.KryptoniteCriteriaTriggers;
-import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.criterion.ContextAwarePredicate;
 import net.minecraft.advancements.criterion.EntityPredicate;
 import net.minecraft.advancements.criterion.SimpleCriterionTrigger;
@@ -12,9 +10,13 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.Validatable;
 import net.minecraft.world.level.storage.loot.ValidationContextSource;
+import net.threetag.palladium.logic.automation.AutomationContextEnricher;
+import net.threetag.palladium.logic.context.DataContext;
+import net.threetag.palladium.logic.context.DataContextKeys;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
+import java.util.function.Predicate;
 
 public class CriticalHitTrigger extends SimpleCriterionTrigger<CriticalHitTrigger.TriggerInstance> {
 
@@ -24,8 +26,21 @@ public class CriticalHitTrigger extends SimpleCriterionTrigger<CriticalHitTrigge
     }
 
     public void trigger(ServerPlayer player, Entity target) {
-        LootContext targetContext = EntityPredicate.createContext(player, target);
-        this.trigger(player, instance -> instance.matches(targetContext));
+        this.trigger(player, new Matcher(player, target));
+    }
+
+    private record Matcher(ServerPlayer player, Entity target) implements Predicate<TriggerInstance>, AutomationContextEnricher {
+
+        @Override
+        public boolean test(TriggerInstance instance) {
+            return instance.matches(this.player, this.target);
+        }
+
+        @Override
+        public void enrich(DataContext context) {
+            context.with(DataContextKeys.SOURCE, this.player)
+                    .with(DataContextKeys.TARGET, this.target);
+        }
     }
 
     public record TriggerInstance(Optional<ContextAwarePredicate> player, Optional<ContextAwarePredicate> target) implements SimpleCriterionTrigger.SimpleInstance {
@@ -35,16 +50,9 @@ public class CriticalHitTrigger extends SimpleCriterionTrigger<CriticalHitTrigge
                 EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("target").forGetter(TriggerInstance::target)
         ).apply(instance, TriggerInstance::new));
 
-        public static Criterion<TriggerInstance> criticalHit() {
-            return KryptoniteCriteriaTriggers.CRITICAL_HIT.get().createCriterion(new TriggerInstance(Optional.empty(), Optional.empty()));
-        }
-
-        public static Criterion<TriggerInstance> criticalHit(Optional<EntityPredicate> target) {
-            return KryptoniteCriteriaTriggers.CRITICAL_HIT.get().createCriterion(new TriggerInstance(Optional.empty(), EntityPredicate.wrap(target)));
-        }
-
-        public boolean matches(LootContext target) {
-            return this.target.isEmpty() || this.target.get().matches(target);
+        public boolean matches(ServerPlayer player, Entity target) {
+            LootContext targetContext = EntityPredicate.createContext(player, target);
+            return this.target.isEmpty() || this.target.get().matches(targetContext);
         }
 
         @Override
