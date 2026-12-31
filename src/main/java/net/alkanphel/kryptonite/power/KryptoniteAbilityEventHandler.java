@@ -739,6 +739,15 @@ public class KryptoniteAbilityEventHandler {
                 instance.getAbility().runActions(living, blockContext);
             }
         }
+
+        // Bone Mealed trigger
+        if (living instanceof ServerPlayer player) {
+            DataContext blockContext = KryptoniteDataContext
+                    .withSavedBlockPosition(DataContext.forEntity(living), level, e.getPos())
+                    .copy().with(KryptoniteDataContextKeys.DIRECTION, Optional.empty());
+
+            KryptoniteCriteriaTriggers.BONE_MEALED.get().trigger(player, blockContext);
+        }
     }
 
 
@@ -994,6 +1003,13 @@ public class KryptoniteAbilityEventHandler {
 
             instance.getAbility().runActions(blockContext);
         }
+
+        // Player Woke Up trigger
+        DataContext blockContext = KryptoniteDataContext
+                .withSavedBlockPosition(DataContext.forEntity(player), player.level(), sleepingPos.get())
+                .copy().with(KryptoniteDataContextKeys.DIRECTION, Optional.of(Direction.DOWN));
+
+        KryptoniteCriteriaTriggers.PLAYER_WOKE_UP.get().trigger(player, blockContext);
     }
 
     @SubscribeEvent(priority = EventPriority.HIGH) // Allow Enderman Stare ability
