@@ -878,6 +878,11 @@ public class KryptoniteAbilityEventHandler {
                 instance.getAbility().runActions(living);
             }
         }
+
+        // Game Event Emitted trigger
+        if (living instanceof ServerPlayer player) {
+            KryptoniteCriteriaTriggers.GAME_EVENT_EMITTED.get().trigger(player, DataContext.forEntity(living), e.getVanillaEvent());
+        }
     }
 
     @SubscribeEvent // Game Event Listener ability
