@@ -401,6 +401,11 @@ public class KryptoniteAbilityEventHandler {
                 instance.getAbility().runActions(context);
             }
         }
+
+        // Totem Used trigger
+        if (entity instanceof ServerPlayer serverPlayer) {
+            KryptoniteCriteriaTriggers.TOTEM_USED.get().trigger(serverPlayer, context, hand);
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.LOW) // Modify Healing ability
@@ -964,6 +969,11 @@ public class KryptoniteAbilityEventHandler {
             if (instance.getAbility().doesApply(tamer, animal, instance)) {
                 instance.getAbility().runActions(tamer, animal, instance);
             }
+        }
+
+        // Animal Tamed trigger
+        if (tamer instanceof ServerPlayer serverPlayer) {
+            KryptoniteCriteriaTriggers.ANIMAL_TAMED.get().trigger(serverPlayer, animal);
         }
     }
 
