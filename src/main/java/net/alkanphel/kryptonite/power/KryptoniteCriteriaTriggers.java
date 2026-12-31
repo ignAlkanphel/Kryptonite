@@ -11,6 +11,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public class KryptoniteCriteriaTriggers {
     public static final DeferredRegister<CriterionTrigger<?>> CRITERIA_TRIGGERS = DeferredRegister.create(Registries.TRIGGER_TYPE, Kryptonite.MOD_ID);
 
+    public static final DeferredHolder<CriterionTrigger<?>, BlockBrokenTrigger> BLOCK_BROKEN = CRITERIA_TRIGGERS.register("block_broken", BlockBrokenTrigger::new);
     public static final DeferredHolder<CriterionTrigger<?>, CriticalHitTrigger> CRITICAL_HIT = CRITERIA_TRIGGERS.register("critical_hit", CriticalHitTrigger::new);
     public static final DeferredHolder<CriterionTrigger<?>, FarmlandTrampledTrigger> FARMLAND_TRAMPLED = CRITERIA_TRIGGERS.register("farmland_trampled", FarmlandTrampledTrigger::new);
     public static final DeferredHolder<CriterionTrigger<?>, ItemDroppedTrigger> ITEM_DROPPED = CRITERIA_TRIGGERS.register("item_dropped", ItemDroppedTrigger::new);

@@ -465,6 +465,7 @@ public class KryptoniteAbilityEventHandler {
             instance.getAbility().runActions(mainContext, offContext);
         }
 
+        // Item Swapped trigger
         if (holder instanceof ServerPlayer player) {
             KryptoniteCriteriaTriggers.ITEM_SWAPPED.get().trigger(player, mainContext, offContext);
         }
@@ -486,6 +487,7 @@ public class KryptoniteAbilityEventHandler {
                 instance.getAbility().runActions(context);
             }
 
+            // Item Fished trigger
             if (player instanceof ServerPlayer serverPlayer) {
                 KryptoniteCriteriaTriggers.ITEM_FISHED.get().trigger(serverPlayer, context);
             }
@@ -678,6 +680,15 @@ public class KryptoniteAbilityEventHandler {
             if (!instance.getAbility().doesApply(blockContext, harvested)) continue;
 
             instance.getAbility().runActions(blockContext);
+        }
+
+        // Block Broken trigger
+        if (player instanceof ServerPlayer serverPlayer) {
+            DataContext blockContext = KryptoniteDataContext
+                    .withSavedBlockPosition(DataContext.forEntity(player), level, pos, state, level.getBlockEntity(pos))
+                    .copy().with(KryptoniteDataContextKeys.DIRECTION, Optional.of(direction));
+
+            KryptoniteCriteriaTriggers.BLOCK_BROKEN.get().trigger(serverPlayer, blockContext, harvested);
         }
     }
 
