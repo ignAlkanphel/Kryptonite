@@ -464,6 +464,10 @@ public class KryptoniteAbilityEventHandler {
 
             instance.getAbility().runActions(mainContext, offContext);
         }
+
+        if (holder instanceof ServerPlayer player) {
+            KryptoniteCriteriaTriggers.ITEM_SWAPPED.get().trigger(player, mainContext, offContext);
+        }
     }
 
     @SubscribeEvent // Action On Item Fished ability

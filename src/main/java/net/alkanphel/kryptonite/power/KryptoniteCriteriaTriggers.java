@@ -15,6 +15,7 @@ public class KryptoniteCriteriaTriggers {
     public static final DeferredHolder<CriterionTrigger<?>, FarmlandTrampledTrigger> FARMLAND_TRAMPLED = CRITERIA_TRIGGERS.register("farmland_trampled", FarmlandTrampledTrigger::new);
     public static final DeferredHolder<CriterionTrigger<?>, ItemDroppedTrigger> ITEM_DROPPED = CRITERIA_TRIGGERS.register("item_dropped", ItemDroppedTrigger::new);
     public static final DeferredHolder<CriterionTrigger<?>, ItemFishedTrigger> ITEM_FISHED = CRITERIA_TRIGGERS.register("item_fished", ItemFishedTrigger::new);
+    public static final DeferredHolder<CriterionTrigger<?>, ItemSwappedTrigger> ITEM_SWAPPED = CRITERIA_TRIGGERS.register("item_swapped", ItemSwappedTrigger::new);
     public static final DeferredHolder<CriterionTrigger<?>, ItemUsedTrigger> ITEM_USED = CRITERIA_TRIGGERS.register("item_used", ItemUsedTrigger::new);
     public static final DeferredHolder<CriterionTrigger<?>, PlayerTrigger> PLAYER_JUMPED = CRITERIA_TRIGGERS.register("player_jumped", PlayerTrigger::new);
     public static final DeferredHolder<CriterionTrigger<?>, PlayerTrigger> PLAYER_LANDED = CRITERIA_TRIGGERS.register("player_landed", PlayerTrigger::new);
