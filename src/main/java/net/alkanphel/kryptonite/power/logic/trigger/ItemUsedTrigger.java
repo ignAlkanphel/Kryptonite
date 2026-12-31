@@ -39,16 +39,18 @@ public class ItemUsedTrigger extends SimpleCriterionTrigger<ItemUsedTrigger.Trig
         this.trigger(player, new Matcher(context, phase, priorityPhase));
     }
 
-    private record Matcher(DataContext context, EnumSet<ActionOnItemUseAbility.PhaseType> phase, PriorityPhase priorityPhase) implements Predicate<TriggerInstance> {
+    private record Matcher(DataContext context, EnumSet<ActionOnItemUseAbility.PhaseType> phase, PriorityPhase priorityPhase) implements Predicate<TriggerInstance>, AutomationTriggerActions {
 
         @Override
         public boolean test(TriggerInstance instance) {
-            if (!instance.matches(this.context, this.phase, this.priorityPhase)) {
-                return false;
-            }
+            return instance.matches(this.context, this.phase, this.priorityPhase);
+        }
 
-            instance.runActions(this.context);
-            return true;
+        @Override
+        public void runAutomationActions(Object triggerInstance) {
+            if (triggerInstance instanceof TriggerInstance instance) {
+                instance.runActions(this.context);
+            }
         }
     }
 

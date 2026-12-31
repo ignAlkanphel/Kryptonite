@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "common.AbilityInstanceMixin",
+    "common.AutomationManagerMixin",
     "common.BlockBehaviourMixin",
     "common.BlockItemMixin",
     "common.BlockStateBaseMixin",
