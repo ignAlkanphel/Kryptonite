@@ -656,6 +656,11 @@ public class KryptoniteAbilityEventHandler {
                 instance.getAbility().runActions(blockContext);
             }
         }
+
+        // Farmland Trample trigger
+        if (living instanceof ServerPlayer player) {
+            KryptoniteCriteriaTriggers.FARMLAND_TRAMPLE.get().trigger(player, blockContext);
+        }
     }
 
     @SubscribeEvent // Action On Bone Meal ability
