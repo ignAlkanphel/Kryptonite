@@ -3,6 +3,7 @@ package net.alkanphel.kryptonite.power.logic.trigger;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alkanphel.kryptonite.power.KryptoniteCriteriaTriggers;
+import net.alkanphel.kryptonite.power.logic.action.block.internal.BlockAction;
 import net.alkanphel.kryptonite.power.logic.condition.block.internal.BlockCondition;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.criterion.ContextAwarePredicate;
@@ -30,23 +31,33 @@ public class FarmlandTrampleTrigger extends SimpleCriterionTrigger<FarmlandTramp
 
         @Override
         public boolean test(TriggerInstance instance) {
-            return instance.matches(this.context);
+            if (!instance.matches(this.context)) {
+                return false;
+            }
+
+            instance.runActions(this.context);
+            return true;
         }
     }
 
-    public record TriggerInstance(Optional<ContextAwarePredicate> player, List<BlockCondition> blockConditions) implements SimpleCriterionTrigger.SimpleInstance {
+    public record TriggerInstance(Optional<ContextAwarePredicate> player, List<BlockCondition> blockCondition, List<BlockAction> blockAction) implements SimpleCriterionTrigger.SimpleInstance {
 
         public static final Codec<TriggerInstance> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(TriggerInstance::player),
-                BlockCondition.LIST_CODEC.optionalFieldOf("block_conditions", List.of()).forGetter(TriggerInstance::blockConditions)
+                BlockCondition.LIST_CODEC.optionalFieldOf("block_conditions", List.of()).forGetter(TriggerInstance::blockCondition),
+                BlockAction.LIST_CODEC.optionalFieldOf("block_actions", List.of()).forGetter(TriggerInstance::blockAction)
         ).apply(instance, TriggerInstance::new));
 
-        public static Criterion<TriggerInstance> farmlandTrample() {
-            return KryptoniteCriteriaTriggers.FARMLAND_TRAMPLE.get().createCriterion(new TriggerInstance(Optional.empty(), List.of()));
+        public static Criterion<TriggerInstance> farmlandTrampled() {
+            return KryptoniteCriteriaTriggers.FARMLAND_TRAMPLED.get().createCriterion(new TriggerInstance(Optional.empty(), List.of(), List.of()));
         }
 
         public boolean matches(DataContext context) {
-            return this.blockConditions.isEmpty() || BlockCondition.checkConditions(this.blockConditions, context);
+            return this.blockCondition.isEmpty() || BlockCondition.checkConditions(this.blockCondition, context);
+        }
+
+        public void runActions(DataContext context) {
+            if (!this.blockAction.isEmpty()) BlockAction.runList(this.blockAction, context);
         }
     }
 

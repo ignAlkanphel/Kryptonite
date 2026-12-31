@@ -438,6 +438,11 @@ public class KryptoniteAbilityEventHandler {
 
             instance.getAbility().runActions(context);
         }
+
+        // Item Dropped trigger
+        if (living instanceof ServerPlayer player) {
+            KryptoniteCriteriaTriggers.ITEM_DROPPED.get().trigger(player, context);
+        }
     }
 
     @SubscribeEvent // Action On Item Swap ability
@@ -657,9 +662,9 @@ public class KryptoniteAbilityEventHandler {
             }
         }
 
-        // Farmland Trample trigger
+        // Farmland Trampled trigger
         if (living instanceof ServerPlayer player) {
-            KryptoniteCriteriaTriggers.FARMLAND_TRAMPLE.get().trigger(player, blockContext);
+            KryptoniteCriteriaTriggers.FARMLAND_TRAMPLED.get().trigger(player, blockContext);
         }
     }
 
