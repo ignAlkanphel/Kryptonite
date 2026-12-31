@@ -25,6 +25,7 @@ public class KryptoniteActionSerializers {
     public static final DeferredHolder<ActionSerializer<?>, PocketCraftingTableAction.Serializer> POCKET_CRAFTING_TABLE = ACTION_SERIALIZERS.register("pocket_crafting_table", PocketCraftingTableAction.Serializer::new);
     public static final DeferredHolder<ActionSerializer<?>, PocketEnchantingTableAction.Serializer> POCKET_ENCHANTING_TABLE = ACTION_SERIALIZERS.register("pocket_enchanting_table", PocketEnchantingTableAction.Serializer::new);
     public static final DeferredHolder<ActionSerializer<?>, PocketEnderChestAction.Serializer> POCKET_ENDER_CHEST = ACTION_SERIALIZERS.register("pocket_ender_chest", PocketEnderChestAction.Serializer::new);
+    public static final DeferredHolder<ActionSerializer<?>, RemoveEffectAction.Serializer> REMOVE_EFFECT = ACTION_SERIALIZERS.register("remove_effect", RemoveEffectAction.Serializer::new);
     public static final DeferredHolder<ActionSerializer<?>, RespawnResetAction.Serializer> RESPAWN_RESET = ACTION_SERIALIZERS.register("respawn_reset", RespawnResetAction.Serializer::new);
     public static final DeferredHolder<ActionSerializer<?>, RespawnTeleportAction.Serializer> RESPAWN_TELEPORT = ACTION_SERIALIZERS.register("respawn_teleport", RespawnTeleportAction.Serializer::new);
     public static final DeferredHolder<ActionSerializer<?>, ScreenDisplayItemAction.Serializer> SCREEN_DISPLAY_ITEM = ACTION_SERIALIZERS.register("screen_display_item", ScreenDisplayItemAction.Serializer::new);
