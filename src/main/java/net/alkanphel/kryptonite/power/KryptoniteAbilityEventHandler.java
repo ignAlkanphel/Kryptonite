@@ -471,75 +471,113 @@ public class KryptoniteAbilityEventHandler {
         Player player = e.getEntity();
         NonNullList<@NotNull ItemStack> drops = e.getDrops();
 
-        var instances = AbilityUtil.getEnabledInstances(player, KryptoniteAbilitySerializers.ACTION_ON_ITEM_FISHED.get());
-        if (instances.isEmpty()) return;
-
         for (int i = 0; i < drops.size(); i++) {
             ItemStack stack = drops.get(i);
             SlotAccess slotAccess = SlotAccess.forListElement(drops, i);
             DataContext context = KryptoniteDataContext.withSlotAccess(KryptoniteDataContext.forItem(player, player.level(), stack), slotAccess);
 
-            for (AbilityInstance<ActionOnItemFishedAbility> instance : instances) {
+            for (AbilityInstance<ActionOnItemFishedAbility> instance : AbilityUtil.getEnabledInstances(player, KryptoniteAbilitySerializers.ACTION_ON_ITEM_FISHED.get())) {
                 if (!instance.getAbility().doesApply(context)) continue;
 
                 instance.getAbility().runActions(context);
             }
+
+            if (player instanceof ServerPlayer serverPlayer) {
+                KryptoniteCriteriaTriggers.ITEM_FISHED.get().trigger(serverPlayer, context);
+            }
         }
     }
 
-    @SubscribeEvent // Action On Item Use ability (instant trigger)
+    @SubscribeEvent // Action On Item Use ability & Item Used trigger (instant trigger)
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem e) {
         Player holder = e.getEntity();
         ItemStack stack = e.getItemStack();
 
         if (stack.getUseDuration(holder) == 0) {
-            ActionOnItemUseAbility.apply(holder, stack, EnumSet.of(ActionOnItemUseAbility.TriggerType.INSTANT), PriorityPhase.BEFORE);
+            ActionOnItemUseAbility.apply(holder, stack, EnumSet.of(ActionOnItemUseAbility.PhaseType.INSTANT), PriorityPhase.BEFORE);
+
+            if (holder instanceof ServerPlayer player) {
+                KryptoniteCriteriaTriggers.ITEM_USED.get().trigger(player, stack, EnumSet.of(ActionOnItemUseAbility.PhaseType.INSTANT), PriorityPhase.BEFORE);
+            }
         }
     }
 
-    @SubscribeEvent // Action On Item Use ability (start trigger)
+    @SubscribeEvent // Action On Item Use ability & Item Used trigger (start trigger)
     public static void onUseItemStart(LivingEntityUseItemEvent.Start e) {
         LivingEntity holder = e.getEntity();
         ItemStack stack = e.getItem();
 
-        ActionOnItemUseAbility.apply(holder, stack, EnumSet.of(ActionOnItemUseAbility.TriggerType.START), PriorityPhase.BEFORE);
+        ActionOnItemUseAbility.apply(holder, stack, EnumSet.of(ActionOnItemUseAbility.PhaseType.START), PriorityPhase.BEFORE);
+
+        if (holder instanceof ServerPlayer player) {
+            KryptoniteCriteriaTriggers.ITEM_USED.get().trigger(player, stack, EnumSet.of(ActionOnItemUseAbility.PhaseType.START), PriorityPhase.BEFORE);
+        }
 
         if (!e.isCanceled() && e.getDuration() > 0) {
-            ActionOnItemUseAbility.apply(holder, stack, EnumSet.of(ActionOnItemUseAbility.TriggerType.START), PriorityPhase.AFTER);
+            ActionOnItemUseAbility.apply(holder, stack, EnumSet.of(ActionOnItemUseAbility.PhaseType.START), PriorityPhase.AFTER);
+
+            if (holder instanceof ServerPlayer player) {
+                KryptoniteCriteriaTriggers.ITEM_USED.get().trigger(player, stack, EnumSet.of(ActionOnItemUseAbility.PhaseType.START), PriorityPhase.AFTER);
+            }
         }
     }
 
-    @SubscribeEvent // Action On Item Use ability (tick trigger)
+    @SubscribeEvent // Action On Item Use ability & Item Used trigger (tick trigger)
     public static void onUseItemTick(LivingEntityUseItemEvent.Tick e) {
         LivingEntity holder = e.getEntity();
         ItemStack stack = e.getItem();
 
-        ActionOnItemUseAbility.apply(holder, stack, EnumSet.of(ActionOnItemUseAbility.TriggerType.TICK), PriorityPhase.BEFORE);
+        ActionOnItemUseAbility.apply(holder, stack, EnumSet.of(ActionOnItemUseAbility.PhaseType.TICK), PriorityPhase.BEFORE);
+
+        if (holder instanceof ServerPlayer player) {
+            KryptoniteCriteriaTriggers.ITEM_USED.get().trigger(player, stack, EnumSet.of(ActionOnItemUseAbility.PhaseType.TICK), PriorityPhase.BEFORE);
+        }
 
         if (!e.isCanceled() && e.getDuration() > 0) {
-            ActionOnItemUseAbility.apply(holder, stack, EnumSet.of(ActionOnItemUseAbility.TriggerType.TICK), PriorityPhase.AFTER);
+            ActionOnItemUseAbility.apply(holder, stack, EnumSet.of(ActionOnItemUseAbility.PhaseType.TICK), PriorityPhase.AFTER);
+
+            if (holder instanceof ServerPlayer player) {
+                KryptoniteCriteriaTriggers.ITEM_USED.get().trigger(player, stack, EnumSet.of(ActionOnItemUseAbility.PhaseType.TICK), PriorityPhase.AFTER);
+            }
         }
     }
 
-    @SubscribeEvent // Action On Item Use ability (stop trigger)
+    @SubscribeEvent // Action On Item Use ability & Item Used trigger (stop trigger)
     public static void onUseItemStop(LivingEntityUseItemEvent.Stop e) {
         LivingEntity holder = e.getEntity();
         ItemStack stack = e.getItem();
 
-        ActionOnItemUseAbility.apply(holder, stack, EnumSet.of(ActionOnItemUseAbility.TriggerType.STOP), PriorityPhase.BEFORE);
+        ActionOnItemUseAbility.apply(holder, stack, EnumSet.of(ActionOnItemUseAbility.PhaseType.STOP), PriorityPhase.BEFORE);
+
+        if (holder instanceof ServerPlayer player) {
+            KryptoniteCriteriaTriggers.ITEM_USED.get().trigger(player, stack, EnumSet.of(ActionOnItemUseAbility.PhaseType.STOP), PriorityPhase.BEFORE);
+        }
 
         if (!e.isCanceled()) {
-            ActionOnItemUseAbility.apply(holder, stack, EnumSet.of(ActionOnItemUseAbility.TriggerType.STOP), PriorityPhase.AFTER);
+            ActionOnItemUseAbility.apply(holder, stack, EnumSet.of(ActionOnItemUseAbility.PhaseType.STOP), PriorityPhase.AFTER);
+
+            if (holder instanceof ServerPlayer player) {
+                KryptoniteCriteriaTriggers.ITEM_USED.get().trigger(player, stack, EnumSet.of(ActionOnItemUseAbility.PhaseType.STOP), PriorityPhase.AFTER);
+            }
         }
     }
 
-    @SubscribeEvent // Action On Item Use ability (finish trigger)
+    @SubscribeEvent // Action On Item Use ability & Item Used trigger (finish trigger)
     public static void onUseItemFinish(LivingEntityUseItemEvent.Finish e) {
         LivingEntity holder = e.getEntity();
         ItemStack stack = e.getItem();
 
-        ActionOnItemUseAbility.apply(holder, stack, EnumSet.of(ActionOnItemUseAbility.TriggerType.FINISH), PriorityPhase.BEFORE);
-        ActionOnItemUseAbility.apply(holder, stack, EnumSet.of(ActionOnItemUseAbility.TriggerType.FINISH), PriorityPhase.AFTER);
+        ActionOnItemUseAbility.apply(holder, stack, EnumSet.of(ActionOnItemUseAbility.PhaseType.FINISH), PriorityPhase.BEFORE);
+
+        if (holder instanceof ServerPlayer player) {
+            KryptoniteCriteriaTriggers.ITEM_USED.get().trigger(player, stack, EnumSet.of(ActionOnItemUseAbility.PhaseType.FINISH), PriorityPhase.BEFORE);
+        }
+
+        ActionOnItemUseAbility.apply(holder, stack, EnumSet.of(ActionOnItemUseAbility.PhaseType.FINISH), PriorityPhase.AFTER);
+
+        if (holder instanceof ServerPlayer player) {
+            KryptoniteCriteriaTriggers.ITEM_USED.get().trigger(player, stack, EnumSet.of(ActionOnItemUseAbility.PhaseType.FINISH), PriorityPhase.AFTER);
+        }
     }
 
 

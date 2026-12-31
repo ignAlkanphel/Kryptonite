@@ -39,30 +39,30 @@ public class ActionOnItemSwapAbility extends Ability {
             ItemAction.LIST_CODEC.optionalFieldOf("off_item_actions", List.of()).forGetter(a -> a.offItemAction),
             ItemCondition.LIST_CODEC.optionalFieldOf("main_item_conditions", List.of()).forGetter(a -> a.mainItemCondition),
             ItemCondition.LIST_CODEC.optionalFieldOf("off_item_conditions", List.of()).forGetter(a -> a.offItemCondition),
-            TriggerType.CODEC.optionalFieldOf("trigger", TriggerType.BOTH).forGetter(a -> a.trigger),
+            PhaseType.CODEC.optionalFieldOf("phases", PhaseType.BOTH).forGetter(a -> a.phase),
             propertiesCodec(), stateCodec(), energyBarUsagesCodec()
     ).apply(instance, ActionOnItemSwapAbility::new));
 
     private final List<Action> action;
     private final List<ItemAction> mainItemAction, offItemAction;
     private final List<ItemCondition> mainItemCondition, offItemCondition;
-    private final TriggerType trigger;
+    private final PhaseType phase;
 
-    public ActionOnItemSwapAbility(List<Action> action, List<ItemAction> mainItemAction, List<ItemAction> offItemAction, List<ItemCondition> mainItemCondition, List<ItemCondition> offItemConditions, TriggerType trigger, AbilityProperties properties, AbilityStateManager conditions, List<EnergyBarUsage> energyBarUsages) {
+    public ActionOnItemSwapAbility(List<Action> action, List<ItemAction> mainItemAction, List<ItemAction> offItemAction, List<ItemCondition> mainItemCondition, List<ItemCondition> offItemConditions, PhaseType phase, AbilityProperties properties, AbilityStateManager conditions, List<EnergyBarUsage> energyBarUsages) {
         super(properties, conditions, energyBarUsages);
         this.action = action;
         this.mainItemAction = mainItemAction;
         this.offItemAction = offItemAction;
         this.mainItemCondition = mainItemCondition;
         this.offItemCondition = offItemConditions;
-        this.trigger = trigger;
+        this.phase = phase;
     }
 
     public boolean doesApply(DataContext mainContext, DataContext offContext) {
         boolean mainMatches = mainItemCondition.isEmpty() || ItemCondition.checkConditions(mainItemCondition, mainContext);
         boolean offMatches = offItemCondition.isEmpty() || ItemCondition.checkConditions(offItemCondition, offContext);
 
-        return switch (trigger) {
+        return switch (phase) {
             case MAIN -> mainMatches;
             case OFF -> offMatches;
             case BOTH -> mainMatches && offMatches;
@@ -95,17 +95,17 @@ public class ActionOnItemSwapAbility extends Ability {
                     .addOptional("off_item_actions", KryptoniteDocumented.TYPE_ITEM_ACTION_LIST, "Item action(s) performed on the item swapped into the off hand.")
                     .addOptional("main_item_conditions", KryptoniteDocumented.TYPE_ITEM_CONDITION_LIST, "Item condition(s) the post-swap main hand item must meet.")
                     .addOptional("off_item_conditions", KryptoniteDocumented.TYPE_ITEM_CONDITION_LIST, "Item condition(s) the post-swap off hand item must meet.")
-                    .addOptional("trigger", SettingType.enumList(TriggerType.values()), "Hand(s) whose item conditions must meet for the actions to perform.", "both")
-                    .addExampleObject(new ActionOnItemSwapAbility(List.of(new RunCommandAction(new ParsedCommands(List.of("say Dirt in main hand!")))), List.of(), List.of(), List.of(new ItemItemCondition(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.ITEM, Identifier.withDefaultNamespace("dirt"))))))), List.of(), TriggerType.MAIN, AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()))
-                    .addExampleObject(new ActionOnItemSwapAbility(List.of(new RunCommandAction(new ParsedCommands(List.of("say Dirt in off hand!")))), List.of(), List.of(), List.of(), List.of(new ItemItemCondition(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.ITEM, Identifier.withDefaultNamespace("dirt"))))))), TriggerType.OFF, AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()))
-                    .addExampleObject(new ActionOnItemSwapAbility(List.of(new RunCommandAction(new ParsedCommands(List.of("say Diamond in main hand + Coal in off hand!")))), List.of(), List.of(), List.of(new ItemItemCondition(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.ITEM, Identifier.withDefaultNamespace("diamond"))))))), List.of(new ItemItemCondition(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.ITEM, Identifier.withDefaultNamespace("coal"))))))), TriggerType.BOTH, AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()));
+                    .addOptional("phases", SettingType.enumList(PhaseType.values()), "Hand(s) whose item conditions must meet for the actions to perform.", "both")
+                    .addExampleObject(new ActionOnItemSwapAbility(List.of(new RunCommandAction(new ParsedCommands(List.of("say Dirt in main hand!")))), List.of(), List.of(), List.of(new ItemItemCondition(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.ITEM, Identifier.withDefaultNamespace("dirt"))))))), List.of(), PhaseType.MAIN, AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()))
+                    .addExampleObject(new ActionOnItemSwapAbility(List.of(new RunCommandAction(new ParsedCommands(List.of("say Dirt in off hand!")))), List.of(), List.of(), List.of(), List.of(new ItemItemCondition(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.ITEM, Identifier.withDefaultNamespace("dirt"))))))), PhaseType.OFF, AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()))
+                    .addExampleObject(new ActionOnItemSwapAbility(List.of(new RunCommandAction(new ParsedCommands(List.of("say Diamond in main hand + Coal in off hand!")))), List.of(), List.of(), List.of(new ItemItemCondition(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.ITEM, Identifier.withDefaultNamespace("diamond"))))))), List.of(new ItemItemCondition(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.ITEM, Identifier.withDefaultNamespace("coal"))))))), PhaseType.BOTH, AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()));
         }
     }
 
-    public enum TriggerType implements StringRepresentable {
+    public enum PhaseType implements StringRepresentable {
         MAIN, OFF, BOTH;
 
-        public static final Codec<TriggerType> CODEC = StringRepresentable.fromEnum(TriggerType::values);
+        public static final Codec<PhaseType> CODEC = StringRepresentable.fromEnum(PhaseType::values);
 
         @Override
         public @NotNull String getSerializedName() {

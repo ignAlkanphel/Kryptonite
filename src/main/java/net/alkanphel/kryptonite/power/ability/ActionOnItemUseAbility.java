@@ -46,7 +46,7 @@ public class ActionOnItemUseAbility extends Ability implements Prioritized {
             Action.LIST_CODEC.optionalFieldOf("actions", List.of()).forGetter(a -> a.action),
             ItemAction.LIST_CODEC.optionalFieldOf("item_actions", List.of()).forGetter(a -> a.itemAction),
             ItemCondition.LIST_CODEC.optionalFieldOf("item_conditions", List.of()).forGetter(a -> a.itemCondition),
-            TriggerType.CODEC.listOf().xmap(EnumSet::copyOf, List::copyOf).optionalFieldOf("trigger", EnumSet.allOf(TriggerType.class)).forGetter(a -> a.triggerType),
+            PhaseType.CODEC.listOf().xmap(EnumSet::copyOf, List::copyOf).optionalFieldOf("phases", EnumSet.allOf(PhaseType.class)).forGetter(a -> a.phaseType),
             Codec.INT.optionalFieldOf("priority", 0).forGetter(a -> a.priority),
             propertiesCodec(), stateCodec(), energyBarUsagesCodec()
     ).apply(instance, ActionOnItemUseAbility::new));
@@ -54,16 +54,16 @@ public class ActionOnItemUseAbility extends Ability implements Prioritized {
     private final List<Action> action;
     private final List<ItemAction> itemAction;
     private final List<ItemCondition> itemCondition;
-    private final EnumSet<TriggerType> triggerType;
+    private final EnumSet<PhaseType> phaseType;
 
     private final int priority;
 
-    public ActionOnItemUseAbility(List<Action> action, List<ItemAction> itemAction, List<ItemCondition> itemCondition, EnumSet<TriggerType> triggerType, int priority, AbilityProperties properties, AbilityStateManager conditions, List<EnergyBarUsage> energyBarUsages) {
+    public ActionOnItemUseAbility(List<Action> action, List<ItemAction> itemAction, List<ItemCondition> itemCondition, EnumSet<PhaseType> phaseType, int priority, AbilityProperties properties, AbilityStateManager conditions, List<EnergyBarUsage> energyBarUsages) {
         super(properties, conditions, energyBarUsages);
         this.action = action;
         this.itemAction = itemAction;
         this.itemCondition = itemCondition;
-        this.triggerType = triggerType;
+        this.phaseType = phaseType;
         this.priority = priority;
     }
 
@@ -72,8 +72,8 @@ public class ActionOnItemUseAbility extends Ability implements Prioritized {
         return this.priority;
     }
 
-    public boolean doesApply(DataContext context, EnumSet<TriggerType> triggerTypes, PriorityPhase priorityPhase) {
-        if (Collections.disjoint(this.triggerType, triggerTypes) || !priorityPhase.test(this.getPriority())) {
+    public boolean doesApply(DataContext context, EnumSet<PhaseType> phaseTypes, PriorityPhase priorityPhase) {
+        if (Collections.disjoint(this.phaseType, phaseTypes) || !priorityPhase.test(this.getPriority())) {
             return false;
         }
 
@@ -85,14 +85,14 @@ public class ActionOnItemUseAbility extends Ability implements Prioritized {
         if (!action.isEmpty()) Action.runList(action, context);
     }
 
-    public static void apply(LivingEntity user, ItemStack stack, EnumSet<TriggerType> trigger, PriorityPhase phase) {
+    public static void apply(LivingEntity user, ItemStack stack, EnumSet<PhaseType> phase, PriorityPhase priorityPhase) {
         if (!(user.level() instanceof ServerLevel level)) return;
 
         SlotAccess slotAccess = SlotAccess.of(() -> stack, _ -> {});
         DataContext context = KryptoniteDataContext.withSlotAccess(KryptoniteDataContext.forItem(user, level, stack), slotAccess);
 
         List<ActionOnItemUseAbility> abilities = Prioritized.collect(user, ActionOnItemUseAbility.class,
-                ability -> ability.doesApply(context, trigger, phase));
+                ability -> ability.doesApply(context, phase, priorityPhase));
 
         abilities.forEach(ability -> ability.runActions(context));
     }
@@ -115,18 +115,18 @@ public class ActionOnItemUseAbility extends Ability implements Prioritized {
                     .addOptional("actions", TYPE_ACTION_LIST, "Action(s) performed on the player after using an item.")
                     .addOptional("item_actions", KryptoniteDocumented.TYPE_ITEM_ACTION_LIST, "Item action(s) performed on the remaining item.")
                     .addOptional("item_conditions", KryptoniteDocumented.TYPE_ITEM_CONDITION_LIST, "Item condition(s) the remaining item must meet for the actions to perform.")
-                    .addOptional("trigger", SettingType.enumList(TriggerType.values()), "At which point the actions perform.", TriggerType.FINISH)
+                    .addOptional("phases", SettingType.enumList(PhaseType.values()), "At which point the actions perform.", PhaseType.FINISH)
                     .addOptional("priority", TYPE_INT, "The run priority of this ability. Higher priorities run first.", 0)
-                    .addExampleObject(new ActionOnItemUseAbility(List.of(new RunCommandAction(new ParsedCommands(List.of("say Stopped drawing bow!")))), List.of(), List.of(new ItemItemCondition(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.ITEM, Identifier.withDefaultNamespace("bow"))))))), EnumSet.of(TriggerType.FINISH), 0, AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()))
-                    .addExampleObject(new ActionOnItemUseAbility(List.of(new RunCommandAction(new ParsedCommands(List.of("say Ender Pearl thrown!")))), List.of(), List.of(new ItemItemCondition(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.ITEM, Identifier.withDefaultNamespace("ender_pearl"))))))), EnumSet.of(TriggerType.INSTANT), 0, AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()))
-                    .addExampleObject(new ActionOnItemUseAbility(List.of(new RunCommandAction(new ParsedCommands(List.of("say Finished eating apple!")))), List.of(), List.of(new ItemItemCondition(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.ITEM, Identifier.withDefaultNamespace("apple"))))))), EnumSet.of(TriggerType.FINISH), 0, AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()));
+                    .addExampleObject(new ActionOnItemUseAbility(List.of(new RunCommandAction(new ParsedCommands(List.of("say Stopped drawing bow!")))), List.of(), List.of(new ItemItemCondition(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.ITEM, Identifier.withDefaultNamespace("bow"))))))), EnumSet.of(PhaseType.FINISH), 0, AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()))
+                    .addExampleObject(new ActionOnItemUseAbility(List.of(new RunCommandAction(new ParsedCommands(List.of("say Ender Pearl thrown!")))), List.of(), List.of(new ItemItemCondition(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.ITEM, Identifier.withDefaultNamespace("ender_pearl"))))))), EnumSet.of(PhaseType.INSTANT), 0, AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()))
+                    .addExampleObject(new ActionOnItemUseAbility(List.of(new RunCommandAction(new ParsedCommands(List.of("say Finished eating apple!")))), List.of(), List.of(new ItemItemCondition(PalladiumHolderSet.direct(HolderSet.direct(provider.holderOrThrow(ResourceKey.create(Registries.ITEM, Identifier.withDefaultNamespace("apple"))))))), EnumSet.of(PhaseType.FINISH), 0, AbilityProperties.BASIC, AbilityStateManager.EMPTY, List.of()));
         }
     }
 
-    public enum TriggerType implements StringRepresentable {
+    public enum PhaseType implements StringRepresentable {
         START, TICK, STOP, FINISH, INSTANT;
 
-        public static final Codec<TriggerType> CODEC = StringRepresentable.fromEnum(TriggerType::values);
+        public static final Codec<PhaseType> CODEC = StringRepresentable.fromEnum(PhaseType::values);
 
         @Override
         public @NotNull String getSerializedName() {
