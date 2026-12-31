@@ -658,9 +658,6 @@ public class KryptoniteAbilityEventHandler {
         Player player = e.getPlayer();
         if (!(e.getLevel() instanceof Level level)) return;
 
-        var instances = AbilityUtil.getEnabledInstances(player, KryptoniteAbilitySerializers.ACTION_ON_BLOCK_BREAK.get());
-        if (instances.isEmpty()) return;
-
         BlockPos pos = e.getPos();
         BlockState state = e.getState();
 
@@ -672,7 +669,7 @@ public class KryptoniteAbilityEventHandler {
             if (captured != null) direction = captured;
         }
 
-        for (AbilityInstance<ActionOnBlockBreakAbility> instance : instances) {
+        for (AbilityInstance<ActionOnBlockBreakAbility> instance : AbilityUtil.getEnabledInstances(player, KryptoniteAbilitySerializers.ACTION_ON_BLOCK_BREAK.get())) {
             DataContext blockContext = KryptoniteDataContext
                     .withSavedBlockPosition(DataContext.forAbility(player, instance), level, pos, state, level.getBlockEntity(pos))
                     .copy().with(KryptoniteDataContextKeys.DIRECTION, Optional.of(direction));
